@@ -29,12 +29,21 @@ class ReportFarm extends Farm {
 
 Future<void> _ask(WidgetTester tester, Farm f, String q) async {
   SharedPreferences.setMockInitialValues({});
+  tester.view.physicalSize = const Size(420, 1400); // a tall phone, so the chat and its buttons are on screen
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(FarmScope(farm: f, child: const SmartFarmingApp()));
   tester.state<ShellState>(find.byType(Shell)).go(4);
   await tester.pump();
   await tester.enterText(find.descendant(of: find.byType(AskScreen), matching: find.byType(TextField)), q);
-  await tester.tap(find.text(tr(f.lang, 'send')));
+  await _tap(tester, find.text(tr(f.lang, 'send')));
   await tester.pump();
+}
+
+Future<void> _tap(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pump();
+  await tester.tap(f);
   await tester.pump();
 }
 
@@ -46,14 +55,12 @@ void main() {
     final f = ReportFarm(true);
     await _ask(tester, f, 'When should I water?');
     expect(find.text('Water early in the morning.'), findsOneWidget);
-    await tester.tap(find.text('Report this answer'));
-    await tester.pump();
+    await _tap(tester, find.text('Report this answer'));
     expect(f.reports, [('When should I water?', 'Water early in the morning.', geminiModel)]);
     expect(find.text(tr('en', 'reportSent')), findsOneWidget);
     expect(find.text('Reported'), findsOneWidget);
     // Once is enough: the button is now off.
-    await tester.tap(find.text('Reported'));
-    await tester.pump();
+    await _tap(tester, find.text('Reported'));
     expect(f.reports, hasLength(1));
   });
 
@@ -61,8 +68,7 @@ void main() {
     AskScreen.model = FakeModel(() => 'Water early in the morning.');
     final f = ReportFarm(false)..lang = 'hi';
     await _ask(tester, f, 'पानी कब दें?');
-    await tester.tap(find.text(tr('hi', 'reportAnswer')));
-    await tester.pump();
+    await _tap(tester, find.text(tr('hi', 'reportAnswer')));
     expect(find.text(tr('hi', 'reportFailed')), findsOneWidget);
     expect(find.text(tr('hi', 'reportAnswer')), findsOneWidget);
   });
