@@ -271,6 +271,13 @@ void setup() {
   nextCycle = uptimeS() + 2;  // give the sensors a moment after power-up
 }
 
+// Before each network step: feed the watchdog (each step gets the full time)
+// and check the maximum run time, since a slow request can take seconds.
+static void betweenRequests() {
+  esp_task_wdt_reset();
+  ctl.safetyTick(uptimeS());
+}
+
 void loop() {
   esp_task_wdt_reset();
   const uint64_t now = uptimeS();
@@ -299,14 +306,17 @@ void loop() {
   if (wifi && sync_->clockOk()) {
     if (!sync_->seqLoaded() && now >= nextSeqLoad) {
       nextSeqLoad = now + 30;
+      betweenRequests();
       sync_->loadSeq(now);
     }
     if (now >= nextCommand) {
       nextCommand = now + COMMAND_POLL_S;
+      betweenRequests();
       if (sync_->pollCommand(now)) publishNow = true;
     }
     if (now >= nextConfig) {
       nextConfig = now + CONFIG_POLL_S;
+      betweenRequests();
       sync_->pullConfig(now, [](const FieldConfig& c) {
         store::saveConfig(c);
         Serial.printf("New field settings: dry limit %.1f%%, stop at %.1f%%\n", c.dryLimit(), c.stopAt());
@@ -331,6 +341,7 @@ void loop() {
               .integer("historyDropped", ctl.history.dropped())
               .integer("staleCommands", sync_->staleCommands())
               .done();
+      betweenRequests();
       online = sync_->publish(now, WiFi.RSSI(), FIRMWARE_VERSION, extra);
       if (online || now >= nextHeartbeat) nextHeartbeat = now + HEARTBEAT_S;
       publishNow = false;
@@ -373,6 +384,7 @@ void loop() {
     notifier->offer(ctl.notices.front(), now, day >= 0 ? day : int32_t(now / 86400));
     ctl.notices.pop();
   }
+  betweenRequests();
   if (wifi && sync_->clockOk()) notifier->service(now);
 
   updateLed(millis());

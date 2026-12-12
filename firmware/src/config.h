@@ -64,7 +64,8 @@
 #define SEQ_SAVE_S 600          // how often record numbers are saved to flash
 #define WIFI_RETRY_S 30
 #define HTTP_TIMEOUT_MS 4000
-#define WATCHDOG_S 30           // restart if the program hangs (the relay drops to OFF)
+#define WATCHDOG_S 60           // restart if the program hangs (the relay drops to OFF);
+                                // longer than the slowest Firebase call (sign-in, retry)
 
 // Firebase layout. "" = the apps' current layout at the root of the database.
 // For many field units each would use e.g. "farms/unit-01", but that needs

@@ -172,9 +172,10 @@ native speaker's check.
   command check every 3 s, config every 60 s; the HTTPS connection is kept
   open. Records waiting for the network are kept in RAM (4 hours of history)
   and written when it is back.
-- The loop never waits on the network for more than one request at a time, and
-  the pump safety checks run every loop; a 30 s watchdog restarts the unit if
-  it hangs, with the relay OFF.
+- The loop makes one network request at a time and checks the maximum run time
+  before each one; a 60 s watchdog restarts the unit if it hangs, with the relay
+  OFF. On a very bad network one request can take up to about 12 s, so the
+  maximum run time can be passed by that much.
 
 ## What was tested, and what was not
 
