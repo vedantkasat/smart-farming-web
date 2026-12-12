@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Writes src/platform/root_ca.h: the root certificates the field unit trusts.
 
-The ESP32 checks every HTTPS server (Firebase, Google sign-in, the SMS and
-WhatsApp services) against this short list instead of a full browser bundle,
+The ESP32 checks every HTTPS server (Firebase, Google sign-in, ntfy.sh)
+against this short list instead of a full browser bundle,
 to save RAM. Certificates come from Mozilla's list as shipped in the
 `certifi` Python package (pip install certifi).
 
@@ -17,9 +17,9 @@ import certifi
 ROOTS = [
     # Google: Firebase Realtime Database, Identity Toolkit, Secure Token
     "GTS Root R1", "GTS Root R3", "GTS Root R4",
-    # Let's Encrypt
+    # Let's Encrypt (ntfy.sh, and most self-hosted servers)
     "ISRG Root X1", "ISRG Root X2",
-    # DigiCert, Sectigo/USERTrust, Amazon (common for SMS/WhatsApp APIs)
+    # DigiCert, Sectigo/USERTrust, Amazon (common for other hosted servers)
     "DigiCert Global Root G2", "DigiCert Global Root G3",
     "USERTrust RSA Certification Authority", "USERTrust ECC Certification Authority",
     "Sectigo Public Server Authentication Root R46",

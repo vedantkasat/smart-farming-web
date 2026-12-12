@@ -81,18 +81,16 @@
 
 // ============================ Alerts ============================
 
-// SMS service ids, chosen in secrets.h (ALERT_SMS).
-#define ALERT_SMS_NONE 0
-#define ALERT_SMS_FAST2SMS 1
-#define ALERT_SMS_TWILIO 2
+// Alerts go to the farmer's phone through ntfy (free, open source); the
+// server and topic are set in secrets.h.
 
 #define ALERT_LANG "en"            // "en", "hi" or "mr"
 #define DAILY_SUMMARY_HOUR 19      // local hour for the daily summary; -1 = none
-#define ALERT_COOLDOWN_MIN 20      // one message per kind in this time
+#define ALERT_COOLDOWN_MIN 20      // one alert per kind in this time
 #define ALERT_DAILY_CAP 12         // plus 3 kept for faults and maximum run
 
-// Which events send a message (1 = yes). App button presses are off: the
-// farmer pressed them, so a message adds nothing.
+// Which events send an alert (1 = yes). App button presses are off: the
+// farmer pressed them, so an alert adds nothing.
 #define ALERT_IRRIGATION_STARTED 1
 #define ALERT_IRRIGATION_DONE 1
 #define ALERT_MANUAL_PUMP 0

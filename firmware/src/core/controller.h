@@ -21,7 +21,7 @@
 enum class Mode : uint8_t { Auto, Manual };
 enum class Decision : uint8_t { Rule, Forest };
 
-// Things worth telling the farmer by SMS or WhatsApp (see notifier.h).
+// Things worth telling the farmer in a phone alert (see notifier.h).
 enum class Notice : uint8_t {
   IrrigationStarted,       // Auto start at the dry limit
   IrrigationStartedEarly,  // Auto start by the Random Forest just above the dry limit

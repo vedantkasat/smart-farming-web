@@ -18,7 +18,7 @@ void Esp32Http::begin() {
   keepHttp_.setReuse(true);
 }
 
-static HttpResponse run(HTTPClient& http, WiFiClientSecure& tls, const char* method, const std::string& url,
+static HttpResponse run(HTTPClient& http, WiFiClient& tls, const char* method, const std::string& url,
                         const Headers& headers, const std::string& body) {
   HttpResponse r;
   if (!http.begin(tls, url.c_str())) {
@@ -53,6 +53,11 @@ HttpResponse Esp32Http::request(const char* method, const std::string& url, cons
   }
   HTTPClient http;
   http.setReuse(false);
+  if (url.compare(0, 7, "http://") == 0) {  // self-hosted ntfy on the farm's network
+    HttpResponse r = run(http, plain_, method, url, headers, body);
+    plain_.stop();
+    return r;
+  }
   HttpResponse r = run(http, oneTls_, method, url, headers, body);
   oneTls_.stop();
   return r;

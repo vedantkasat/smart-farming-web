@@ -1,44 +1,41 @@
-// Farmer alerts by SMS and WhatsApp over the unit's Wi-Fi (no 4G module).
+// Farmer alerts as phone notifications through ntfy, over the unit's Wi-Fi
+// (no 4G module, no SMS, nothing to pay for).
 //
-// Services (README.md, "SMS and WhatsApp alerts", says which to pick):
-//   Fast2SMS   Indian SMS to any number, paid per SMS (route "q", no DLT)
-//   Twilio     SMS; a free trial account sends only to numbers verified on it
-//   CallMeBot  WhatsApp, free for personal use; each phone activates itself
+// ntfy (https://ntfy.sh, source: github.com/binwiederhier/ntfy) is free and
+// open source (Apache 2.0 / GPLv2). The unit posts each alert to a topic; the
+// farmer's phone runs the free, open-source ntfy app (Android: F-Droid or
+// Play Store; iPhone: App Store) subscribed to that topic. The public server
+// ntfy.sh needs no account, or the team can run its own ntfy server.
 //
-// It never blocks the pump control: notices go into a small queue and one
+// It never blocks the pump control: alerts go into a small queue and one
 // request is sent per service() call. Limits keep a flapping sensor from
-// sending a stream of messages: one message per kind every 20 min, and at
-// most 12 a day plus 3 kept for faults, maximum run and tests.
+// sending a stream of alerts: one per kind every 20 min, and at most 12 a day
+// plus 3 kept for faults, maximum run and tests.
 #pragma once
 
 #include <stdint.h>
 
 #include <string>
-#include <vector>
 
 #include "../core/controller.h"
 #include "../core/ring.h"
 #include "http.h"
 
-enum class SmsService : uint8_t { None, Fast2Sms, Twilio };
-
 struct NotifierOptions {
   std::string lang = "en";    // "en", "hi" or "mr"
-  std::string farm = "Farm";  // first word of every message
-  SmsService sms = SmsService::None;
-  std::vector<std::string> smsTo;  // +91XXXXXXXXXX, at most 3
-  std::string fast2smsKey;
-  std::string twilioSid, twilioToken, twilioFrom;
-  // WhatsApp through CallMeBot: phone (+91...) and that phone's own API key.
-  std::vector<std::pair<std::string, std::string>> whatsapp;
+  std::string farm = "Farm";  // notification title
+  std::string server = "https://ntfy.sh";  // or your own ntfy server
+  std::string topic;          // empty = alerts off
+  std::string token;          // ntfy access token (tk_...), only for a protected topic
   bool enabled[int(Notice::Count)] = {};
   uint32_t cooldownS = 20 * 60;
   int dailyCap = 12, priorityReserve = 3;
-  // Service addresses (changed only by the tests).
-  std::string fast2smsUrl = "https://www.fast2sms.com/dev/bulkV2";
-  std::string twilioBase = "https://api.twilio.com";
-  std::string callmebotUrl = "https://api.callmebot.com/whatsapp.php";
 };
+
+// ntfy priority (1 = min ... 3 = default ... 5 = max) and tag (shown as an
+// emoji in the app) for each kind of alert.
+int ntfyPriority(Notice k);
+const char* ntfyTag(Notice k);
 
 class Notifier {
  public:
@@ -47,8 +44,8 @@ class Notifier {
 
   Notifier(HttpTransport& http, const NotifierOptions& o) : http_(http), o_(o) {}
 
-  bool configured() const { return o_.sms != SmsService::None || !o_.whatsapp.empty(); }
-  // Decides whether this notice is worth a message and queues it.
+  bool configured() const { return !o_.topic.empty() && !o_.server.empty(); }
+  // Decides whether this notice is worth an alert and queues it.
   // day = a number that changes at local midnight (resets the daily cap).
   // Returns true if queued.
   bool offer(const NoticeEvent& n, uint64_t nowS, int32_t day);
@@ -64,17 +61,14 @@ class Notifier {
   const NotifierOptions& options() const { return o_; }
 
  private:
-  enum class Channel : uint8_t { Fast2Sms, Twilio, CallMeBot };
   struct Job {
-    Channel ch = Channel::Fast2Sms;
-    int to = 0;  // index into smsTo / whatsapp
+    Notice kind = Notice::Test;
     std::string text;
     int attempts = 0;
     uint64_t dueS = 0;
   };
-  // 0 = sent, 1 = try again later, -1 = give up (bad key, no balance, bad number)
+  // 0 = sent, 1 = try again later, -1 = give up (wrong token, bad request)
   int send(const Job& j);
-  void queue(Channel ch, int to, const std::string& text, uint64_t nowS);
   int key(const NoticeEvent& n) const;
 
   HttpTransport& http_;

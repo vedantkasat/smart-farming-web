@@ -59,39 +59,13 @@ static String serialLine;
 
 static uint64_t uptimeS() { return uint64_t(esp_timer_get_time() / 1000000); }
 
-static std::vector<std::string> splitList(const char* s) {
-  std::vector<std::string> out;
-  std::string cur;
-  for (const char* p = s;; p++) {
-    if (*p == ',' || *p == 0) {
-      size_t a = cur.find_first_not_of(' '), b = cur.find_last_not_of(' ');
-      if (a != std::string::npos) out.push_back(cur.substr(a, b - a + 1));
-      cur.clear();
-      if (*p == 0) break;
-    } else {
-      cur += *p;
-    }
-  }
-  return out;
-}
-
 static NotifierOptions alertOptions() {
   NotifierOptions o;
   o.lang = ALERT_LANG;
   o.farm = FARM_NAME;
-  o.sms = ALERT_SMS == ALERT_SMS_FAST2SMS ? SmsService::Fast2Sms
-          : ALERT_SMS == ALERT_SMS_TWILIO ? SmsService::Twilio
-                                          : SmsService::None;
-  o.smsTo = splitList(SMS_NUMBERS);
-  if (o.smsTo.size() > 3) o.smsTo.resize(3);
-  o.fast2smsKey = FAST2SMS_API_KEY;
-  o.twilioSid = TWILIO_ACCOUNT_SID;
-  o.twilioToken = TWILIO_AUTH_TOKEN;
-  o.twilioFrom = TWILIO_FROM_NUMBER;
-  for (const std::string& pk : splitList(CALLMEBOT_PHONES_AND_KEYS)) {
-    size_t c = pk.find(':');
-    if (c != std::string::npos && o.whatsapp.size() < 3) o.whatsapp.push_back({pk.substr(0, c), pk.substr(c + 1)});
-  }
+  o.server = NTFY_SERVER;
+  o.topic = NTFY_TOPIC;
+  o.token = NTFY_TOKEN;
   o.cooldownS = ALERT_COOLDOWN_MIN * 60;
   o.dailyCap = ALERT_DAILY_CAP;
   o.enabled[int(Notice::IrrigationStarted)] = ALERT_IRRIGATION_STARTED;
@@ -150,7 +124,7 @@ static void printStatus() {
 static void help() {
   Serial.println(
       "commands: status | pump on | pump off | pump auto | cal dry <percent> | cal wet <percent> | cal reset |"
-      " decision forest | decision rule | sms test | reboot");
+      " decision forest | decision rule | alert test | reboot");
 }
 
 static void handleLine(String line) {
@@ -198,10 +172,10 @@ static void handleLine(String line) {
     ctl.setDecision(forest ? Decision::Forest : Decision::Rule);
     store::saveDecision(forest ? DECISION_FOREST : DECISION_RULE);
     Serial.println(forest ? "Auto uses the Random Forest" : "Auto uses the dry-limit rule");
-  } else if (line == "sms test") {
+  } else if (line == "alert test") {
     NoticeEvent n;
     n.kind = Notice::Test;
-    Serial.println(notifier->offer(n, now, localDay()) ? "test message queued" : "no SMS or WhatsApp service set in secrets.h");
+    Serial.println(notifier->offer(n, now, localDay()) ? "test alert queued" : "no ntfy topic set in secrets.h");
   } else if (line == "reboot") {
     ESP.restart();
   } else if (line.length()) {
@@ -335,9 +309,9 @@ void loop() {
               .integer("soilMv", sensors.soilMv())
               .boolean("calibrated", c.calibrated)
               .integer("heap", ESP.getFreeHeap())
-              .integer("smsSent", notifier->sent())
-              .integer("smsFailed", notifier->failed())
-              .str("smsError", notifier->lastError())
+              .integer("alertsSent", notifier->sent())
+              .integer("alertsFailed", notifier->failed())
+              .str("alertError", notifier->lastError())
               .integer("historyDropped", ctl.history.dropped())
               .integer("staleCommands", sync_->staleCommands())
               .done();

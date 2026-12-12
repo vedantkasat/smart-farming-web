@@ -294,62 +294,70 @@ static NoticeEvent started(double m = 19.8) {
   return n;
 }
 
-TEST(fast2sms_request) {
+TEST(ntfy_request) {
   FakeHttp h;
-  h.answer = [](const Call&) { return ok(R"({"return":true,"request_id":"x","message":["SMS sent successfully."]})"); };
+  h.answer = [](const Call&) { return ok(R"({"id":"abc","event":"message","topic":"farm-b18-test"})"); };
   NotifierOptions o = alertOpts();
-  o.sms = SmsService::Fast2Sms;
-  o.smsTo = {"+91 98765 43210", "+919812345678"};
-  o.fast2smsKey = "F2SKEY";
+  o.topic = "farm-b18-test";
   Notifier n(h, o);
+  CHECK(n.configured());
   CHECK(n.offer(started(), 0, 1));
   CHECK(n.service(0));
-  CHECK_EQ(h.calls.size(), size_t(1));  // one request for both numbers
+  CHECK_EQ(h.calls.size(), size_t(1));
   const Call& c = h.calls[0];
-  CHECK_EQ(c.url, std::string("https://www.fast2sms.com/dev/bulkV2"));
-  CHECK_EQ(c.header("authorization"), std::string("F2SKEY"));
+  CHECK_EQ(c.method, std::string("POST"));
+  CHECK_EQ(c.url, std::string("https://ntfy.sh/"));  // JSON goes to the server root
+  CHECK_EQ(c.header("Content-Type"), std::string("application/json"));
+  CHECK_EQ(c.header("Authorization"), std::string(""));  // public server: no account
   std::map<std::string, jl::Value> m;
   CHECK(jl::parseObject(c.body, m));
-  CHECK_EQ(jl::getStr(m, "route"), std::string("q"));
-  CHECK_EQ(jl::getStr(m, "numbers"), std::string("9876543210,9812345678"));
-  CHECK_EQ(jl::getStr(m, "message"), std::string("Patil farm: Pump ON (Auto). Moisture 19.8% reached the dry limit of 19.8%."));
+  CHECK_EQ(jl::getStr(m, "topic"), std::string("farm-b18-test"));
+  CHECK_EQ(jl::getStr(m, "title"), std::string("Patil farm"));
+  CHECK_EQ(jl::getStr(m, "message"), std::string("Pump ON (Auto). Moisture 19.8% reached the dry limit of 19.8%."));
+  CHECK_EQ(jl::getNum(m, "priority", 0), 3.0);
+  CHECK_EQ(m["tags"].str, std::string(R"(["droplet"])"));
   CHECK_EQ(n.sent(), uint32_t(1));
   CHECK(!n.service(1));  // nothing left
 }
 
-TEST(twilio_request) {
+TEST(ntfy_own_server_with_token) {
   FakeHttp h;
-  h.answer = [](const Call&) { return ok(R"({"sid":"SM1","status":"queued"})", 201); };
+  h.answer = [](const Call&) { return ok("{}"); };
   NotifierOptions o = alertOpts();
-  o.sms = SmsService::Twilio;
-  o.smsTo = {"+919876543210"};
-  o.twilioSid = "AC123";
-  o.twilioToken = "tok";
-  o.twilioFrom = "+15005550006";
+  o.server = "http://192.168.1.20:8080/";
+  o.topic = "farm";
+  o.token = "tk_test";
   Notifier n(h, o);
-  CHECK(n.offer(started(), 0, 1));
-  CHECK(n.service(0));
-  const Call& c = h.calls[0];
-  CHECK_EQ(c.url, std::string("https://api.twilio.com/2010-04-01/Accounts/AC123/Messages.json"));
-  CHECK_EQ(c.header("Authorization"), std::string("Basic QUMxMjM6dG9r"));
-  CHECK_EQ(c.body.substr(0, 46), std::string("To=%2B919876543210&From=%2B15005550006&Body=Pa"));
-  CHECK_EQ(n.sent(), uint32_t(1));
+  NoticeEvent f;
+  f.kind = Notice::MaxRun;
+  f.minutes = 30;
+  n.offer(f, 0, 1);
+  n.service(0);
+  CHECK_EQ(h.calls[0].url, std::string("http://192.168.1.20:8080/"));
+  CHECK_EQ(h.calls[0].header("Authorization"), std::string("Bearer tk_test"));
+  std::map<std::string, jl::Value> m;
+  CHECK(jl::parseObject(h.calls[0].body, m));
+  CHECK_EQ(jl::getNum(m, "priority", 0), 4.0);  // safety stop: high
+  CHECK_EQ(m["tags"].str, std::string(R"(["warning"])"));
 }
 
-TEST(callmebot_request_in_hindi) {
+TEST(ntfy_alert_in_hindi_stays_utf8) {
   FakeHttp h;
-  h.answer = [](const Call&) { return ok("Message queued. You will receive it in a few seconds."); };
+  h.answer = [](const Call&) { return ok("{}"); };
   NotifierOptions o = alertOpts();
   o.lang = "hi";
-  o.whatsapp = {{"+919876543210", "123456"}};
+  o.farm = "पाटील खेत";
+  o.topic = "farm";
   Notifier n(h, o);
   CHECK(n.offer(started(), 0, 1));
   CHECK(n.service(0));
-  const std::string& u = h.calls[0].url;
-  CHECK_EQ(u.substr(0, 61), std::string("https://api.callmebot.com/whatsapp.php?phone=%2B919876543210&"));
-  CHECK(u.find("&apikey=123456") != std::string::npos);
-  CHECK(u.find("%E0%A4%A8%E0%A4%AE%E0%A5%80") != std::string::npos);  // "नमी"
-  CHECK_EQ(n.sent(), uint32_t(1));
+  std::map<std::string, jl::Value> m;
+  CHECK(jl::parseObject(h.calls[0].body, m));
+  CHECK_EQ(jl::getStr(m, "title"), std::string("पाटील खेत"));
+  const std::string msg = jl::getStr(m, "message");
+  CHECK(msg.find("नमी") != std::string::npos);
+  CHECK(msg.find("पाटील खेत") == std::string::npos);  // the title is not repeated
+  CHECK(h.calls[0].body.size() < 4096);  // ntfy's message limit
 }
 
 TEST(alerts_retry_then_give_up) {
@@ -357,7 +365,7 @@ TEST(alerts_retry_then_give_up) {
   int status = 503;
   h.answer = [&](const Call&) { return ok("busy", status); };
   NotifierOptions o = alertOpts();
-  o.whatsapp = {{"+919876543210", "1"}};
+  o.topic = "farm";
   Notifier n(h, o);
   n.offer(started(), 0, 1);
   CHECK(n.service(0));
@@ -369,8 +377,8 @@ TEST(alerts_retry_then_give_up) {
   CHECK(n.service(900));  // fifth and last try
   CHECK(n.idle());
   CHECK_EQ(n.failed(), uint32_t(1));
-  // A refused key is not retried.
-  status = 401;
+  // A refused token is not retried.
+  status = 403;
   NoticeEvent t;
   t.kind = Notice::Test;
   n.offer(t, 1000, 1);
@@ -381,9 +389,9 @@ TEST(alerts_retry_then_give_up) {
 
 TEST(alerts_cooldown_and_daily_cap) {
   FakeHttp h;
-  h.answer = [](const Call&) { return ok("Message queued."); };
+  h.answer = [](const Call&) { return ok("{}"); };
   NotifierOptions o = alertOpts();
-  o.whatsapp = {{"+919876543210", "1"}};
+  o.topic = "farm";
   Notifier n(h, o);
   CHECK(n.offer(started(), 0, 1));
   CHECK(!n.offer(started(), 600, 1));  // 10 min later: same kind, skipped
@@ -413,19 +421,20 @@ TEST(alerts_cooldown_and_daily_cap) {
   CHECK(n.offer(started(), 52000, 2));  // next day
 }
 
-TEST(alert_errors_hide_phone_numbers) {
+TEST(alert_errors_hide_long_numbers) {
   FakeHttp h;
   h.answer = [](const Call&) {
-    return ok(R"({"code":21211,"message":"The 'To' number +919876543210 is not a valid phone number."})", 400);
+    return ok(R"({"code":40301,"http":403,"error":"forbidden, ref 9876543210"})", 403);
   };
   NotifierOptions o = alertOpts();
-  o.sms = SmsService::Twilio;
-  o.smsTo = {"+919876543210"};
+  o.topic = "farm";
   Notifier n(h, o);
   n.offer(started(), 0, 1);
   n.service(0);
   CHECK(n.lastError().find("9876543210") == std::string::npos);
-  CHECK(n.lastError().find("Twilio: HTTP 400") == 0);
+  CHECK(n.lastError().find("40301") != std::string::npos);  // short codes stay readable
+  CHECK(n.lastError().find("ntfy: HTTP 403") == 0);
+  CHECK(n.idle());  // not retried
 }
 
 TEST(alerts_off_when_nothing_is_set_up) {

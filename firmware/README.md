@@ -3,8 +3,9 @@
 Firmware for the field unit of the smart farming project. It reads soil
 moisture (and air temperature and humidity), decides when to water, runs the
 pump relay, writes everything to the same Firebase Realtime Database paths the
-web app and Android app already use, and sends the farmer SMS or WhatsApp
-alerts over the unit's Wi-Fi (there is no 4G module).
+web app and Android app already use, and sends the farmer phone alerts over
+the unit's Wi-Fi through ntfy, which is free and open source (there is no 4G
+module and nothing to pay for).
 
 When the unit is online it takes over from the simulator in the apps: the
 apps see `device/source = "esp32"` and a fresh `device/heartbeat`, stop
@@ -16,7 +17,7 @@ the pump within about 3 seconds.
 | `src/config.h` | Pins, sensor models and every setting. Change hardware here only. |
 | `src/secrets.example.h` | Template for Wi-Fi, the device account and alert keys. Copy to `src/secrets.h` (never committed). |
 | `src/core/` | Decision logic, fault detection, Random Forest, field thresholds. Plain C++, tested on a PC. |
-| `src/net/` | Firebase REST client, database sync, SMS/WhatsApp alerts and their texts. Plain C++, tested on a PC. |
+| `src/net/` | Firebase REST client, database sync, ntfy alerts and their texts. Plain C++, tested on a PC. |
 | `src/platform/` | ESP32-only parts: HTTPS, sensors, flash storage. |
 | `src/main.cpp` | Setup, the main loop and serial commands. |
 | `rf/` | Training script for the Random Forest and its results. |
@@ -66,11 +67,11 @@ analog readings while Wi-Fi is on.
    - Water the soil until it is fully wet, wait 10 minutes, type
      `cal wet 45` (or the measured value).
    - `cal reset` goes back to the defaults.
-6. **Check alerts** with `sms test`.
+6. **Check alerts** with `alert test` (see "Phone alerts" for the phone side).
 
 Serial commands: `status`, `pump on`, `pump off`, `pump auto`,
 `cal dry <percent>`, `cal wet <percent>`, `cal reset`, `decision forest`,
-`decision rule`, `sms test`, `reboot`.
+`decision rule`, `alert test`, `reboot`.
 
 ## How it decides
 
@@ -137,28 +138,54 @@ safety changes for real hardware:
   removed and not acted on.
 - New reason "drying fast" in the "Pump ON" alert when the forest starts early.
 
-## SMS and WhatsApp alerts
+## Phone alerts (ntfy)
 
-Messages go out over Wi-Fi through an online service. Nothing is set up or
-paid for yet; pick one and put its details in `secrets.h`.
+Alerts go to the farmer's phone as notifications through
+[ntfy](https://ntfy.sh): free, open source (Apache 2.0 / GPLv2), no account
+and no SMS charges. The unit posts each alert over Wi-Fi; the phone shows it
+through the free ntfy app.
 
-| Service | Cost | Good for | Limits |
-|---|---|---|---|
-| **CallMeBot** (WhatsApp) | Free | Demo and personal use | Each phone activates itself once (send the activation message from the phone, get its own key). Not for business use. Can be slow or busy. |
-| **Twilio** (SMS) | Free trial credit | Demo | Trial sends only to numbers you verify in Twilio, with a trial prefix, from a US number. Paid use needs an account upgrade. |
-| **Fast2SMS** (SMS) | ₹100 first recharge, about ₹7 a message (Quick SMS) | Real use in India, any number | Needs a recharge. Hindi and Marathi text through the API not confirmed; send in English if they arrive garbled. |
+1. Install the **ntfy** app on each phone that should get alerts (Android:
+   F-Droid or Play Store; iPhone: App Store).
+2. Make up a long, hard-to-guess topic name, for example `farm-b18-` followed
+   by 12 or more random letters and digits that you choose. On the public
+   server, anyone who knows the name can read the alerts, so treat it like a
+   password.
+3. In the app, tap **Subscribe to topic**, type that name and keep the server
+   `ntfy.sh`.
+4. Put the same name in `NTFY_TOPIC` in `secrets.h`, flash, and type
+   `alert test` in the serial monitor.
 
-Suggestion: **CallMeBot WhatsApp for the demo** (free), and Fast2SMS if the farm needs SMS to any phone later.
+The public server ntfy.sh is free (its limit is 250 messages a day; the unit
+sends at most 15). To keep everything on the team's own machine, run the ntfy
+server yourself (`ntfy serve`, a single open-source program) and set
+`NTFY_SERVER` to its address, for example `http://192.168.1.20` on the farm's
+network; for a protected topic create an access token with `ntfy token` and
+put it in `NTFY_TOKEN`.
+
+Each alert has the farm name as its title, the message in the chosen
+language, and a priority: sensor faults and maximum-run stops are **high**
+(louder on the phone), the daily summary is **low**.
 
 Events sent by default: irrigation started, irrigation done, sensor fault and
 when it clears, maximum run time, and a daily summary at 19:00 (IST). App
-button presses are not sent (the farmer pressed them). Limits: one message per
+button presses are not sent (the farmer pressed them). Limits: one alert per
 kind every 20 minutes, 12 a day plus 3 kept for faults. Failed sends are tried
-again 5 times (60 s, doubling); a refused key is not retried. Phone numbers are
-hidden in error messages. Language: `ALERT_LANG` in `config.h` (`en`, `hi`,
+again 5 times (60 s, doubling); a refused token is not retried. Long numbers
+are hidden in the error text the unit writes to Firebase. Language: `ALERT_LANG` in `config.h` (`en`, `hi`,
 `mr`). Sentences that the apps already show use the apps' reviewed Hindi and
 Marathi; new sentences are marked `NEW` in `src/net/messages.cpp` and need a
 native speaker's check.
+
+## Cost and licences
+
+Nothing here needs money. The firmware and its tools are open source:
+Arduino core for ESP32 (LGPL 2.1), Adafruit DHT and Unified Sensor libraries
+(MIT, Apache 2.0), PlatformIO (Apache 2.0), ntfy (Apache 2.0 / GPLv2), and
+scikit-learn and NumPy for training (BSD). Firebase, which the apps were
+already built on, is a free Google service on its Spark plan but is not open
+source; one field unit's traffic should stay well inside the free limits
+(my estimate, not measured).
 
 ## Scaling to more units
 
@@ -181,11 +208,11 @@ native speaker's check.
 
 Tested on a PC (all pass, also in GitHub Actions):
 
-- 34 tests, 557 checks: the decision rule, Random Forest (matches
+- 34 tests, 564 checks: the decision rule, Random Forest (matches
   scikit-learn), fault detection, maximum run time, app commands, record
   numbers, alert texts against the apps' translation patterns, Firebase
   sign-in and token refresh, the database writes, command handling, and the
-  SMS/WhatsApp requests, limits and retries. Also run with AddressSanitizer
+  ntfy alert requests (including Hindi and Marathi text), limits and retries. Also run with AddressSanitizer
   and UBSan.
 - 5 tests against the local Firebase Auth and Database emulators with
   `firebase/database.rules.json`: a member device reads `config` and writes
@@ -200,6 +227,6 @@ Not tested (needs the hardware or real accounts):
 - Real sensors, relay and pump; the soil calibration in real soil.
 - Running on an actual ESP32 board: Wi-Fi reconnects, HTTPS to the real
   Firebase, the watchdog, flash storage.
-- Real SMS or WhatsApp delivery (no service account was made). The request
-  formats follow each service's documentation.
+- Delivery through a real ntfy server to a phone. The request follows ntfy's
+  documentation for JSON publishing; `alert test` checks it on the real unit.
 - The Random Forest on real field data.

@@ -1,6 +1,6 @@
 // Small JSON helpers for the field unit: a writer for Firebase updates and a
 // reader for the flat objects the firmware receives (config, pump command,
-// sign-in replies, SMS API replies). Portable C++ (no Arduino), so the same
+// sign-in replies, alert service replies). Portable C++ (no Arduino), so the same
 // code runs in the host tests.
 #pragma once
 
