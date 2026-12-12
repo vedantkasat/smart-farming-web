@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'chat/farm_snapshot.dart';
 import 'data/farm.dart';
 import 'i18n.dart';
 import 'screens/alerts.dart';
@@ -147,13 +148,14 @@ class ConnChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = FarmScope.of(context), lang = f.lang;
-    final (key, kind) = !f.live
-        ? (f.booted ? 'connOffline' : 'connConnecting', ChipKind.plain)
-        : f.fault.code == 'nodata'
-        ? ('connEspOff', ChipKind.bad)
-        : !f.fault.ok
-        ? ('connFault', ChipKind.warn)
-        : (f.owner ? 'connSimHere' : (f.deviceSource == 'esp32' ? 'connEsp' : 'connSim'), ChipKind.ok);
+    // the same key the chat uses to say where its data comes from
+    final key = connKey(f);
+    final kind = switch (key) {
+      'connOffline' || 'connConnecting' => ChipKind.plain,
+      'connEspOff' => ChipKind.bad,
+      'connFault' => ChipKind.warn,
+      _ => ChipKind.ok,
+    };
     final chip = StatusChip(tr(lang, f.connecting ? 'connConnecting' : key), kind: kind);
     if (!f.booted || f.connecting) return chip;
     if (f.live) {

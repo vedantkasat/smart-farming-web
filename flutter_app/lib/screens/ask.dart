@@ -22,25 +22,31 @@ class _AskScreenState extends State<AskScreen> {
   final _msgs = <(bool user, String text)>[];
   // _busy while an answer is on its way; _ai when the last answer came from Gemini.
   bool _busy = false, _ai = false;
+  // What the last answer was about, so "why?" or "and now?" follow on from it.
+  String? _topic;
 
-  Future<void> _send() async {
-    final v = _q.text.trim();
+  /// Sends what is typed, or [text] from a quick-question button.
+  Future<void> _send([String? text]) async {
+    final v = (text ?? _q.text).trim();
     if (v.isEmpty || _busy) return;
     final f = FarmScope.of(context);
     final history = List.of(_msgs); // the opening line is not part of the conversation
-    _q.clear();
-    _focus.requestFocus(); // keep typing after Enter
+    if (text == null) {
+      _q.clear();
+      _focus.requestFocus(); // keep typing after Enter
+    }
     setState(() {
       _msgs.add((true, v));
       _busy = true;
     });
     _toEnd();
-    final r = await askExpert(f, v, history: history);
+    final r = await askExpert(f, v, prev: _topic, history: history);
     if (!mounted) return;
     setState(() {
       _msgs.add((false, r.text));
       _busy = false;
       _ai = r.fromAi;
+      _topic = r.topic;
     });
     _toEnd();
   }
@@ -111,6 +117,25 @@ class _AskScreenState extends State<AskScreen> {
                           ),
                         );
                       },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Semantics(
+                      container: true,
+                      label: tr(lang, 'askQsAria'),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final k in const ['askQ1', 'askQ2', 'askQ3', 'askQ4'])
+                            OutlinedButton(
+                              onPressed: _busy ? null : () => _send(tr(lang, k)),
+                              style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                              child: Text(tr(lang, k)),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                   Row(

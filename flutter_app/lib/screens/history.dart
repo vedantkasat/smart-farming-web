@@ -93,7 +93,7 @@ class HistoryScreen extends StatelessWidget {
                                 style: Furrow.body(13.5),
                               ),
                             ),
-                            DataCell(Text('${r.moistureAtStart.toStringAsFixed(1)} %', style: td)),
+                            DataCell(Text(r.moistureAtStart == null ? '--' : '${r.moistureAtStart!.toStringAsFixed(1)} %', style: td)),
                           ],
                         ),
                     ],
