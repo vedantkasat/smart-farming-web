@@ -1,6 +1,6 @@
 /// English, Hindi and Marathi. The strings live in i18n/strings.json at the
 /// repo root; i18n/build.py writes them into i18n_strings.dart for this app
-/// and into index.html for the web app, so both say the same thing.
+/// and into js/strings.js for the web app, so both say the same thing.
 library;
 
 import 'i18n_strings.dart';

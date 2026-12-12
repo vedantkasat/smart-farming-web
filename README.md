@@ -15,7 +15,7 @@ It follows the Stage-I report: the soil and crop values in Tables 6.2 and 6.3, t
 | History | Moisture, temperature and humidity charts from `sensors/history`, and the pump run log. |
 | Leaf check | Photo, then MobileNetV2 in the browser, then disease, confidence and general care advice. Results below 0.70 confidence are rejected. |
 | Alerts | Dry soil, pump changes, sensor faults and disease results, each with an acknowledge button. |
-| Ask an expert | Gemini answers using the live farm data, in the chosen language; the app's own rule answers when Gemini is not available. Never gives spray products or doses. Kisan Call Centre (1800-180-1551) and a WhatsApp share of the last leaf check. |
+| Ask an expert | Answers from the farm data at the moment of the question: whether to water and when the soil will need it, why the pump ran, sensor faults, alerts, the last leaf check. Understands English, Hindi and Marathi, also typed in English letters, and follows up on "why?". Quick-question buttons. Works offline; with Gemini switched on, Gemini rewords the answer and adds general crop care. Never gives spray products or doses. Kisan Call Centre (1800-180-1551) and a WhatsApp share of the last leaf check. |
 | Field setup | Crop, growth stage, soil type, field location and maximum pump run, written to `config` for the ESP32. |
 
 Every screen works in English, Hindi and Marathi, including alerts, the pump log, leaf results and the chat, which also understands questions typed in Hindi or Marathi. The choice is remembered. All words are in `i18n/strings.json`; run `python3 i18n/build.py` after editing it.
@@ -42,7 +42,7 @@ Project `smart-farming-app-49954`, Realtime Database in `asia-southeast1`, rules
 
 ## Gemini for Ask an expert
 
-Both apps send chat questions to `gemini-3.8-flash` through Firebase AI Logic (Gemini Developer API, no billing needed for this model), with the live farm data and the chosen language. To switch it on: Firebase console, project `smart-farming-app-49954`, AI Logic, Get started, Gemini Developer API. Until then, or when Gemini can't be reached, the chat uses the app's rule answers. Spray and dose questions never go to Gemini. Anyone who opens the app uses the project's Gemini quota; Firebase App Check can limit that to the real apps.
+Both apps send chat questions to `gemini-3.8-flash` through Firebase AI Logic (Gemini Developer API, no billing needed for this model), with the live farm data and the chosen language. To switch it on: Firebase console, project `smart-farming-app-49954`, AI Logic, Get started, Gemini Developer API. Until then, or when Gemini can't be reached, the chat gives the app's own answer, worked out from the same data. Greetings, spray and dose questions never go to Gemini, and a Gemini reply that names a product or dose is replaced. Anyone who opens the app uses the project's Gemini quota; Firebase App Check can limit that to the real apps.
 
 ## Running without hardware
 

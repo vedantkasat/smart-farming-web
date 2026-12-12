@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../firebase_options.dart';
 import '../i18n.dart';
+import '../leaf/diseases.dart';
 import 'app_check.dart';
 import 'models.dart';
 import 'rules.dart';
@@ -694,6 +695,25 @@ class Farm extends ChangeNotifier {
       alerts = out..sort((a, b) => b.time.compareTo(a.time));
       notifyListeners();
     }, query: (r) => r.orderByChild('time').limitToLast(alertLimit));
+    // The latest leaf check from any phone or browser, so the chat everywhere
+    // knows it. Push keys sort by time, so this reads one record however long
+    // the list grows.
+    _on('disease', (v) {
+      final m = v is Map ? v.values.whereType<Map>().lastOrNull : null;
+      if (m == null || m['class'] == null) return;
+      final time = (m['time'] as num?)?.toInt() ?? 0;
+      if (lastScan != null && lastScan!.time >= time) return;
+      final d = describe('${m['class']}');
+      lastScan = LeafScan(
+        crop: d.$1,
+        disease: d.$2,
+        label: '${m['class']}',
+        confidence: (m['confidence'] as num?)?.toDouble() ?? 0,
+        accepted: m['accepted'] == true,
+        time: time,
+      );
+      notifyListeners();
+    }, query: (r) => r.orderByKey().limitToLast(1));
     _on('config', (v) {
       if (v is! Map) return;
       cfg.apply(v);

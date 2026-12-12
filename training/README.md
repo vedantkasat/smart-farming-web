@@ -48,7 +48,7 @@ python training/train_local.py --data path/to/plantvillage/color --install
 | `--finetune-epochs 5` | Also fine-tunes the top of MobileNetV2 (open work item 4). Slow on a CPU; use an NVIDIA GPU, WSL2 on Windows, or Colab. |
 | `--field my_photos/` | Tests the trained model on your own leaf photos (the guide requires this). Use the same sub-folder names as the classes, e.g. `my_photos/Tomato___Early_blight/IMG_001.jpg`. The result goes into `metrics.json` as `field_test`. |
 | `--per-class 0` | Uses every image instead of 320 per class. |
-| `--all-classes` | Trains on every class folder in `--data`, not only the 23 in `labels.json`. The Flutter and web apps need disease names for any new class (`DIS` in `index.html`, `flutter_app/lib/leaf/diseases.dart`). |
+| `--all-classes` | Trains on every class folder in `--data`, not only the 23 in `labels.json`. The Flutter and web apps need disease names for any new class (`diseases` in `i18n/strings.json`, `flutter_app/lib/leaf/diseases.dart`). |
 | `--install` | Copies the results into `model/`. |
 
 TensorFlow has no GPU support on native Windows; it runs on the CPU there, which is fine for the frozen recipe.

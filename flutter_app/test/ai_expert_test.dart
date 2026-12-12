@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_farming/chat/engine.dart';
+import 'package:smart_farming/chat/farm_snapshot.dart';
 import 'package:smart_farming/data/ai_expert.dart';
-import 'package:smart_farming/data/expert.dart';
 import 'package:smart_farming/data/farm.dart';
 import 'package:smart_farming/data/models.dart';
 
@@ -40,10 +41,12 @@ void main() {
     final r = await askExpert(f, 'माझ्या शेतातील माती कशी आहे?', model: m);
     expect(r.fromAi, isTrue);
     expect(r.text, 'माती ओलसर आहे.');
+    expect(r.lang, 'mr');
     expect(m.system, contains('Reply in Marathi'));
     expect(m.system, contains('Dry limit ${f.t.dry}%'));
     expect(m.system, contains('Tomato, Early blight, 93% confidence'));
-    expect(m.system, contains('Crop Tomato, stage'));
+    expect(m.system, contains('- Field: Tomato, '));
+    expect(m.system, contains("The app's own answer to this question"));
     expect(m.system, isNot(matches(RegExp(r'\b(crop|dis|soil|stage|adv)[A-Z]'))), reason: 'no translation keys');
     expect(m.system, contains('Never name a pesticide'));
   });
@@ -54,7 +57,7 @@ void main() {
       final r = await askExpert(f, q, model: m);
       expect(m.calls, 0, reason: q);
       expect(r.fromAi, isFalse);
-      expect(r.text, contains('Kisan Call Centre'));
+      expect(r.text, contains('1800-180-1551'), reason: q); // the Kisan Call Centre, in the question's language
     }
   });
 
@@ -77,7 +80,7 @@ void main() {
   });
 
   test('falls back to the app rules when Gemini fails, times out or says nothing', () async {
-    final rules = answer(f, 'what is the dry limit');
+    final rules = chatAnswer(chatSnapOf(f), 'what is the dry limit', null).text;
     for (final m in [
       FakeModel(() => throw Exception('Firebase AI Logic is not enabled')),
       FakeModel(() => Completer<String>().future),
@@ -102,5 +105,29 @@ void main() {
     expect(m.turns, hasLength(7));
     expect(m.turns!.first.$2, 'turn 4');
     expect(m.turns!.last, (true, 'and now?'));
+  });
+
+  test('greetings and thanks never reach Gemini', () async {
+    for (final q in ['hi', 'thanks', 'नमस्ते', 'धन्यवाद']) {
+      final m = FakeModel(() => 'should not be used');
+      await askExpert(f, q, model: m);
+      expect(m.calls, 0, reason: q);
+    }
+  });
+
+  test('a follow-up question uses the last topic', () async {
+    final first = await askExpert(f, 'Should I irrigate?');
+    expect(first.topic, 'irrigate');
+    final why = await askExpert(f, 'why?', prev: first.topic);
+    expect(why.text, contains('= 19.8%'));
+  });
+
+  test('the chat reads the farm as it is at the moment of the question', () async {
+    f.soil = 18.0;
+    final dry = await askExpert(f, 'Should I irrigate?');
+    expect(dry.text, startsWith('Yes'));
+    f.soil = 26.0;
+    final wet = await askExpert(f, 'Should I irrigate?');
+    expect(wet.text, startsWith('No.'));
   });
 }

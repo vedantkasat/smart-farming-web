@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_farming/data/expert.dart';
+import 'package:smart_farming/chat/engine.dart';
+import 'package:smart_farming/chat/farm_snapshot.dart';
 import 'package:smart_farming/data/farm.dart';
 import 'package:smart_farming/data/models.dart';
 import 'package:smart_farming/i18n.dart';
@@ -129,9 +130,9 @@ void main() {
       final f = _busyFarm(e.key);
       final seen = <String>{};
       for (final q in e.value) {
-        final a = answer(f, q);
+        final a = chatAnswer(chatSnapOf(f), q, null).text;
         expect(_leftoverEnglish(a), isEmpty, reason: '${e.key} "$q" -> $a');
-        expect(a, isNot(tr(e.key, 'ansDefault', {'kcc': '1800-180-1551'})), reason: '${e.key} "$q" was not understood');
+        expect(a, isNot(tr(e.key, 'cDefault', {'kcc': '1800-180-1551'})), reason: '${e.key} "$q" was not understood');
         seen.add(a);
       }
       expect(seen.length, e.value.length - (e.key == 'hi' ? 1 : 0), reason: 'each question gets its own answer');

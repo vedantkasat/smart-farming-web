@@ -1,7 +1,7 @@
 # Smart Farming: Flutter app
 
 The report's app (Flutter + Firebase + on-device model), built from one codebase for **Android** and the **web**.
-It is a full port of the web app in `../index.html`: same screens, same rules, same Firebase paths, same look (Hallmark "Furrow").
+It is a full port of the web app in `../index.html` and `../js/`: same screens, same rules, same Firebase paths, same look (Hallmark "Furrow").
 
 | Screen | What it does |
 |---|---|

@@ -2,9 +2,9 @@ name: Flutter app
 
 on:
   push:
-    paths: ['flutter_app/**', 'model/**', 'play-store/**', '.github/workflows/flutter.yml']
+    paths: ['flutter_app/**', 'model/**', 'i18n/**', 'play-store/**', '.github/workflows/flutter.yml']
   pull_request:
-    paths: ['flutter_app/**', 'model/**', 'play-store/**', '.github/workflows/flutter.yml']
+    paths: ['flutter_app/**', 'model/**', 'i18n/**', 'play-store/**', '.github/workflows/flutter.yml']
   workflow_dispatch:
 
 jobs:

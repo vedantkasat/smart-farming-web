@@ -4,7 +4,8 @@ import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import '../i18n.dart';
-import 'expert.dart';
+import '../chat/engine.dart';
+import '../chat/farm_snapshot.dart';
 import 'farm.dart';
 import 'rules.dart';
 
@@ -12,11 +13,13 @@ import 'rules.dart';
 /// billing on the Gemini Developer API (Firebase AI Logic).
 const geminiModel = 'gemini-3.8-flash';
 
-/// One reply in the chat, and whether Gemini wrote it.
+/// One reply in the chat: its text, whether Gemini wrote it, its language,
+/// and the topic a follow-up question ("why?", "and now?") refers to.
 class ExpertReply {
-  final String text;
+  final String text, lang;
+  final String? topic;
   final bool fromAi;
-  const ExpertReply(this.text, {required this.fromAi});
+  const ExpertReply(this.text, {required this.fromAi, this.lang = 'en', this.topic});
 }
 
 /// Anything that can turn a prompt into an answer. Gemini in the app, a fake in tests.
@@ -46,39 +49,6 @@ class GeminiExpert implements ExpertModel {
   }
 }
 
-const _langName = {'en': 'English', 'hi': 'Hindi', 'mr': 'Marathi'};
-
-/// What Gemini is told: the rules it must keep, and the farm as the app sees it
-/// now. The farm data is in English whatever the app's language; Gemini is
-/// told which language to answer in.
-String systemPrompt(Farm f) {
-  final t = f.t, c = f.cfg, s = f.lastScan;
-  String en(String key) => tr('en', key);
-  final scan = s == null
-      ? 'No leaf check yet.'
-      : s.accepted
-      ? 'Last leaf check: ${en(s.crop)}, ${en(s.disease)}, ${(s.confidence * 100).toStringAsFixed(0)}% confidence.'
-      : 'Last leaf check was below the 70% confidence limit, so no result was given.';
-  return '''
-You are the "Ask an expert" helper in a smart irrigation app for a small farm in India (final-year project, AISSMS IOIT Pune).
-Reply in ${_langName[f.lang] ?? 'English'}, in plain words a farmer understands, in at most 80 words.
-
-Rules you must keep:
-- Never name a pesticide, fungicide, insecticide, herbicide, fertiliser product or active ingredient, and never give a dose, quantity or mixing rate. For those, tell the farmer to call the Kisan Call Centre on $kccNumber or ask their KVK.
-- Use the farm data below for anything about this field. Do not invent readings. If the data does not answer the question, say so.
-- General crop care (spacing, airflow, removing infected leaves, crop rotation, irrigation timing) is fine.
-- The pump rule: in Auto the pump starts when soil moisture reaches the dry limit and stops at field capacity; a sensor fault switches it off and blocks Auto; a run stops after the maximum run time.
-- If a disease result is shown, say it is a model result to confirm with the KVK before any treatment.
-
-Farm data now:
-- Crop ${en(c.cropInfo.name)}, stage ${en(c.stageInfo.name)}${t.sensitive ? ' (water-sensitive stage)' : ''}, ${en(c.soilInfo.name)} soil${c.loc.isNotEmpty ? ', location ${c.loc}' : ''}.
-- Soil moisture ${fmtNum(f.soil)}%. Dry limit ${fmtNum(t.dry)}% = FC ${fmtNum(t.fc)} - p ${fmtNum(t.p)} x (FC ${fmtNum(t.fc)} - WP ${fmtNum(t.wp)}). Pump stops at ${fmtNum(t.stop)}%.
-- Pump ${f.pump ? 'ON for ${f.runMinutes} min' : 'OFF'}, mode ${f.mode == 'auto' ? 'Auto' : 'Manual'}, maximum run ${c.maxRunMin} min.
-- Sensors: ${f.fault.ok ? 'normal' : 'FAULT: ${f.fault.msg}'}. Temperature ${fmtNum(f.temp)} °C, humidity ${fmtNum(f.hum)}%.
-- $scan
-''';
-}
-
 /// A reply that names a dose or a common active ingredient is not shown.
 bool mentionsProductOrDose(String text) => RegExp(
   r'\d+(\.\d+)?\s*((ml|g|gm|grams?|kg|l|litres?|liters?)\b|मिली|ग्राम|लीटर|लिटर|किलो)|'
@@ -88,26 +58,36 @@ bool mentionsProductOrDose(String text) => RegExp(
   caseSensitive: false,
 ).hasMatch(text);
 
-/// Answers a question: Gemini when it is reachable, the app's own rules otherwise.
-/// Spray and dose questions, and any Gemini reply that names a product or dose,
-/// get the Kisan Call Centre answer instead.
+/// Small talk and spray or dose questions never go to Gemini.
+const _localOnly = {'dose', 'greet', 'thanks'};
+
+/// Answers a question. The app's own engine (chat/engine.dart) works out the
+/// answer from the farm data read just now; Gemini, when it is reachable,
+/// rewords it and adds general crop care, with the engine's answer as its
+/// guide. Any failure, or a Gemini reply that names a product or dose, gets
+/// the engine's answer. [prev] is the topic of the last answer.
 Future<ExpertReply> askExpert(
   Farm f,
   String question, {
+  String? prev,
   List<(bool user, String text)> history = const [],
   ExpertModel? model,
   Duration timeout = const Duration(seconds: 20),
 }) async {
-  if (asksForProducts(question)) return ExpertReply(answer(f, question), fromAi: false);
+  final snap = chatSnapOf(f), local = chatAnswer(snap, question, prev);
+  ExpertReply rules() => ExpertReply(local.text, fromAi: false, lang: local.lang, topic: local.topic);
+  if (_localOnly.contains(local.intent)) return rules();
   final m = model ?? (Firebase.apps.isNotEmpty ? GeminiExpert() : null);
-  if (m == null) return ExpertReply(answer(f, question), fromAi: false);
+  if (m == null) return rules();
   try {
     final turns = [...history.skip(history.length > 6 ? history.length - 6 : 0), (true, question)];
-    final text = (await m.generate(systemPrompt(f), turns).timeout(timeout)).trim();
-    if (text.isEmpty) return ExpertReply(answer(f, question), fromAi: false);
-    if (mentionsProductOrDose(text)) return ExpertReply(answer(f, 'dose'), fromAi: false);
-    return ExpertReply(text, fromAi: true);
+    final text = (await m.generate(chatPrompt(snap, question, prev), turns).timeout(timeout)).trim();
+    if (text.isEmpty) return rules();
+    if (mentionsProductOrDose(text)) {
+      return ExpertReply(tr(local.lang, 'ansDose', {'kcc': kccNumber}), fromAi: false, lang: local.lang, topic: local.topic);
+    }
+    return ExpertReply(text, fromAi: true, lang: local.lang, topic: local.topic);
   } catch (_) {
-    return ExpertReply(answer(f, question), fromAi: false);
+    return rules();
   }
 }
