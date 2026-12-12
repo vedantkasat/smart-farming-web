@@ -18,20 +18,33 @@ class LeafCheckScreen extends StatefulWidget {
 }
 
 class _LeafCheckScreenState extends State<LeafCheckScreen> {
-  String crop = 'cropTomato'; // a key from leafCrops
+  String crop = 'cropTomato'; // a key from crops
+  // The crops and class count come from the model's labels, so a retrained
+  // model with more crops needs no code change.
+  List<String> crops = defaultLeafCrops;
+  int? classCount;
   Uint8List? photo;
   bool busy = false;
   String modelStatus = 'mstatFirst'; // translation key
   ChipKind modelKind = ChipKind.plain;
   String? acc;
   List<LeafResult>? result;
-  // A failure as a translation key and the raw error, so it follows the language picker.
-  (String, String)? error;
+  // A failure as a translation key and its values, so it follows the language picker.
+  (String, Map<String, String>)? error;
   int? when;
 
   @override
   void initState() {
     super.initState();
+    LeafClassifier.instance.loadLabels().then((l) {
+      if (!mounted) return;
+      final cs = leafCropsOf(l);
+      setState(() {
+        classCount = l.length;
+        if (cs.isNotEmpty) crops = cs;
+        if (!crops.contains(crop)) crop = crops.first;
+      });
+    }, onError: (_) {}); // the shipped list stays; analyze reports the load error
     LeafClassifier.instance.loadMetrics().then((m) {
       if (m != null && mounted) setState(() => acc = '${((m['test_accuracy'] as num) * 100).toStringAsFixed(1)} %');
     });
@@ -49,7 +62,7 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
       });
       _warmUp();
     } catch (e) {
-      setState(() => error = (src == ImageSource.camera ? 'pickErrCamera' : 'pickErrGallery', '$e'));
+      setState(() => error = (src == ImageSource.camera ? 'pickErrCamera' : 'pickErrGallery', {'err': '$e'}));
     }
   }
 
@@ -75,6 +88,7 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
       final top = res.first, ok = LeafClassifier.accepted(top);
       when = DateTime.now().millisecondsSinceEpoch;
       f.recordScan(LeafScan(crop: top.crop, disease: top.name, label: top.label, confidence: top.p, accepted: ok, time: when!));
+      if (!mounted) return;
       setState(() {
         result = res;
         error = null;
@@ -82,15 +96,18 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
         modelKind = ChipKind.ok;
       });
     } on PhotoUnreadable {
-      setState(() => error = ('photoErr', ''));
+      if (mounted) setState(() => error = ('photoErr', const {}));
+    } on CropNotInModel catch (e) {
+      if (mounted) setState(() => error = ('cropNoClasses', {'crop': e.crop}));
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        error = ('modelErr', '$e');
+        error = ('modelErr', {'err': '$e'});
         modelStatus = 'mstatFail';
         modelKind = ChipKind.bad;
       });
     }
-    setState(() => busy = false);
+    if (mounted) setState(() => busy = false);
   }
 
   @override
@@ -102,9 +119,10 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
         children: [
           DropdownButtonFormField<String>(
             isExpanded: true,
+            key: ValueKey(crops.join()), // rebuilds with the model's crops once they load
             initialValue: crop,
             decoration: InputDecoration(labelText: tr(lang, 'crop')),
-            items: [for (final c in leafCrops) DropdownMenuItem(value: c, child: Text(tr(lang, c)))],
+            items: [for (final c in crops) DropdownMenuItem(value: c, child: Text(tr(lang, c)))],
             onChanged: (v) => setState(() {
               crop = v ?? crop;
               result = null;
@@ -154,7 +172,14 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
               FilledButton(onPressed: photo == null || busy ? null : _analyze, child: Text(tr(lang, busy ? 'checking' : 'analyze'))),
             ],
           ),
-          Note(tr(lang, 'leafNote', {'where': tr(lang, 'whereDevice'), 'acc': acc ?? '--'})),
+          Note(
+            tr(lang, 'leafNote', {
+              'n': classCount ?? 23,
+              'crops': cropList(lang, crops),
+              'where': tr(lang, 'whereDevice'),
+              'acc': acc ?? '--',
+            }),
+          ),
         ],
       ),
     );
@@ -186,7 +211,10 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
         headTrailing: const Text('--'),
         children: [
           notebook([
-            Text(tr(lang, error!.$1, {'err': error!.$2}), style: Furrow.body(15)),
+            Text(
+              tr(lang, error!.$1, {...error!.$2, if (error!.$2['crop'] != null) 'crop': tr(lang, error!.$2['crop']!)}),
+              style: Furrow.body(15),
+            ),
           ]),
         ],
       );

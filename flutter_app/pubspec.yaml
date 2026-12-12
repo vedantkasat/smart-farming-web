@@ -43,6 +43,7 @@ dependencies:
   shared_preferences: ^2.5.6
   tflite_flutter: ^0.12.1
   image: ^4.13.1
+  firebase_ai: ^5.2.0
 
 dev_dependencies:
   flutter_test:

@@ -5,8 +5,14 @@ import 'rules.dart';
 // The farmer may ask in English, Hindi, Marathi, or Hindi and Marathi typed
 // in Latin letters. Same patterns as the web app's chat.
 final _dose = RegExp(
-  r'dose|how much.*(spray|pesticide|fungicide)|spray|pesticide|fungicide|chemical|insecticide|medicine|दवा|दवाई|कीटनाशक|छिड़काव|छिडकाव|फवारणी|औषध|कीटकनाशक|बुरशीनाशक|dawa|dawai|fawarni|aushadh',
+  r'dose|dosage|how much.*(spray|pesticide|fungicide)|spray|pesticide|fungicide|herbicide|chemical|insecticide|medicine|'
+  r'दवा|दवाई|कीटनाशक|छिड़काव|छिडकाव|रसायन|फवारणी|औषध|कीडनाशक|कीटकनाशक|बुरशीनाशक|dawa|dawai|fawarni|aushadh',
 );
+
+/// True when a question asks for a spray, chemical, product or dose, in
+/// English, Hindi or Marathi. Those questions never go to the AI model and
+/// always get the Kisan Call Centre answer.
+bool asksForProducts(String question) => _dose.hasMatch(question.toLowerCase());
 final _pump = RegExp(r'why.*pump|pump.*(start|on|run)'), _pumpLocal = RegExp(r'पंप|pamp|pump.*(chalu|chal|suru|band)');
 final _weatherLocal = RegExp(r'हवा|आर्द्रता|तापमान|मौसम|हवामान|गर्मी|उष्णता|ठंड|थंडी');
 final _dry = RegExp(
@@ -24,7 +30,7 @@ String answer(Farm f, String question) {
   final q = question.toLowerCase(), L = f.lang;
   final t = f.t, c = f.cfg;
   String tx(String key, [Map<String, Object?> v = const {}]) => tr(L, key, v);
-  if (_dose.hasMatch(q)) return tx('ansDose', {'kcc': kccNumber});
+  if (asksForProducts(q)) return tx('ansDose', {'kcc': kccNumber});
   // "पंप" alone is a pump question unless it also names a fault.
   if (_pump.hasMatch(q) || (_pumpLocal.hasMatch(q) && !_fault.hasMatch(q))) {
     return f.pump

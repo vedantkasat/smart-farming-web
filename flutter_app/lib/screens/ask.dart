@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../data/expert.dart';
+import '../data/ai_expert.dart';
 import '../data/rules.dart';
 import '../i18n.dart';
 import '../main.dart';
@@ -20,20 +20,34 @@ class _AskScreenState extends State<AskScreen> {
   final _focus = FocusNode();
   // The opening line is drawn from askIntro, so it follows the language picker.
   final _msgs = <(bool user, String text)>[];
+  // _busy while an answer is on its way; _ai when the last answer came from Gemini.
+  bool _busy = false, _ai = false;
 
-  void _send() {
+  Future<void> _send() async {
     final v = _q.text.trim();
-    if (v.isEmpty) return;
+    if (v.isEmpty || _busy) return;
+    final f = FarmScope.of(context);
+    final history = List.of(_msgs); // the opening line is not part of the conversation
     _q.clear();
     _focus.requestFocus(); // keep typing after Enter
     setState(() {
       _msgs.add((true, v));
-      _msgs.add((false, answer(FarmScope.of(context), v)));
+      _busy = true;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    _toEnd();
+    final r = await askExpert(f, v, history: history);
+    if (!mounted) return;
+    setState(() {
+      _msgs.add((false, r.text));
+      _busy = false;
+      _ai = r.fromAi;
     });
+    _toEnd();
   }
+
+  void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+  });
 
   @override
   void dispose() {
@@ -52,7 +66,7 @@ class _AskScreenState extends State<AskScreen> {
         : s.accepted
         ? tr(lang, 'waShare', {'crop': tr(lang, s.crop), 'disease': tr(lang, s.disease), 'p': (s.confidence * 100).toStringAsFixed(0)})
         : tr(lang, 'waNotSure');
-    final msgs = [(false, tr(lang, 'askIntro')), ..._msgs];
+    final msgs = [(false, tr(lang, 'askIntro')), ..._msgs, if (_busy) (false, '…')];
     return Align(
       alignment: Alignment.topLeft,
       child: ConstrainedBox(
@@ -60,7 +74,7 @@ class _AskScreenState extends State<AskScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ScreenHead(tr(lang, 'ask'), trailing: StatusChip(tr(lang, 'askChip'), kind: ChipKind.plain)),
+            ScreenHead(tr(lang, 'ask'), trailing: StatusChip(tr(lang, _ai ? 'askChipAi' : 'askChip'), kind: ChipKind.plain)),
             Panel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -111,7 +125,7 @@ class _AskScreenState extends State<AskScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      FilledButton(onPressed: _send, child: Text(tr(lang, 'send'))),
+                      FilledButton(onPressed: _busy ? null : _send, child: Text(tr(lang, 'send'))),
                     ],
                   ),
                 ],

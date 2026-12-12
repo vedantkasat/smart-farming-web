@@ -11,6 +11,12 @@ class PhotoUnreadable implements Exception {
   const PhotoUnreadable();
 }
 
+/// The model has no classes for the chosen crop (a crop key).
+class CropNotInModel implements Exception {
+  final String crop;
+  const CropNotInModel(this.crop);
+}
+
 class LeafResult {
   final String label, crop, name, advice;
   final double p; // renormalised within the chosen crop
@@ -27,9 +33,14 @@ class LeafClassifier {
   Map? metrics;
   bool ready = false;
 
+  /// The model's class labels, read once from model/labels.json. The leaf
+  /// check takes its crop list and class count from them.
+  Future<List<String>> loadLabels() async =>
+      labels ??= (jsonDecode(await rootBundle.loadString('assets/model/labels.json')) as List).cast<String>();
+
   Future<void> load() async {
     if (ready) return;
-    labels ??= (jsonDecode(await rootBundle.loadString('assets/model/labels.json')) as List).cast<String>();
+    await loadLabels();
     await engine.load();
     ready = true;
   }
@@ -55,6 +66,7 @@ class LeafClassifier {
     for (var i = 0; i < labels!.length; i++) {
       if (describe(labels![i]).$1 == crop) idx.add(i);
     }
+    if (idx.isEmpty) throw CropNotInModel(crop);
     final sum = idx.fold<double>(0, (a, i) => a + probs[i]);
     final out = idx.map((i) {
       final d = describe(labels![i]);

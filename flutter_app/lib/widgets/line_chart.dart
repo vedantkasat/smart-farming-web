@@ -40,6 +40,42 @@ class LineChart extends StatelessWidget {
   );
 }
 
+/// A round gridline step for about [n] lines across [range]: 1, 2, 2.5 or 5 times a power of ten.
+double niceStep(double range, [int n = 4]) {
+  if (range <= 0) return 1;
+  final raw = range / n, mag = pow(10, (log(raw) / ln10).floor()).toDouble();
+  for (final m in [1.0, 2.0, 2.5, 5.0, 10.0]) {
+    if (raw <= m * mag) return m * mag;
+  }
+  return 10 * mag;
+}
+
+/// Gridline values inside [lo, hi] at multiples of [step].
+List<double> niceTicks(double lo, double hi, double step) {
+  final out = <double>[];
+  for (var v = (lo / step).ceil() * step; v <= hi + step * 1e-9; v += step) {
+    out.add(double.parse(v.toStringAsFixed(6)));
+  }
+  return out;
+}
+
+/// Time marks back from the newest point, which is "Now". History holds one
+/// point every [minPerPoint] minutes (sensors/history), so point i of n is
+/// (n - 1 - i) * minPerPoint minutes old. Returns (point index, minutes ago).
+List<(double, int)> timeTicks(int n, {int minPerPoint = 5, int most = 4}) {
+  final total = (n - 1) * minPerPoint;
+  if (total <= 0) return [];
+  final step = [5, 10, 15, 30, 60, 120, 180, 360, 720, 1440].firstWhere((s) => total / s <= most, orElse: () => 1440);
+  return [for (var m = step; m <= total; m += step) (n - 1 - m / minPerPoint, m)];
+}
+
+/// A time mark's label in [lang]: "−10 min", "−1 h", "−1 h 30 min" in English.
+String agoLabel(String lang, int minutes) {
+  final h = minutes ~/ 60, m = minutes % 60;
+  if (h == 0) return tr(lang, 'chartAgoMin', {'n': m});
+  return m == 0 ? tr(lang, 'chartAgoH', {'n': h}) : tr(lang, 'chartAgoHM', {'h': h, 'm': m});
+}
+
 class _ChartPainter extends CustomPainter {
   final LineChart c;
   _ChartPainter(this.c);
@@ -77,10 +113,12 @@ class _ChartPainter extends CustomPainter {
     final grid = Paint()
       ..color = Furrow.rule
       ..strokeWidth = 1;
-    for (var i = 0; i <= 3; i++) {
-      final v = mn + (mx - mn) * i / 3, yy = y(v);
+    final step = niceStep(mx - mn);
+    final dec = step >= 1 && step % 1 == 0 ? 0 : (step >= .1 ? 1 : 2);
+    for (final v in niceTicks(mn, mx, step)) {
+      final yy = y(v);
       canvas.drawLine(Offset(l, yy), Offset(w - r, yy), grid);
-      _text(canvas, v.toStringAsFixed(mx - mn < 6 ? 1 : 0), Offset(4, yy - 8), small);
+      _text(canvas, v.toStringAsFixed(dec), Offset(4, yy - 8), small);
     }
     if (c.shadePump) {
       final shade = Paint()..color = Furrow.water.withValues(alpha: .14);
@@ -116,8 +154,16 @@ class _ChartPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
     final lab = Furrow.body(12, color: Furrow.muted);
-    _text(canvas, tr(c.lang, 'chartEarlier'), Offset(l, h - 16), lab);
     _text(canvas, tr(c.lang, 'chartNow'), Offset(w - r, h - 16), lab, right: true);
+    final tick = Paint()
+      ..color = Furrow.muted
+      ..strokeWidth = 1;
+    for (final (i, m) in timeTicks(d.length)) {
+      final xx = l + (w - l - r) * i / (d.length - 1);
+      if (xx > w - r - 70 || xx < l) continue; // keep clear of "Now" and the axis labels
+      canvas.drawLine(Offset(xx, h - b), Offset(xx, h - b + 4), tick);
+      _text(canvas, agoLabel(c.lang, m), Offset(xx - 14, h - 16), lab);
+    }
   }
 
   @override
