@@ -87,7 +87,6 @@
   "ariaLive": {"en": "Soil moisture over the last 30 minutes against the dry limit", "hi": "पिछले 30 मिनट की मिट्टी की नमी, सूखे की सीमा के साथ", "mr": "गेल्या 30 मिनिटांतील मातीतील ओलावा, कोरडेपणाच्या मर्यादेसह"},
   "chartCollecting": {"en": "Collecting readings", "hi": "रीडिंग जमा हो रही हैं", "mr": "नोंदी गोळा होत आहेत"},
   "chartDry": {"en": "Dry limit {v} %", "hi": "सूखे की सीमा {v} %", "mr": "कोरडेपणाची मर्यादा {v} %"},
-  "chartEarlier": {"en": "Earlier", "hi": "पहले", "mr": "आधी"},
   "chartNow": {"en": "Now", "hi": "अभी", "mr": "आता"},
   "chartAgoMin": {"en": "−{n} min", "hi": "−{n} मि.", "mr": "−{n} मि."},
   "chartAgoH": {"en": "−{n} h", "hi": "−{n} घं.", "mr": "−{n} ता."},

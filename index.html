@@ -316,9 +316,9 @@ code { font-family: var(--font-outlier); font-size: 0.9em; }
 
 <!-- ASK -->
 <section id="v-ask" hidden aria-labelledby="h-ask">
-  <div class="screen-head"><h2 id="h-ask" data-t="ask">Ask an expert</h2><span class="chip chip--plain" data-t="askChip">Answers from this app's own data</span></div>
+  <div class="screen-head"><h2 id="h-ask" data-t="ask">Ask an expert</h2><span class="chip chip--plain" id="askchip" data-t="askChip">Answers from this app's own data</span></div>
   <section class="panel" style="max-width:760px">
-    <div class="chat" id="chat" aria-live="polite"><div class="msg b" data-t="askIntro">Ask about irrigation, the pump, sensor faults or your last leaf check. I only answer from the app's own data and never give spray doses.</div></div>
+    <div class="chat" id="chat" aria-live="polite"><div class="msg b" data-t="askIntro">Ask about irrigation, the pump, sensor faults, crop care or your last leaf check. I use your farm's live data and never give spray products or doses.</div></div>
     <div class="ask"><input id="q" aria-label="Your question" data-t-aria="askAria" placeholder="Why did the pump start?" data-t-ph="askHint"><button class="btn btn--primary" id="send" data-t="send">Send</button></div>
   </section>
   <section class="panel" style="max-width:760px;margin-top:var(--gap-columns)"><h3 data-t="talkTitle">Talk to a person</h3>
@@ -459,7 +459,6 @@ const STR={
 "ariaLive":{"en":"Soil moisture over the last 30 minutes against the dry limit","hi":"पिछले 30 मिनट की मिट्टी की नमी, सूखे की सीमा के साथ","mr":"गेल्या 30 मिनिटांतील मातीतील ओलावा, कोरडेपणाच्या मर्यादेसह"},
 "chartCollecting":{"en":"Collecting readings","hi":"रीडिंग जमा हो रही हैं","mr":"नोंदी गोळा होत आहेत"},
 "chartDry":{"en":"Dry limit {v} %","hi":"सूखे की सीमा {v} %","mr":"कोरडेपणाची मर्यादा {v} %"},
-"chartEarlier":{"en":"Earlier","hi":"पहले","mr":"आधी"},
 "chartNow":{"en":"Now","hi":"अभी","mr":"आता"},
 "chartAgoMin":{"en":"−{n} min","hi":"−{n} मि.","mr":"−{n} मि."},
 "chartAgoH":{"en":"−{n} h","hi":"−{n} घं.","mr":"−{n} ता."},
@@ -758,7 +757,7 @@ function fromHash(){const h=location.hash.slice(1);const t=TABS.find(x=>x[1]===h
 window.addEventListener('hashchange',fromHash);
 // Strings that hold markup: the {name} parts are filled with these pieces of HTML.
 const HTML_VARS={pumpNote:()=>({n:'<span class="num" id="maxrun">--</span>'}),histNote:()=>({path:'<code>sensors/history</code>'}),
-  leafNote:()=>({where:t('whereBrowser'),acc:`<span class="num" id="macc">${maccText}</span>`}),alertsNote:()=>({path:'<code>alerts/</code>'}),configNote:()=>({path:'<code>config</code>'})};
+  leafNote:()=>({n:`<span class="num">${leafLabels?leafLabels.length:23}</span>`,crops:esc(cropList(leafCrops)),where:t('whereBrowser'),acc:`<span class="num" id="macc">${maccText}</span>`}),alertsNote:()=>({path:'<code>alerts/</code>'}),configNote:()=>({path:'<code>config</code>'})};
 let maccText='--';
 function applyLang(){
   document.documentElement.lang=LANG;document.title=t('docTitle');$('lang').value=LANG;
@@ -773,7 +772,7 @@ $('lang').onchange=()=>{LANG=$('lang').value;try{localStorage.setItem('sf-lang',
 
 /* ---------- field setup: writes config ---------- */
 function fill(sel,pairs){sel.innerHTML=pairs.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}
-function fillOptions(){fill($('crop'),Object.entries(CROPS).map(([k,v])=>[k,t(v.n)]));fill($('soilt'),Object.entries(SOILS).map(([k,v])=>[k,t(v.n)]));fill($('dcrop'),LEAF_CROPS.map(c=>[c,t(c)]));$('dcrop').value=leafCrop;fillCfgInputs()}
+function fillOptions(){fill($('crop'),Object.entries(CROPS).map(([k,v])=>[k,t(v.n)]));fill($('soilt'),Object.entries(SOILS).map(([k,v])=>[k,t(v.n)]));fill($('dcrop'),leafCrops.map(c=>[c,t(c)]));$('dcrop').value=leafCrop;fillCfgInputs()}
 function fillStages(){fill($('stage'),CROPS[cfg.crop].stages.map(([k,n,sv])=>[k,t(n)+(sv?' '+t('sensitiveTag'):'')]));if(!CROPS[cfg.crop].stages.some(x=>x[0]===cfg.stage))cfg.stage=CROPS[cfg.crop].stages[0][0];$('stage').value=cfg.stage}
 function fillCfgInputs(){if(!CROPS[cfg.crop])cfg.crop='tomato';if(!SOILS[cfg.soil])cfg.soil='loam';$('crop').value=cfg.crop;fillStages();$('soilt').value=cfg.soil;$('loc').value=cfg.loc||'';$('maxrunin').value=cfg.maxRunMin}
 function configDoc(){const T=thresholds();return{crop:cfg.crop,stage:cfg.stage,soil:cfg.soil,fc:T.fc,wp:T.wp,p:T.p,dryLimit:T.dry,maxRunMin:cfg.maxRunMin,loc:cfg.loc||'',updatedAt:Cloud.now()}}
@@ -827,7 +826,7 @@ const Cloud={ok:false,owner:false,me:Math.random().toString(36).slice(2,10),dev:
     const ring=(p,key,desc)=>this.ref(p).on('value',s=>{if(this.owner)return;S[key]=Object.values(s.val()||{}).sort((a,b)=>desc?b.seq-a.seq:a.seq-b.seq);render()});
     ring('sensors/history','hist',false);ring('pump/runs','runs',true);
     this.ref('alerts').on('value',s=>{S.alerts=Object.entries(s.val()||{}).map(([k,x])=>Object.assign(x,{key:k})).sort((x,y)=>y.time-x.time);render()});
-    this.ref('config').on('value',s=>{const v=s.val();if(!v)return;Object.assign(cfg,{crop:v.crop,stage:v.stage,soil:v.soil,maxRunMin:v.maxRunMin||30,loc:v.loc||''});fillCfgInputs();render()});
+    this.ref('config').on('value',s=>{const v=s.val();if(!v)return;Object.assign(cfg,{crop:v.crop,stage:v.stage,soil:v.soil,maxRunMin:Math.max(1,Math.round(+v.maxRunMin)||30),loc:String(v.loc||'')});fillCfgInputs();render()});
     this.ref('pump/command').on('value',s=>{const c=s.val();if(!c||!this.owner)return;this.ref('pump/command').remove();S.command(c.command)});
     this.ref('device/simFaults').on('value',s=>{const c=s.val();if(!c||!this.owner)return;this.ref('device/simFaults').remove();applyFault(c.k)});
   },
@@ -850,6 +849,12 @@ const Cloud={ok:false,owner:false,me:Math.random().toString(36).slice(2,10),dev:
 };
 
 /* ---------- charts ---------- */
+// round gridline step (1, 2, 2.5 or 5 x 10^k) for about n lines
+function niceStep(range,n=4){if(range<=0)return 1;const raw=range/n,mag=10**Math.floor(Math.log10(raw));for(const m of [1,2,2.5,5,10])if(raw<=m*mag)return m*mag;return 10*mag}
+// marks back from the newest point ("Now"): [point index, minutes ago]; history holds one point every 5 minutes
+function timeTicks(n,per=5,most=4){const total=(n-1)*per;if(total<=0)return [];const step=[5,10,15,30,60,120,180,360,720,1440].find(s=>total/s<=most)||1440,out=[];
+  for(let m=step;m<=total;m+=step)out.push([n-1-m/per,m]);return out}
+function agoLabel(m){const h=Math.floor(m/60),r=m%60;return !h?t('chartAgoMin',{n:r}):r?t('chartAgoHM',{h,m:r}):t('chartAgoH',{n:h})}
 function draw(cv,key,colorVar,opts={}){
   const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
   const mute=css('--color-muted'),line=css('--color-rule');
@@ -860,11 +865,15 @@ function draw(cv,key,colorVar,opts={}){
   const vals=d.map(x=>x[key]);let mn=Math.min(...vals),mx=Math.max(...vals);if(opts.ref!=null){mn=Math.min(mn,opts.ref);mx=Math.max(mx,opts.ref)}const pad=(mx-mn)*.15||1;mn-=pad;mx+=pad;
   const L=40,R=8,Tp=10,B=22,X=i=>L+(w-L-R)*i/(d.length-1),Y=v=>Tp+(h-Tp-B)*(1-(v-mn)/(mx-mn));
   c.strokeStyle=line;c.fillStyle=mute;c.lineWidth=1;
-  for(let i=0;i<=3;i++){const v=mn+(mx-mn)*i/3,y=Y(v);c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.fillText(v.toFixed(0),4,y+4)}
+  const step=niceStep(mx-mn),dec=step>=1&&step%1===0?0:step>=.1?1:2;
+  for(let v=Math.ceil(mn/step)*step;v<=mx+step*1e-9;v+=step){const y=Y(v);c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.fillText(v.toFixed(dec),4,y+4)}
   if(opts.pump){c.fillStyle=css('--color-water');c.globalAlpha=.14;d.forEach((p,i)=>{if(p.pump&&i<d.length-1)c.fillRect(X(i),Tp,X(i+1)-X(i),h-Tp-B)});c.globalAlpha=1}
   if(opts.ref!=null){c.strokeStyle=css('--color-accent');c.lineWidth=2;c.setLineDash([6,4]);c.beginPath();c.moveTo(L,Y(opts.ref));c.lineTo(w-R,Y(opts.ref));c.stroke();c.setLineDash([]);c.fillStyle=css('--color-ink-2');c.font='500 12px '+TEXT;c.fillText(t('chartDry',{v:opts.ref}),L+6,Y(opts.ref)-6)}
   c.strokeStyle=css(colorVar);c.lineWidth=2;c.beginPath();d.forEach((p,i)=>i?c.lineTo(X(i),Y(p[key])):c.moveTo(X(i),Y(p[key])));c.stroke();
-  c.fillStyle=mute;c.font='12px '+TEXT;c.fillText(t('chartEarlier'),L,h-4);const now=t('chartNow');c.fillText(now,w-R-c.measureText(now).width,h-4)}
+  c.fillStyle=mute;c.font='12px '+TEXT;const now=t('chartNow');c.fillText(now,w-R-c.measureText(now).width,h-4);
+  c.strokeStyle=mute;c.lineWidth=1;
+  for(const [i,m] of timeTicks(d.length)){const x=X(i);if(x>w-R-70||x<L)continue; // keep clear of "Now" and the axis labels
+    c.beginPath();c.moveTo(x,h-B);c.lineTo(x,h-B+4);c.stroke();c.fillText(agoLabel(m),x-14,h-4)}}
 
 /* ---------- render ---------- */
 // 12-hour clock in every language: "2:05 pm", Hindi "दोपहर 2:05", Marathi "दुपारी 2:05". Same as the Flutter app.
@@ -901,7 +910,7 @@ function render(){
   const unack=DataSource.alerts.filter(a=>!a.ack).length;const at=[...document.querySelectorAll('.tab')].find(b=>b.dataset.v==='alerts');if(at)at.textContent=t('alerts')+(unack?` (${unack})`:'');
   if(cur==='dash'){draw($('c1'),'moisture','--color-water',{ref:T.dry,pump:true,last:6})}
   if(cur==='hist'){draw($('c2'),'moisture','--color-water',{ref:T.dry,pump:true});draw($('c3'),'temperature','--color-contour');draw($('c4'),'humidity','--color-green');
-    $('runs').innerHTML=DataSource.runs.length?DataSource.runs.slice(0,10).map(r=>`<tr><td class="num">${fmtT(r.t)}</td><td class="num">${t('minutes',{n:r.dur})}</td><td>${esc(trWord(r.m))}${r.why?', '+esc(trWord(r.why)):''}</td><td class="num">${(+r.sm).toFixed(1)} %</td></tr>`).join(''):`<tr><td colspan="4" class="empty">${t('runsEmpty')}</td></tr>`}
+    $('runs').innerHTML=DataSource.runs.length?DataSource.runs.slice(0,10).map(r=>`<tr><td class="num">${fmtT(r.t)}</td><td class="num">${t('minutes',{n:+r.dur||0})}</td><td>${esc(trWord(r.m))}${r.why?', '+esc(trWord(r.why)):''}</td><td class="num">${Number.isFinite(+r.sm)?(+r.sm).toFixed(1):'--'} %</td></tr>`).join(''):`<tr><td colspan="4" class="empty">${t('runsEmpty')}</td></tr>`}
   if(cur==='alerts')$('allist').innerHTML=DataSource.alerts.length?DataSource.alerts.map((a,i)=>{const L=ALERT_LABEL[a.type]||['kindInfo','chip--plain'];return `<div class="alert${a.ack?' ack':''}"><span class="chip ${L[1]}">${t(L[0])}</span><div><b>${esc(trTitle(a.title))}</b><p class="small muted">${esc(trMsg(a.message))}</p></div><span class="num small muted">${fmtT(a.time)}</span>${a.ack?`<span class="small muted">${t('seen')}</span>`:`<button class="btn btn--sm" data-i="${i}">${t('ack')}</button>`}</div>`}).join(''):`<p class="empty">${t('alertsEmpty')}</p>`;
   if(cur==='set')$('calc').innerHTML=`<tbody><tr><th>${t('crop')}</th><td>${cropName()}, p <span class="num">${CROPS[cfg.crop].p}</span></td></tr><tr><th>${t('rowStage')}</th><td>${stageName()}${st[2]?', '+t('sensitiveP'):''}</td></tr><tr><th>${t('rowP')}</th><td class="num">${T.p}</td></tr><tr><th>${t('rowFc')}</th><td class="num">${T.fc} %</td></tr><tr><th>${t('rowWp')}</th><td class="num">${T.wp} %</td></tr><tr class="total"><th>${t('rowDry')}</th><td class="num"><b>${T.dry} %</b></td></tr><tr><th>${t('stops')}</th><td class="num"><b>${T.stop} %</b> (FC)</td></tr><tr><th>${t('rowMax')}</th><td class="num">${t('minutes',{n:cfg.maxRunMin})}</td></tr></tbody>`;
 }
@@ -910,15 +919,29 @@ DataSource.on(render);
 /* ---------- leaf check: MobileNetV2 in the browser ---------- */
 // DIS (built from i18n/strings.json): model label -> [crop key, disease name key, advice key].
 // Advice is general guidance only; no products or doses (report 7.4: never invent treatments or doses).
+// Crops before model/labels.json has loaded: the shipped 23-class model. After that the
+// crops and the class count come from the labels, so a retrained model needs no code change.
 const LEAF_CROPS=['cropTomato','cropPotato','cropMaize','cropGrape','cropBellPepper'];
-let leafCrop=LEAF_CROPS[0];
+let leafCrops=LEAF_CROPS,leafCrop=LEAF_CROPS[0];
 $('dcrop').onchange=()=>{leafCrop=$('dcrop').value};
 let leafModel=null,leafLabels=null,lastScan=null;
+// [crop key, name key, advice key]. A class added by retraining that has no keys yet gets
+// its own words from the label, which t() shows as they are. Same as describe() in the Flutter app.
+function dis(label){if(DIS[label])return DIS[label];const [c,n]=String(label).split('___');const name=(n||label).replace(/_/g,' ').trim();
+  return [c.replace(/_/g,' ').trim(),name.toLowerCase()==='healthy'?'disHealthy':name,'']}
+const bare=c=>c.startsWith('crop')?c.slice(4):c;
+// field crops first, then the rest A to Z
+function leafCropsOf(labels){const all=new Set(labels.map(l=>dis(l)[0]));
+  return [...LEAF_CROPS.filter(c=>all.has(c)),...[...all].filter(c=>!LEAF_CROPS.includes(c)).sort((a,b)=>bare(a)<bare(b)?-1:bare(a)>bare(b)?1:0)]}
+const cropList=cs=>cs.map(c=>LANG==='en'?t(c).toLowerCase():t(c)).join(', ');
+const labelsReady=fetch('model/labels.json').then(r=>r.json()).then(l=>{if(!Array.isArray(l)||!l.length)return;leafLabels=l;
+  const cs=leafCropsOf(l);if(cs.length)leafCrops=cs;if(!leafCrops.includes(leafCrop))leafCrop=leafCrops[0];
+  fillOptions();document.querySelectorAll('[data-t-html="leafNote"]').forEach(e=>e.innerHTML=t('leafNote',HTML_VARS.leafNote()))}).catch(()=>{});
 async function loadLeafModel(){
   if(leafModel)return leafModel;
   if(!window.tf)throw new Error('TensorFlow.js did not load');
   setMstat('mstatLoading','chip chip--plain');
-  leafLabels=await (await fetch('model/labels.json')).json();
+  await labelsReady;if(!leafLabels)leafLabels=await (await fetch('model/labels.json')).json();
   const meta=await (await fetch('model/metrics.json')).json().catch(()=>null);
   if(meta)setAcc(meta);
   const mj=await (await fetch('model/model.json')).json(),wj=await (await fetch('model/weights.json')).json();
@@ -931,7 +954,8 @@ async function classifyLeaf(imgEl,crop){
   const m=await loadLeafModel();
   const probs=tf.tidy(()=>{const x=tf.image.resizeBilinear(tf.browser.fromPixels(imgEl),[224,224]).expandDims(0);return m.predict(x).dataSync()});
   // keep only the chosen crop's classes, then renormalise
-  const idx=leafLabels.map((l,i)=>[l,i]).filter(([l])=>DIS[l]&&DIS[l][0]===crop);
+  const idx=leafLabels.map((l,i)=>[l,i]).filter(([l])=>dis(l)[0]===crop);
+  if(!idx.length)throw Object.assign(new Error('no classes for '+crop),{crop});
   const sum=idx.reduce((a,[,i])=>a+probs[i],0)||1;
   return idx.map(([l,i])=>({label:l,p:probs[i]/sum,raw:probs[i]})).sort((a,b)=>b.p-a.p)}
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('dprev').innerHTML=`<img id="leafimg" src="${r.result}" alt="${esc(t('leafAlt'))}">`;$('analyze').disabled=false};r.readAsDataURL(f);loadLeafModel().catch(()=>{})};
@@ -940,12 +964,13 @@ const drop=$('drop');drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.pre
 let leafView=null;
 function renderLeaf(){const v=leafView,box=$('dres');
   if(!v){box.innerHTML=`<div class="entry-head"><h3>${t('result')}</h3><span class="num">--</span></div><div class="notebook"><p class="muted">${t('resultEmpty',{btn:t('analyze')})}</p></div>`;return}
-  if(v.err){box.innerHTML=`<div class="entry-head"><h3>${t('couldNotCheck')}</h3><span class="num">--</span></div><div class="notebook"><p>${esc(t('modelErr',{err:v.err}))}</p></div>`;return}
-  const res=v.res,top=res[0],d=DIS[top.label],ok=top.p>=.70,healthy=d[1]==='disHealthy';
-  const bars=res.slice(0,3).map(r=>`<div><span class="lbl">${t(DIS[r.label][1])}</span><i style="transform:scaleX(${r.p.toFixed(3)})"></i><span class="num">${(r.p*100).toFixed(0)} %</span></div>`).join('');
-  box.innerHTML=`<div class="entry-head"><h3>${ok?t(d[1]):t('notSure')}</h3><span class="num">${fmtT(v.time)}</span></div><div class="notebook">
-    ${ok?`<p><span class="chip ${healthy?'':'chip--warn'}">${t(d[0])}</span> <span class="num">${(top.p*100).toFixed(1)} %</span> ${t('confidence')}</p>
-    ${d[2]?`<p style="margin-top:var(--space-sm)">${t(d[2])}</p><p class="small muted" style="margin-top:var(--space-sm)">${t('sprayWarn',{kcc:KCC})}</p>`:`<p style="margin-top:var(--space-sm)">${t(healthy?'noDisease':'noCare')}</p>`}`
+  if(v.err){box.innerHTML=`<div class="entry-head"><h3>${t('couldNotCheck')}</h3><span class="num">--</span></div><div class="notebook"><p>${esc(v.crop?t('cropNoClasses',{crop:t(v.crop)}):t('modelErr',{err:v.err}))}</p></div>`;return}
+  // the names may come from a label (dis), so they are escaped like any other data
+  const res=v.res,top=res[0],d=dis(top.label).map(k=>k&&esc(t(k))),ok=top.p>=.70,healthy=dis(top.label)[1]==='disHealthy';
+  const bars=res.slice(0,3).map(r=>`<div><span class="lbl">${esc(t(dis(r.label)[1]))}</span><i style="transform:scaleX(${r.p.toFixed(3)})"></i><span class="num">${(r.p*100).toFixed(0)} %</span></div>`).join('');
+  box.innerHTML=`<div class="entry-head"><h3>${ok?d[1]:t('notSure')}</h3><span class="num">${fmtT(v.time)}</span></div><div class="notebook">
+    ${ok?`<p><span class="chip ${healthy?'':'chip--warn'}">${d[0]}</span> <span class="num">${(top.p*100).toFixed(1)} %</span> ${t('confidence')}</p>
+    ${d[2]?`<p style="margin-top:var(--space-sm)">${d[2]}</p><p class="small muted" style="margin-top:var(--space-sm)">${t('sprayWarn',{kcc:KCC})}</p>`:`<p style="margin-top:var(--space-sm)">${t(healthy?'noDisease':'noCare')}</p>`}`
     :`<p>${t('lowConf')}</p>`}
     <div class="bars">${bars}</div>
     ${ok&&!healthy?`<div class="controls"><a class="btn" href="#ask-expert" style="display:inline-flex;align-items:center;text-decoration:none">${t('ask')}</a></div>`:''}</div>`}
@@ -955,7 +980,7 @@ $('analyze').onclick=async()=>{
   const b=$('analyze');b.disabled=true;b.textContent=t('checking');
   try{
     const img=$('leafimg');if(!img.complete)await new Promise(r=>img.onload=r);
-    const res=await classifyLeaf(img,$('dcrop').value),top=res[0],d=DIS[top.label],ok=top.p>=.70;
+    const res=await classifyLeaf(img,$('dcrop').value),top=res[0],d=dis(top.label),ok=top.p>=.70;
     // lastScan keeps keys, so the chat and WhatsApp text follow the chosen language
     lastScan={crop:d[0],disease:d[1],confidence:+top.p.toFixed(3),accepted:ok,time:Date.now()};
     leafView={res,time:Date.now()};renderLeaf();updateWa();
@@ -964,13 +989,13 @@ $('analyze').onclick=async()=>{
     if(Cloud.ok){Cloud.ref('disease').push({class:top.label,crop:en(d[0]),name:en(d[1]),confidence:lastScan.confidence,accepted:ok,time:Cloud.now()});
       if(sick)Cloud.ref('alerts').push({type:'disease',title:'Disease detected',message:msg,time:Cloud.now(),ack:false})}
     else if(sick){DataSource.alerts.unshift({type:'disease',title:'Disease detected',message:msg,time:Date.now(),ack:false})}
-  }catch(err){console.warn(err);leafView={err:err.message};renderLeaf();setMstat('mstatFail','chip chip--bad')}
+  }catch(err){console.warn(err);leafView={err:err.message,crop:err.crop};renderLeaf();if(!err.crop)setMstat('mstatFail','chip chip--bad')}
   b.disabled=false;b.textContent=t('analyze')};
 
-/* ---------- ask an expert: answers only from the app's own data ---------- */
+/* ---------- ask an expert: Gemini with the farm's live data, the app's own rules as fallback ---------- */
 // The farmer may type in English, Hindi, Marathi or Hindi/Marathi in Latin letters; the answer comes in the chosen language.
 const Q={
-  dose:/dose|how much.*(spray|pesticide|fungicide)|spray|pesticide|fungicide|chemical|insecticide|medicine|दवा|दवाई|कीटनाशक|छिड़काव|छिडकाव|फवारणी|औषध|कीटकनाशक|बुरशीनाशक|dawa|dawai|fawarni|aushadh/,
+  dose:/dose|dosage|how much.*(spray|pesticide|fungicide)|spray|pesticide|fungicide|herbicide|chemical|insecticide|medicine|दवा|दवाई|कीटनाशक|छिड़काव|छिडकाव|रसायन|फवारणी|औषध|कीडनाशक|कीटकनाशक|बुरशीनाशक|dawa|dawai|fawarni|aushadh/,
   pump:/why.*pump|pump.*(start|on|run)/,pumpLocal:/पंप|pamp|pump.*(chalu|chal|suru|band)/,
   weatherLocal:/हवा|आर्द्रता|तापमान|मौसम|हवामान|गर्मी|उष्णता|ठंड|थंडी/,
   dry:/dry limit|threshold|when.*water|moist|soil|पानी|नमी|मिट्टी|ओलावा|माती|पाणी|सिंचाई|सिंचन|कोरड|सूख|paani|pani|nami|mitti|olava|mati/,
@@ -988,7 +1013,55 @@ function answer(q){q=q.toLowerCase();const s=DataSource.state,T=thresholds(),f=D
     return !x.accepted?t('ansScanLow'):x.disease==='disHealthy'?t('ansScanHealthy',{crop:t(x.crop),p}):t('ansScan',{disease:t(x.disease),crop:t(x.crop),p})}
   if(Q.weather.test(q))return t('ansWeather',{t:s.temp,h:s.hum});
   return t('ansDefault',{kcc:KCC})}
-function send(){const v=$('q').value.trim();if(!v)return;$('q').value='';const ch=$('chat');const u=document.createElement('div');u.className='msg u';u.textContent=v;ch.appendChild(u);const b=document.createElement('div');b.className='msg b';b.textContent=answer(v);ch.appendChild(b);ch.scrollTop=ch.scrollHeight}
+// Spray and dose questions never go to Gemini (same patterns as the Flutter app)
+const asksForProducts=q=>Q.dose.test(String(q).toLowerCase());
+// Gemini through Firebase AI Logic (Gemini Developer API). Until AI Logic is switched on in the
+// Firebase console every call fails and the rules above answer. See README, "Gemini for Ask an expert".
+const GEMINI_MODEL='gemini-3.8-flash',FBJS='https://www.gstatic.com/firebasejs/13.5.0/';
+// A reply that names a dose or a common active ingredient is not shown
+const productOrDose=x=>/\d+(\.\d+)?\s*((ml|g|gm|grams?|kg|l|litres?|liters?)\b|मिली|ग्राम|लीटर|लिटर|किलो)|(\bper|\/)\s*(litre|liter|acre|hectare|pump)\b|mancozeb|chlorothalonil|carbendazim|metalaxyl|copper oxychloride|imidacloprid|thiamethoxam|chlorpyrifos|cypermethrin|propiconazole|hexaconazole|azoxystrobin|tebuconazole|sulphur dust|streptocycline/i.test(x);
+let aiSdk=null;const chatTurns=[];
+// The farm data goes to Gemini in English; it is told which language to answer in
+function systemPrompt(){const s=DataSource.state,T=thresholds(),f=DataSource.fault,st=stageOf(),en=k=>tl('en',k),run=s.pump&&s.runStart?Math.round((DataSource.simT-s.runStart.simStart)/60):(s.runMin||0);
+  const scan=!lastScan?'No leaf check yet.':lastScan.accepted?`Last leaf check: ${en(lastScan.crop)}, ${en(lastScan.disease)}, ${(lastScan.confidence*100).toFixed(0)}% confidence.`:'Last leaf check was below the 70% confidence limit, so no result was given.';
+  return `You are the "Ask an expert" helper in a smart irrigation app for a small farm in India (final-year project, AISSMS IOIT Pune).
+Reply in ${{en:'English',hi:'Hindi',mr:'Marathi'}[LANG]||'English'}, in plain words a farmer understands, in at most 80 words.
+
+Rules you must keep:
+- Never name a pesticide, fungicide, insecticide, herbicide, fertiliser product or active ingredient, and never give a dose, quantity or mixing rate. For those, tell the farmer to call the Kisan Call Centre on ${KCC} or ask their KVK.
+- Use the farm data below for anything about this field. Do not invent readings. If the data does not answer the question, say so.
+- General crop care (spacing, airflow, removing infected leaves, crop rotation, irrigation timing) is fine.
+- The pump rule: in Auto the pump starts when soil moisture reaches the dry limit and stops at field capacity; a sensor fault switches it off and blocks Auto; a run stops after the maximum run time.
+- If a disease result is shown, say it is a model result to confirm with the KVK before any treatment.
+
+Farm data now:
+- Crop ${en(CROPS[cfg.crop].n)}, stage ${en(st[1])}${st[2]?' (water-sensitive stage)':''}, ${en(SOILS[cfg.soil].n)} soil${cfg.loc?', location '+cfg.loc:''}.
+- Soil moisture ${s.soil}%. Dry limit ${T.dry}% = FC ${T.fc} - p ${T.p} x (FC ${T.fc} - WP ${T.wp}). Pump stops at ${T.stop}%.
+- Pump ${s.pump?'ON for '+run+' min':'OFF'}, mode ${s.mode==='auto'?'Auto':'Manual'}, maximum run ${cfg.maxRunMin} min.
+- Sensors: ${f.ok?'normal':'FAULT: '+f.msg}. Temperature ${s.temp} °C, humidity ${s.hum}%.
+- ${scan}`}
+async function askGemini(q){
+  aiSdk=aiSdk||Promise.all([import(FBJS+'firebase-app.js'),import(FBJS+'firebase-ai.js')]).then(([a,ai])=>({ai,app:a.getApps().find(x=>x.name==='ai')||a.initializeApp(FB,'ai')}));
+  aiSdk.catch(()=>{aiSdk=null}); // try loading again on the next question
+  const {ai,app}=await aiSdk;
+  const model=ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:GEMINI_MODEL,systemInstruction:systemPrompt(),
+    generationConfig:{temperature:.3,maxOutputTokens:1024,thinkingConfig:{thinkingLevel:(ai.ThinkingLevel&&ai.ThinkingLevel.LOW)||'LOW'}}});
+  const contents=[...chatTurns.slice(-6),{role:'user',parts:[{text:q}]}];
+  return (await model.generateContent({contents})).response.text().trim()}
+// Gemini when reachable; the rules for dose questions, unsafe replies and any failure
+async function expertReply(q){
+  if(asksForProducts(q))return {text:answer(q),ai:false};
+  try{const x=await timeout(askGemini(q),20000);if(!x)throw new Error('empty reply');
+    return productOrDose(x)?{text:answer('dose'),ai:false}:{text:x,ai:true}}
+  catch(e){console.warn('Gemini not used:',e.message);return {text:answer(q),ai:false}}}
+let asking=false;
+async function send(){const v=$('q').value.trim();if(!v||asking)return;asking=true;$('send').disabled=true;$('q').value='';const ch=$('chat');
+  const u=document.createElement('div');u.className='msg u';u.textContent=v;ch.appendChild(u);
+  const b=document.createElement('div');b.className='msg b';b.textContent='…';ch.appendChild(b);ch.scrollTop=ch.scrollHeight;
+  const r=await expertReply(v);b.textContent=r.text;ch.scrollTop=ch.scrollHeight;
+  chatTurns.push({role:'user',parts:[{text:v}]},{role:'model',parts:[{text:r.text}]});
+  const c=$('askchip');c.dataset.t=r.ai?'askChipAi':'askChip';c.textContent=t(c.dataset.t);
+  asking=false;$('send').disabled=false;$('q').focus()}
 $('send').onclick=send;$('q').onkeydown=e=>{if(e.key==='Enter')send()};
 
 /* ---------- team sign-in: the rules only let in accounts listed under members/ ---------- */
