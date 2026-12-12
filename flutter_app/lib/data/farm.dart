@@ -505,6 +505,28 @@ class Farm extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sends an "Ask an expert" answer that the user flagged to aiReports/ in
+  /// the database, for the team to review (Google Play requires apps with AI
+  /// answers to let users report them without leaving the app). Works for
+  /// anyone the app has signed in, members or not; the rules let them add a
+  /// report but not read any. Returns false when Firebase cannot be reached.
+  Future<bool> reportAnswer({required String question, required String answer, required String model}) async {
+    final db = _db;
+    if (db == null) return false;
+    String clip(String v, int n) => v.length <= n ? v : v.substring(0, n);
+    try {
+      await db
+          .child('aiReports')
+          .push()
+          .set({'question': clip(question, 2000), 'answer': clip(answer, 4000), 'lang': lang, 'model': model, 'time': now()})
+          .timeout(_wait);
+      return true;
+    } catch (e) {
+      debugPrint('Report not sent: $e');
+      return false;
+    }
+  }
+
   // ====================== Firebase ======================
   void _out(String k, Map<String, Object?> obj, int ring, String path) {
     if (!live || !owner) return;
