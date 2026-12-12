@@ -168,6 +168,10 @@ a { color: var(--color-ink); }
 .field select, .field input { width: 100%; min-height: 56px; padding: var(--space-lg) var(--space-md) var(--space-xs); border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-pill); background: var(--color-paper-2); appearance: none; }
 .field input[type="number"] { font-family: var(--font-outlier); }
 .field select:hover, .field input:hover { border-color: var(--color-ink); }
+.login { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); padding: var(--space-lg); width: min(26rem, calc(100vw - 2 * var(--space-md))); }
+.login::backdrop { background: color-mix(in oklab, var(--color-ink) 35%, transparent); }
+.login h3 { margin-bottom: var(--space-xs); }
+.login .actions { display: flex; gap: var(--space-xs); justify-content: flex-end; margin-top: var(--space-sm); }
 .top-right select { min-height: 36px; border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper-2); padding: 0 var(--space-xs); font-size: var(--text-sm); }
 
 /* chat */
@@ -193,6 +197,7 @@ code { font-family: var(--font-outlier); font-size: 0.9em; }
     <nav class="tabs" id="tabs" role="tablist" aria-label="Screens"></nav>
     <div class="top-right">
       <span class="chip" id="conn">Simulated ESP32</span>
+      <button class="btn btn--sm" id="signin" hidden>Team sign-in</button>
       <select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
     </div>
   </div>
@@ -344,6 +349,17 @@ code { font-family: var(--font-outlier); font-size: 0.9em; }
 </section>
 </main>
 
+<dialog class="login" id="logindlg" aria-labelledby="h-login">
+  <form id="loginform">
+    <h3 id="h-login">Team sign-in</h3>
+    <p class="small muted" style="margin-bottom:var(--space-sm)">For Group B-18 accounts. Without signing in, the app runs the offline demo.</p>
+    <div class="field"><label for="lemail">Email</label><input id="lemail" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="lpass">Password</label><input id="lpass" type="password" autocomplete="current-password" required></div>
+    <p class="small" id="lerr" role="alert"></p>
+    <div class="actions"><button class="btn btn--sm" type="button" id="lcancel">Cancel</button><button class="btn btn--sm btn--primary" type="submit" id="lgo">Sign in</button></div>
+  </form>
+</dialog>
+
 <script>
 /* ---------- reference data: report tables 6.2 and 6.3 ---------- */
 const SOILS={sandy:{n:'Sandy',fc:12,wp:5},loam:{n:'Loam',fc:25,wp:12},clay:{n:'Clay or black cotton soil',fc:36,wp:22}};
@@ -468,7 +484,11 @@ const Cloud={ok:false,owner:false,me:Math.random().toString(36).slice(2,10),dev:
   async init(){
     if(!window.firebase)return false;
     try{firebase.initializeApp(FB);
-      await timeout(firebase.auth().signInAnonymously(),8000);
+      // A team account stays signed in between visits. Anyone else gets an anonymous session, which the
+      // database rules (firebase/database.rules.json) turn away, so the app falls back to the offline demo.
+      const auth=firebase.auth();
+      await timeout(new Promise(r=>{const u=auth.onAuthStateChanged(x=>{u();r(x)})}),8000);
+      if(!auth.currentUser)await timeout(auth.signInAnonymously(),8000);
       this.db=firebase.database();
       await timeout(this.ref('device').once('value').then(s=>{this.dev=s.val()||{};if(this.dev.seq)this.seq=Object.assign(this.seq,this.dev.seq)}),8000);
       this.ok=true;this.listen();return true}
@@ -637,6 +657,20 @@ function answer(q){q=q.toLowerCase();const s=DataSource.state,T=thresholds(),f=D
 function send(){const v=$('q').value.trim();if(!v)return;$('q').value='';const ch=$('chat');const u=document.createElement('div');u.className='msg u';u.textContent=v;ch.appendChild(u);const b=document.createElement('div');b.className='msg b';b.textContent=answer(v);ch.appendChild(b);ch.scrollTop=ch.scrollHeight}
 $('send').onclick=send;$('q').onkeydown=e=>{if(e.key==='Enter')send()};
 
+/* ---------- team sign-in: the rules only let in accounts listed under members/ ---------- */
+const Login={
+  setup(){if(!window.firebase||!firebase.apps.length)return;const b=$('signin'),u=firebase.auth().currentUser;
+    b.hidden=false;b.textContent=u&&!u.isAnonymous?'Sign out':'Team sign-in';
+    b.onclick=async()=>{const u=firebase.auth().currentUser;
+      if(u&&!u.isAnonymous){await firebase.auth().signOut();location.reload();return}
+      $('lerr').textContent='';$('logindlg').showModal();$('lemail').focus()}}};
+$('lcancel').onclick=()=>$('logindlg').close();
+$('loginform').onsubmit=async e=>{e.preventDefault();const go=$('lgo');go.disabled=true;$('lerr').textContent='';
+  try{await firebase.auth().signInWithEmailAndPassword($('lemail').value.trim(),$('lpass').value);location.reload()}
+  catch(err){const c=err&&err.code||'';
+    $('lerr').textContent=['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(c)?"That email and password don't match a team account.":c==='auth/operation-not-allowed'?'Email sign-in is not turned on in Firebase yet.':'Sign-in failed. Check the connection and try again.'}
+  finally{go.disabled=false}};
+
 /* ---------- boot ---------- */
 let booted=false;
 window.addEventListener('resize',()=>{render()});
@@ -644,7 +678,7 @@ fromHash();
 if(document.fonts)document.fonts.ready.then(()=>{render()});
 fetch('model/metrics.json').then(r=>r.json()).then(m=>$('macc').textContent=(m.test_accuracy*100).toFixed(1)+' %').catch(()=>{});
 (async()=>{
-  const live=await Cloud.init();booted=true;
+  const live=await Cloud.init();booted=true;Login.setup();
   if(live){Cloud.step(+$('speed').value);setInterval(()=>Cloud.step(+$('speed').value),2000)}
   else{for(let i=0;i<8;i++){DataSource.state.trueSoil=(DataSource.state.trueSoil??22);DataSource.tick(8)}setInterval(()=>DataSource.tick(+$('speed').value),2000)}
   render()})();

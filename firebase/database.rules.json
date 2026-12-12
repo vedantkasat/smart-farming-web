@@ -1,11 +1,32 @@
 {
   "rules": {
-    ".read": "auth != null",
-    "sensors": { ".write": "auth != null" },
-    "pump": { ".write": "auth != null" },
-    "config": { ".write": "auth != null" },
-    "alerts": { ".write": "auth != null", ".indexOn": ["time"] },
-    "disease": { ".write": "auth != null" },
-    "device": { ".write": "auth != null" }
+    ".read": "auth != null && root.child('members').child(auth.uid).val() === true",
+    "members": {
+      ".write": false
+    },
+    "sensors": {
+      ".write": "auth != null && root.child('members').child(auth.uid).val() === true"
+    },
+    "pump": {
+      ".write": "auth != null && root.child('members').child(auth.uid).val() === true",
+      "command": {
+        "command": {
+          ".validate": "newData.isString() && newData.val().matches(/^(ON|OFF|AUTO)$/)"
+        }
+      }
+    },
+    "config": {
+      ".write": "auth != null && root.child('members').child(auth.uid).val() === true"
+    },
+    "alerts": {
+      ".write": "auth != null && root.child('members').child(auth.uid).val() === true",
+      ".indexOn": ["time"]
+    },
+    "disease": {
+      ".write": "auth != null && root.child('members').child(auth.uid).val() === true"
+    },
+    "device": {
+      ".write": "auth != null && root.child('members').child(auth.uid).val() === true"
+    }
   }
 }
