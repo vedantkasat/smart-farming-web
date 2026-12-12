@@ -27,7 +27,7 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
   bool busy = false;
   String modelStatus = 'mstatFirst'; // translation key
   ChipKind modelKind = ChipKind.plain;
-  String? acc;
+  String? acc, fieldAcc, modelName; // from the model's metrics file
   List<LeafResult>? result;
   // A failure as a translation key and its values, so it follows the language picker.
   (String, Map<String, String>)? error;
@@ -46,7 +46,14 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
       });
     }, onError: (_) {}); // the shipped list stays; analyze reports the load error
     LeafClassifier.instance.loadMetrics().then((m) {
-      if (m != null && mounted) setState(() => acc = '${((m['test_accuracy'] as num) * 100).toStringAsFixed(1)} %');
+      if (m == null || !mounted) return;
+      String? pct(Object? v) => v is num ? '${(v * 100).toStringAsFixed(1)} %' : null;
+      setState(() {
+        acc = pct(m['test_accuracy']);
+        fieldAcc = pct(m['field_test_accuracy']);
+        final base = '${m['base'] ?? ''}'.split(' ').first;
+        if (base.isNotEmpty) modelName = base;
+      });
     });
   }
 
@@ -174,10 +181,12 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
           ),
           Note(
             tr(lang, 'leafNote', {
-              'n': classCount ?? 23,
+              'model': modelName ?? 'MobileNet',
+              'n': classCount ?? 38,
               'crops': cropList(lang, crops),
               'where': tr(lang, 'whereDevice'),
               'acc': acc ?? '--',
+              'field': fieldAcc ?? '--',
             }),
           ),
         ],

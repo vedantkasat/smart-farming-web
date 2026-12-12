@@ -4,7 +4,8 @@ import '../i18n_strings.dart';
 /// Leaf model classes (keys match model/labels.json) as translation keys:
 /// crop, disease name and advice. The names and the advice, general guidance
 /// only with no products or doses (report 7.4), are in i18n/strings.json.
-/// Crops shown before the labels file has loaded: the shipped 23-class model.
+/// Field crops, listed first. Before the labels file has loaded these are the
+/// only crops shown; after that the crops come from the 38 labels.
 const defaultLeafCrops = ['cropTomato', 'cropPotato', 'cropMaize', 'cropGrape', 'cropBellPepper'];
 
 /// The crops a model knows, from its labels: field crops first, then the rest

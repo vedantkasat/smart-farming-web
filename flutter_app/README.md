@@ -7,7 +7,7 @@ It is a full port of the web app in `../index.html` and `../js/`: same screens, 
 |---|---|
 | Dashboard | Live soil moisture against wilting point, dry limit, pump stop and field capacity; temperature, humidity and sensor health; pump ON / OFF / Return to Auto, each with a confirm tap; last 30 minutes chart; simulator controls. |
 | History | Moisture, temperature and humidity from `sensors/history`, pump run log from `pump/runs`. |
-| Leaf check | Camera or gallery photo, then MobileNetV2 on the device (TFLite on Android, TF.js on the web). Only the chosen crop's classes are compared. Below 0.70 confidence there is no result. Writes `disease/{push}` and a `disease` alert. |
+| Leaf check | Camera or gallery photo, then a 38-class leaf model on the device (MobileNetV3Large with TFLite on Android, MobileNetV2 with TF.js on the web). Only the chosen crop's classes are compared. Below 0.70 confidence there is no result. Writes `disease/{push}` and a `disease` alert. |
 | Alerts | Mirrors `alerts/`, acknowledge one or all, clear all (with a confirm). |
 | Ask an expert | Gemini with the live farm data, rule answers as fallback, never products or doses; Kisan Call Centre and WhatsApp share. |
 | Field setup | Crop, stage, soil, location, maximum run, written to `config`; shows the dry-limit working. |
@@ -70,7 +70,7 @@ it steps aside when `device/source` is `"esp32"` or another copy holds a fresh h
 ## The leaf model
 
 `assets/model` is a link to the repo's `model/` folder, so the web app and the Flutter app always use the same files:
-`leaf.tflite` for Android, `model.json` + `weights.json` for the web, `labels.json`, `metrics.json`.
+`leaf.tflite` for Android, `model.json` + `weights.json` for the web, `labels.json`, and the results: `metrics.json` (Android) and `metrics_web.json` (web).
 To retrain on your own computer, see `../training/README.md`; `--install` updates `model/` and both apps pick it up.
 
 On Windows, git may check out the link as a small text file. Fix it once with

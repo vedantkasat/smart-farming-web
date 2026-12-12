@@ -87,8 +87,9 @@ function fromHash(){const h=location.hash.slice(1);const t=TABS.find(x=>x[1]===h
 window.addEventListener('hashchange',fromHash);
 // Strings that hold markup: the {name} parts are filled with these pieces of HTML.
 const HTML_VARS={pumpNote:()=>({n:'<span class="num" id="maxrun">--</span>'}),histNote:()=>({path:'<code>sensors/history</code>'}),
-  leafNote:()=>({n:`<span class="num">${leafLabels?leafLabels.length:23}</span>`,crops:esc(cropList(leafCrops)),where:t('whereBrowser'),acc:`<span class="num" id="macc">${maccText}</span>`}),alertsNote:()=>({path:'<code>alerts/</code>'}),configNote:()=>({path:'<code>config</code>'})};
-let maccText='--';
+  leafNote:()=>({model:esc(mname),n:`<span class="num">${leafLabels?leafLabels.length:38}</span>`,crops:esc(cropList(leafCrops)),where:t('whereBrowser'),acc:`<span class="num">${maccText}</span>`,field:`<span class="num">${mfieldText}</span>`}),alertsNote:()=>({path:'<code>alerts/</code>'}),configNote:()=>({path:'<code>config</code>'})};
+// Filled from model/metrics_web.json: the web app runs its own MobileNetV2 (TF.js can't run the Android model's MobileNetV3).
+let maccText='--',mfieldText='--',mname='MobileNet';
 function applyLang(){
   document.documentElement.lang=LANG;document.title=t('docTitle');$('lang').value=LANG;
   document.querySelectorAll('[data-armed]').forEach(disarm);
@@ -250,11 +251,11 @@ function render(){
 }
 DataSource.on(render);
 
-/* ---------- leaf check: MobileNetV2 in the browser ---------- */
+/* ---------- leaf check: MobileNetV2 (38 classes) in the browser ---------- */
 // DIS (built from i18n/strings.json): model label -> [crop key, disease name key, advice key].
 // Advice is general guidance only; no products or doses (report 7.4: never invent treatments or doses).
-// Crops before model/labels.json has loaded: the shipped 23-class model. After that the
-// crops and the class count come from the labels, so a retrained model needs no code change.
+// Field crops, listed first. Before model/labels.json has loaded these are the only crops; after
+// that the crops and the class count come from the labels, so a retrained model needs no code change.
 const LEAF_CROPS=['cropTomato','cropPotato','cropMaize','cropGrape','cropBellPepper'];
 let leafCrops=LEAF_CROPS,leafCrop=LEAF_CROPS[0];
 $('dcrop').onchange=()=>{leafCrop=$('dcrop').value};
@@ -270,7 +271,7 @@ function leafCropsOf(labels){const all=new Set(labels.map(l=>dis(l)[0]));
 const cropList=cs=>cs.map(c=>LANG==='en'?t(c).toLowerCase():t(c)).join(', ');
 const labelsReady=fetch('model/labels.json').then(r=>r.json()).then(l=>{if(!Array.isArray(l)||!l.length)return;leafLabels=l;
   const cs=leafCropsOf(l);if(cs.length)leafCrops=cs;if(!leafCrops.includes(leafCrop))leafCrop=leafCrops[0];
-  fillOptions();document.querySelectorAll('[data-t-html="leafNote"]').forEach(e=>e.innerHTML=t('leafNote',HTML_VARS.leafNote()))}).catch(()=>{});
+  fillOptions();renderLeafNote()}).catch(()=>{});
 // TF.js (about 1.4 MB) loads only when a leaf is checked, not with the page
 const TFJS='https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';let tfReady=null;
 function loadTf(){if(window.tf)return Promise.resolve();
@@ -281,14 +282,16 @@ async function loadLeafModel(){
   await loadTf();
   setMstat('mstatLoading','chip chip--plain');
   await labelsReady;if(!leafLabels)leafLabels=await (await fetch('model/labels.json')).json();
-  const meta=await (await fetch('model/metrics.json')).json().catch(()=>null);
+  const meta=await (await fetch('model/metrics_web.json')).json().catch(()=>null);
   if(meta)setAcc(meta);
   const mj=await (await fetch('model/model.json')).json(),wj=await (await fetch('model/weights.json')).json();
   const bin=Uint8Array.from(atob(wj.b64),ch=>ch.charCodeAt(0)).buffer;
   leafModel=await tf.loadLayersModel(tf.io.fromMemory({modelTopology:mj.modelTopology,weightSpecs:mj.weightsManifest.flatMap(g=>g.weights),weightData:bin}));
   setMstat('mstatReady','chip');return leafModel}
 function setMstat(key,cls){const m=$('mstat');m.dataset.t=key;m.textContent=t(key);m.className=cls}
-function setAcc(meta){maccText=(meta.test_accuracy*100).toFixed(1)+' %';if($('macc'))$('macc').textContent=maccText}
+const pct=v=>typeof v==='number'?(v*100).toFixed(1)+' %':'--';
+function setAcc(meta){if(!meta)return;maccText=pct(meta.test_accuracy);mfieldText=pct(meta.field_test_accuracy);mname=String(meta.base||'').split(' ')[0]||mname;renderLeafNote()}
+function renderLeafNote(){document.querySelectorAll('[data-t-html="leafNote"]').forEach(e=>e.innerHTML=t('leafNote',HTML_VARS.leafNote()))}
 async function classifyLeaf(imgEl,crop){
   const m=await loadLeafModel();
   const probs=tf.tidy(()=>{const x=tf.image.resizeBilinear(tf.browser.fromPixels(imgEl),[224,224]).expandDims(0);return m.predict(x).dataSync()});
@@ -399,7 +402,7 @@ window.addEventListener('resize',()=>{render()});
 applyLang();
 fromHash();
 if(document.fonts)document.fonts.ready.then(()=>{render()});
-fetch('model/metrics.json').then(r=>r.json()).then(setAcc).catch(()=>{});
+fetch('model/metrics_web.json').then(r=>r.json()).then(setAcc).catch(()=>{});
 (async()=>{
   const live=await Cloud.init();booted=true;Login.setup();
   if(live){Cloud.step(+$('speed').value);setInterval(()=>Cloud.step(+$('speed').value),2000)}

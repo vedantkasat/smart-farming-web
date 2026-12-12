@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../data/rules.dart';
@@ -23,8 +24,9 @@ class LeafResult {
   const LeafResult(this.label, this.crop, this.name, this.advice, this.p);
 }
 
-/// MobileNetV2 leaf model from model/. Android runs leaf.tflite with TFLite,
-/// the web build runs the same network with TensorFlow.js.
+/// Leaf model from model/, 38 PlantVillage classes. Android runs leaf.tflite
+/// (MobileNetV3Large) with TFLite, the web build runs model.json (MobileNetV2,
+/// same classes) with TensorFlow.js.
 class LeafClassifier {
   static final instance = LeafClassifier._();
   LeafClassifier._();
@@ -45,9 +47,13 @@ class LeafClassifier {
     ready = true;
   }
 
+  /// The web build runs model.json (MobileNetV2: TF.js can't run MobileNetV3's
+  /// hard-swish), Android runs leaf.tflite (MobileNetV3Large). Each has its own results.
+  static String get metricsAsset => kIsWeb ? 'assets/model/metrics_web.json' : 'assets/model/metrics.json';
+
   Future<Map?> loadMetrics() async {
     try {
-      return metrics ??= jsonDecode(await rootBundle.loadString('assets/model/metrics.json')) as Map;
+      return metrics ??= jsonDecode(await rootBundle.loadString(metricsAsset)) as Map;
     } catch (_) {
       return null;
     }
