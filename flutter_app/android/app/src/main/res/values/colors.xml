@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Furrow "paper", the app's background colour -->
+    <color name="ic_launcher_background">#F5F1EA</color>
+    <color name="paper">#F5F1EA</color>
+</resources>
