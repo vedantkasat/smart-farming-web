@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_farming/data/expert.dart';
+import 'package:smart_farming/chat/engine.dart';
+import 'package:smart_farming/chat/farm_snapshot.dart';
 import 'package:smart_farming/data/farm.dart';
 
 void main() {
@@ -67,13 +68,13 @@ void main() {
 
   test('the expert never gives doses', () {
     for (final q in ['how much fungicide should I spray', 'which pesticide dose for blight', 'spray for leaf curl']) {
-      final a = answer(f, q);
+      final a = chatAnswer(chatSnapOf(f), q, null).text;
       expect(a, contains('I do not give products or doses'));
       expect(a, contains('1800-180-1551'));
     }
   });
 
   test('the expert explains the dry limit from config', () {
-    expect(answer(f, 'what is the dry limit'), contains('= 19.8%'));
+    expect(chatAnswer(chatSnapOf(f), 'what is the dry limit', null).text, contains('= 19.8%'));
   });
 }

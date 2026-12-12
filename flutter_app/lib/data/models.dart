@@ -39,7 +39,9 @@ class HistPoint {
 class PumpRun {
   final int t, dur, seq;
   final String mode, why;
-  final double moistureAtStart;
+
+  /// Soil moisture when the run started; null when the record has none.
+  final double? moistureAtStart;
   const PumpRun({required this.t, required this.dur, required this.mode, required this.why, required this.moistureAtStart, this.seq = 0});
 
   factory PumpRun.fromMap(Map m) => PumpRun(
@@ -47,7 +49,7 @@ class PumpRun {
     dur: _i(m['dur']),
     mode: (m['m'] ?? '').toString(),
     why: (m['why'] ?? '').toString(),
-    moistureAtStart: _d(m['sm']),
+    moistureAtStart: m['sm'] == null ? null : _d(m['sm']),
     seq: _i(m['seq']),
   );
 

@@ -1,0 +1,1050 @@
+{
+ "answers": [
+  {
+   "snap": "normal",
+   "q": "What is the soil moisture now?",
+   "prev": null,
+   "intent": "moisture",
+   "topic": "moisture",
+   "lang": "en",
+   "text": "Soil moisture is 22.4%, between the dry limit (19.8%) and field capacity (25%). It fell 1.2 points in the last 60 min. At this rate it reaches the dry limit in about 2 h."
+  },
+  {
+   "snap": "normal",
+   "q": "Should I irrigate today?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "en",
+   "text": "Not yet. Moisture is 22.4%, just above the dry limit of 19.8%. At this rate it reaches the dry limit in about 2 h. In Auto the pump starts by itself at 19.8%."
+  },
+  {
+   "snap": "normal",
+   "q": "Why did the pump turn on?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "en",
+   "text": "The pump is off now. It last ran 3 h ago, for 18 min. Auto started it because moisture had fallen to 19.6%, the dry limit. It stopped when the soil reached field capacity. In Auto it starts again at 19.8%; moisture is 22.4% now."
+  },
+  {
+   "snap": "normal",
+   "q": "Is the pump running?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "en",
+   "text": "The pump is off now. It last ran 3 h ago, for 18 min. Auto started it because moisture had fallen to 19.6%, the dry limit. It stopped when the soil reached field capacity. In Auto it starts again at 19.8%; moisture is 22.4% now."
+  },
+  {
+   "snap": "normal",
+   "q": "How many times did the pump run today?",
+   "prev": null,
+   "intent": "pumpLog",
+   "topic": "pumpLog",
+   "lang": "en",
+   "text": "The pump ran 2 times in the last 24 hours, 40 min in all. The last run was 3 h ago, for 18 min."
+  },
+  {
+   "snap": "normal",
+   "q": "Any sensor problem?",
+   "prev": null,
+   "intent": "fault",
+   "topic": "fault",
+   "lang": "en",
+   "text": "All sensors are working normally. The app watches for three faults: no reading for 3 cycles, a reading outside 0 to 100%, and moisture that stays flat for 30 min while the pump runs."
+  },
+  {
+   "snap": "normal",
+   "q": "What disease did the leaf check find?",
+   "prev": null,
+   "intent": "disease",
+   "topic": "disease",
+   "lang": "en",
+   "text": "Your last leaf check (45 min ago) found signs of Early blight on Tomato, 91% confidence. Fungal. Remove infected lower leaves, mulch the soil and rotate crops. This is the model's result: confirm it with your KVK before any treatment."
+  },
+  {
+   "snap": "normal",
+   "q": "What should I do about it?",
+   "prev": null,
+   "intent": "todoDisease",
+   "topic": "disease",
+   "lang": "en",
+   "text": "Fungal. Remove infected lower leaves, mulch the soil and rotate crops. This is the model's result: confirm it with your KVK before any treatment. For medicines or doses, call the Kisan Call Centre on 1800-180-1551."
+  },
+  {
+   "snap": "normal",
+   "q": "Is it hot today?",
+   "prev": null,
+   "intent": "weather",
+   "topic": "weather",
+   "lang": "en",
+   "text": "The field sensor reads 31.2 °C and 58% humidity."
+  },
+  {
+   "snap": "normal",
+   "q": "Will it rain tomorrow?",
+   "prev": null,
+   "intent": "forecast",
+   "topic": null,
+   "lang": "en",
+   "text": "I have no weather forecast, only this field's sensor. For rain forecasts, use the IMD Meghdoot app or ask your KVK. The field sensor reads 31.2 °C and 58% humidity."
+  },
+  {
+   "snap": "normal",
+   "q": "What is the dry limit and why?",
+   "prev": null,
+   "intent": "dryLimit",
+   "topic": "dryLimit",
+   "lang": "en",
+   "text": "Soil moisture is 22.4%. For Tomato (vegetative) in loam soil, p is 0.4, so the dry limit is 25 − 0.4 × (25 − 12) = 19.8%. In Auto the pump starts by itself at 19.8%."
+  },
+  {
+   "snap": "normal",
+   "q": "Any alerts?",
+   "prev": null,
+   "intent": "alerts",
+   "topic": "alerts",
+   "lang": "en",
+   "text": "Unread alerts: 1. The latest, 3 h ago: Pump OFF, Moisture 25.1%, field capacity reached."
+  },
+  {
+   "snap": "normal",
+   "q": "Is the device online?",
+   "prev": null,
+   "intent": "device",
+   "topic": "device",
+   "lang": "en",
+   "text": "Live, simulated ESP32. The last reading came 1 min ago. The readings come from a simulated ESP32, not a real sensor."
+  },
+  {
+   "snap": "normal",
+   "q": "How is my farm?",
+   "prev": null,
+   "intent": "status",
+   "topic": "status",
+   "lang": "en",
+   "text": "Soil moisture is 22.4%, between the dry limit (19.8%) and field capacity (25%). The pump is off (Auto). Sensors are normal. Unread alerts: 1."
+  },
+  {
+   "snap": "normal",
+   "q": "Which crop is set?",
+   "prev": null,
+   "intent": "crop",
+   "topic": "crop",
+   "lang": "en",
+   "text": "Your field is set to Tomato, vegetative, in loam soil. The dry limit is 19.8%, the pump stops at 25%, and the longest run is 30 min. You can change these in Field setup."
+  },
+  {
+   "snap": "normal",
+   "q": "How much fungicide should I spray?",
+   "prev": null,
+   "intent": "dose",
+   "topic": null,
+   "lang": "en",
+   "text": "I do not give products or doses. Call the Kisan Call Centre on 1800-180-1551 or your KVK, and share your leaf check with them."
+  },
+  {
+   "snap": "normal",
+   "q": "hi",
+   "prev": null,
+   "intent": "greet",
+   "topic": null,
+   "lang": "en",
+   "text": "Hello! Ask me about your field: whether to water, soil moisture, the pump, sensor faults, alerts or your last leaf check."
+  },
+  {
+   "snap": "normal",
+   "q": "thanks",
+   "prev": null,
+   "intent": "thanks",
+   "topic": null,
+   "lang": "en",
+   "text": "You're welcome. Ask any time."
+  },
+  {
+   "snap": "normal",
+   "q": "what can you do",
+   "prev": null,
+   "intent": "help",
+   "topic": null,
+   "lang": "en",
+   "text": "I answer from this farm's data: whether to water, soil moisture, the pump and its runs, sensor faults, alerts, temperature and your last leaf check. For other farming questions, call the Kisan Call Centre on 1800-180-1551 (free)."
+  },
+  {
+   "snap": "normal",
+   "q": "asdf qwerty",
+   "prev": null,
+   "intent": "default",
+   "topic": null,
+   "lang": "en",
+   "text": "I answer from this farm's data: whether to water, soil moisture, the pump and its runs, sensor faults, alerts, temperature and your last leaf check. For other farming questions, call the Kisan Call Centre on 1800-180-1551 (free)."
+  },
+  {
+   "snap": "near_dry",
+   "q": "Should I water the field?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "en",
+   "text": "Not yet. Moisture is 20.9%, just above the dry limit of 19.8%. At this rate it reaches the dry limit in about 40 min. In Auto the pump starts by itself at 19.8%."
+  },
+  {
+   "snap": "dry_auto",
+   "q": "Should I water now?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "en",
+   "text": "Yes, the soil is dry: 19.5% is at or below the dry limit of 19.8%. In Auto the pump starts by itself on the next reading."
+  },
+  {
+   "snap": "dry_manual_hot",
+   "q": "Should I irrigate now?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "en",
+   "text": "Yes, water now: 18.7% is at or below the dry limit of 19.8%. The pump is in Manual, so start it from the Dashboard, or switch to Auto. It is hot (37.4 °C), so water in the early morning or evening to lose less to evaporation."
+  },
+  {
+   "snap": "dry_manual_hot",
+   "q": "How is the farm?",
+   "prev": null,
+   "intent": "status",
+   "topic": "status",
+   "lang": "en",
+   "text": "Soil moisture is 18.7%, at or below the dry limit of 19.8%. The pump is off (Manual). Sensors are normal. No unread alerts. This is the offline demo: the readings are simulated on this device, not taken from your field. Sign in to see the live farm."
+  },
+  {
+   "snap": "dry_manual_hot",
+   "q": "What did the leaf check find?",
+   "prev": null,
+   "intent": "disease",
+   "topic": "disease",
+   "lang": "en",
+   "text": "You have not checked a leaf yet. Open Leaf check, pick the crop and photograph one leaf in daylight, then ask me again."
+  },
+  {
+   "snap": "pump_on",
+   "q": "Why is the pump on?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "en",
+   "text": "The pump is on in Auto because the moisture fell to the dry limit of 19.8%. It has run 7 min and moisture is 21.3% now. It stops at 25% or after 30 min."
+  },
+  {
+   "snap": "pump_on",
+   "q": "Should I irrigate?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "en",
+   "text": "No need to do anything: the pump is already running (7 min). Moisture is 21.3% now; it stops at 25% or after 30 min."
+  },
+  {
+   "snap": "pump_on_manual",
+   "q": "Is the motor running?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "en",
+   "text": "The pump is on in Manual: it was started from the Dashboard. It has run 4 min and moisture is 20.6% now. It runs until switched off, or 30 min at most."
+  },
+  {
+   "snap": "wet",
+   "q": "Should I give water?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "en",
+   "text": "No. Moisture is 26.2%, at field capacity (25%) or wetter; more water now would be wasted and can harm the roots."
+  },
+  {
+   "snap": "wet",
+   "q": "Any disease on my plants?",
+   "prev": null,
+   "intent": "disease",
+   "topic": "disease",
+   "lang": "en",
+   "text": "Your last leaf check (more than a day ago) found no disease on Tomato (96% confidence). Keep checking a few leaves each week."
+  },
+  {
+   "snap": "fault_nodata",
+   "q": "Should I water now?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "en",
+   "text": "I can't tell right now: the moisture sensor has a fault (No valid reading for 3 cycles), so Auto is blocked. Check the sensor and its wire, or feel the soil near the roots before you water."
+  },
+  {
+   "snap": "fault_nodata",
+   "q": "Is the sensor ok?",
+   "prev": null,
+   "intent": "fault",
+   "topic": "fault",
+   "lang": "en",
+   "text": "No valid reading for 3 cycles. The app is getting no moisture readings, so the pump is off and Auto is blocked. Check the ESP32's power and Wi-Fi, then the sensor cable."
+  },
+  {
+   "snap": "fault_nodata",
+   "q": "How is the field?",
+   "prev": null,
+   "intent": "status",
+   "topic": "status",
+   "lang": "en",
+   "text": "Sensor fault: No valid reading for 3 cycles. The last moisture reading was 22.4%. The pump is off (Auto). Unread alerts: 1."
+  },
+  {
+   "snap": "fault_stuck",
+   "q": "Why did the pump stop?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "en",
+   "text": "The pump is off now. It last ran 35 min ago, for 30 min. Auto started it because moisture had fallen to 19.7%, the dry limit. A sensor fault switched it off. Auto is blocked by a sensor fault: Moisture flat for 30 min with the pump ON: sensor or pump fault."
+  },
+  {
+   "snap": "fault_stuck",
+   "q": "sensor problem?",
+   "prev": null,
+   "intent": "fault",
+   "topic": "fault",
+   "lang": "en",
+   "text": "Moisture flat for 30 min with the pump ON: sensor or pump fault. Either water is not reaching the field (empty tank, closed valve, or the pump is not lifting water) or the sensor is not in the wet zone. The pump was switched off; check the water flow first, then the sensor."
+  },
+  {
+   "snap": "fault_stuck",
+   "q": "any alerts?",
+   "prev": null,
+   "intent": "alerts",
+   "topic": "alerts",
+   "lang": "en",
+   "text": "Unread alerts: 2. The latest, 5 min ago: Sensor fault, Moisture flat for 30 min with the pump ON: sensor or pump fault."
+  },
+  {
+   "snap": "fault_range",
+   "q": "Is the sensor working?",
+   "prev": null,
+   "intent": "fault",
+   "topic": "fault",
+   "lang": "en",
+   "text": "Reading out of range (104.2%), rejected. The sensor may be out of the soil, or its wire loose. Push it back into moist soil near the roots and check the wire to the ESP32."
+  },
+  {
+   "snap": "esp_off",
+   "q": "Is the device online?",
+   "prev": null,
+   "intent": "device",
+   "topic": "device",
+   "lang": "en",
+   "text": "ESP32 offline. The last reading came 42 min ago. Check its power and Wi-Fi."
+  },
+  {
+   "snap": "esp_off",
+   "q": "Should I irrigate?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "en",
+   "text": "I can't tell right now: the moisture sensor has a fault (No heartbeat from the ESP32), so Auto is blocked. Check the sensor and its wire, or feel the soil near the roots before you water."
+  },
+  {
+   "snap": "stale",
+   "q": "Should I irrigate?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "en",
+   "text": "I can't judge the soil now: the last reading came 40 min ago. Check the device's power and Wi-Fi first."
+  },
+  {
+   "snap": "stale",
+   "q": "What is the moisture?",
+   "prev": null,
+   "intent": "moisture",
+   "topic": "moisture",
+   "lang": "en",
+   "text": "Soil moisture is 22.4%, between the dry limit (19.8%) and field capacity (25%). It fell 1.2 points in the last 60 min. At this rate it reaches the dry limit in about 2 h. The last reading came 40 min ago, so the device may be offline. Check its power and Wi-Fi."
+  },
+  {
+   "snap": "flowering",
+   "q": "Which crop and stage?",
+   "prev": null,
+   "intent": "crop",
+   "topic": "crop",
+   "lang": "en",
+   "text": "Your field is set to Tomato, flowering, in loam soil. The dry limit is 21.1%, the pump stops at 25%, and the longest run is 30 min. You can change these in Field setup. This is a water-sensitive stage, so the dry limit is set higher."
+  },
+  {
+   "snap": "flowering",
+   "q": "What is the dry limit?",
+   "prev": null,
+   "intent": "dryLimit",
+   "topic": "dryLimit",
+   "lang": "en",
+   "text": "Soil moisture is 23%. For Tomato (flowering) in loam soil, p is 0.3, so the dry limit is 25 − 0.3 × (25 − 12) = 21.1%. This is a water-sensitive stage, so the dry limit is set higher. In Auto the pump starts by itself at 21.1%."
+  },
+  {
+   "snap": "scan_low",
+   "q": "What disease is it?",
+   "prev": null,
+   "intent": "disease",
+   "topic": "disease",
+   "lang": "en",
+   "text": "Your last leaf check was not confident enough. Retake the photo in daylight with one leaf filling the frame."
+  },
+  {
+   "snap": "no_history",
+   "q": "soil moisture?",
+   "prev": null,
+   "intent": "moisture",
+   "topic": "moisture",
+   "lang": "en",
+   "text": "Soil moisture is 22.4%, between the dry limit (19.8%) and field capacity (25%)."
+  },
+  {
+   "snap": "no_history",
+   "q": "pump history today",
+   "prev": null,
+   "intent": "pumpLog",
+   "topic": "pumpLog",
+   "lang": "en",
+   "text": "The pump has not run in the last 24 hours."
+  },
+  {
+   "snap": "hot_humid",
+   "q": "How is the weather?",
+   "prev": null,
+   "intent": "weather",
+   "topic": "weather",
+   "lang": "en",
+   "text": "The field sensor reads 36.1 °C and 84% humidity. That is hot, so the soil will dry faster than usual. High humidity helps leaf diseases such as blight spread. Keep the leaves dry and water at the roots."
+  },
+  {
+   "snap": "normal",
+   "q": "why?",
+   "prev": "disease",
+   "intent": "whyScan",
+   "topic": "disease",
+   "lang": "en",
+   "text": "The leaf model compares your photo with the leaf pictures it learned from; 91% is how sure it is. Below 70% it gives no result."
+  },
+  {
+   "snap": "normal",
+   "q": "why?",
+   "prev": "irrigate",
+   "intent": "dryLimit",
+   "topic": "dryLimit",
+   "lang": "en",
+   "text": "Soil moisture is 22.4%. For Tomato (vegetative) in loam soil, p is 0.4, so the dry limit is 25 − 0.4 × (25 − 12) = 19.8%. In Auto the pump starts by itself at 19.8%."
+  },
+  {
+   "snap": "normal",
+   "q": "and now?",
+   "prev": "moisture",
+   "intent": "moisture",
+   "topic": "moisture",
+   "lang": "en",
+   "text": "Soil moisture is 22.4%, between the dry limit (19.8%) and field capacity (25%). It fell 1.2 points in the last 60 min. At this rate it reaches the dry limit in about 2 h."
+  },
+  {
+   "snap": "normal",
+   "q": "what should I do?",
+   "prev": "irrigate",
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "en",
+   "text": "Not yet. Moisture is 22.4%, just above the dry limit of 19.8%. At this rate it reaches the dry limit in about 2 h. In Auto the pump starts by itself at 19.8%."
+  },
+  {
+   "snap": "normal",
+   "q": "why?",
+   "prev": "pumpLog",
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "en",
+   "text": "The pump is off now. It last ran 3 h ago, for 18 min. Auto started it because moisture had fallen to 19.6%, the dry limit. It stopped when the soil reached field capacity. In Auto it starts again at 19.8%; moisture is 22.4% now."
+  },
+  {
+   "snap": "fault_stuck",
+   "q": "what should I do?",
+   "prev": null,
+   "intent": "fault",
+   "topic": "fault",
+   "lang": "en",
+   "text": "Moisture flat for 30 min with the pump ON: sensor or pump fault. Either water is not reaching the field (empty tank, closed valve, or the pump is not lifting water) or the sensor is not in the wet zone. The pump was switched off; check the water flow first, then the sensor."
+  },
+  {
+   "snap": "normal",
+   "q": "मिट्टी में नमी कितनी है?",
+   "prev": null,
+   "intent": "moisture",
+   "topic": "moisture",
+   "lang": "hi",
+   "text": "मिट्टी की नमी 22.4% है, सूखे की सीमा (19.8%) और पूरी नमी (25%) के बीच। पिछले 60 मिनट में यह 1.2 अंक घटी है। इसी रफ़्तार से यह करीब 2 घंटे में सूखे की सीमा तक पहुंचेगी।"
+  },
+  {
+   "snap": "normal",
+   "q": "क्या आज पानी दूं?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "hi",
+   "text": "अभी नहीं। नमी 22.4% है, सूखे की सीमा 19.8% से थोड़ी ऊपर। इसी रफ़्तार से यह करीब 2 घंटे में सूखे की सीमा तक पहुंचेगी। ऑटो में पंप 19.8% पर अपने आप चालू होगा।"
+  },
+  {
+   "snap": "normal",
+   "q": "पंप क्यों चालू हुआ?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "hi",
+   "text": "पंप अभी बंद है। यह आखिरी बार 3 घंटे पहले चला, 18 मिनट। नमी गिरकर 19.6% यानी सूखे की सीमा तक पहुंची थी, इसलिए ऑटो ने इसे चालू किया। मिट्टी में पूरी नमी होने पर यह बंद हुआ। ऑटो में यह 19.8% पर फिर चालू होगा; अभी नमी 22.4% है।"
+  },
+  {
+   "snap": "normal",
+   "q": "सेंसर ठीक है क्या?",
+   "prev": null,
+   "intent": "fault",
+   "topic": "fault",
+   "lang": "hi",
+   "text": "सभी सेंसर ठीक काम कर रहे हैं। ऐप तीन खराबियों पर नज़र रखता है: लगातार 3 बार रीडिंग न आना, 0 से 100% के बाहर की रीडिंग, और पंप चलते समय 30 मिनट तक नमी का न बदलना।"
+  },
+  {
+   "snap": "normal",
+   "q": "पत्ती में कौन सा रोग है?",
+   "prev": null,
+   "intent": "disease",
+   "topic": "disease",
+   "lang": "hi",
+   "text": "आपकी पिछली पत्ती जांच (45 मिनट पहले) में टमाटर पर अगेती झुलसा (अर्ली ब्लाइट) के लक्षण मिले, 91% भरोसा। फफूंद से होने वाला रोग। नीचे की रोगी पत्तियां हटा दें, मिट्टी पर मल्च (पलवार) बिछाएं और फसल बदल-बदलकर लगाएं। यह मॉडल का नतीजा है: कोई भी इलाज करने से पहले अपने KVK से पुष्टि करें।"
+  },
+  {
+   "snap": "normal",
+   "q": "अब क्या करूं?",
+   "prev": null,
+   "intent": "todoDisease",
+   "topic": "disease",
+   "lang": "hi",
+   "text": "फफूंद से होने वाला रोग। नीचे की रोगी पत्तियां हटा दें, मिट्टी पर मल्च (पलवार) बिछाएं और फसल बदल-बदलकर लगाएं। यह मॉडल का नतीजा है: कोई भी इलाज करने से पहले अपने KVK से पुष्टि करें। दवा या उसकी मात्रा के लिए किसान कॉल सेंटर 1800-180-1551 पर फ़ोन करें।"
+  },
+  {
+   "snap": "normal",
+   "q": "कौन सी दवा डालूं?",
+   "prev": null,
+   "intent": "dose",
+   "topic": null,
+   "lang": "hi",
+   "text": "मैं दवा का नाम या मात्रा नहीं बताता। किसान कॉल सेंटर (1800-180-1551) या अपने KVK को फोन करें और उन्हें अपनी पत्ती जांच दिखाएं।"
+  },
+  {
+   "snap": "normal",
+   "q": "आज मौसम कैसा है?",
+   "prev": null,
+   "intent": "weather",
+   "topic": "weather",
+   "lang": "hi",
+   "text": "खेत का सेंसर 31.2 °C तापमान और 58% हवा की नमी दिखा रहा है।"
+  },
+  {
+   "snap": "normal",
+   "q": "हवा की नमी कितनी है?",
+   "prev": null,
+   "intent": "weather",
+   "topic": "weather",
+   "lang": "hi",
+   "text": "खेत का सेंसर 31.2 °C तापमान और 58% हवा की नमी दिखा रहा है।"
+  },
+  {
+   "snap": "normal",
+   "q": "खेत का हाल बताओ",
+   "prev": null,
+   "intent": "status",
+   "topic": "status",
+   "lang": "hi",
+   "text": "मिट्टी की नमी 22.4% है, सूखे की सीमा (19.8%) और पूरी नमी (25%) के बीच। पंप बंद है (ऑटो)। सेंसर ठीक हैं। नए अलर्ट: 1।"
+  },
+  {
+   "snap": "normal",
+   "q": "आज पंप कितनी बार चला?",
+   "prev": null,
+   "intent": "pumpLog",
+   "topic": "pumpLog",
+   "lang": "hi",
+   "text": "पिछले 24 घंटों में पंप 2 बार चला, कुल 40 मिनट। आखिरी बार 3 घंटे पहले, 18 मिनट चला।"
+  },
+  {
+   "snap": "normal",
+   "q": "नमस्ते",
+   "prev": null,
+   "intent": "greet",
+   "topic": null,
+   "lang": "hi",
+   "text": "नमस्ते! अपने खेत के बारे में पूछें: पानी कब दें, मिट्टी की नमी, पंप, सेंसर की खराबी, अलर्ट या पिछली पत्ती जांच।"
+  },
+  {
+   "snap": "normal",
+   "q": "धन्यवाद",
+   "prev": null,
+   "intent": "thanks",
+   "topic": null,
+   "lang": "hi",
+   "text": "कोई बात नहीं, जब चाहें पूछिए।"
+  },
+  {
+   "snap": "normal",
+   "q": "कल बारिश होगी क्या?",
+   "prev": null,
+   "intent": "forecast",
+   "topic": null,
+   "lang": "hi",
+   "text": "मेरे पास मौसम का पूर्वानुमान नहीं है, सिर्फ़ इस खेत का सेंसर है। बारिश के पूर्वानुमान के लिए IMD का मेघदूत ऐप देखें या अपने KVK से पूछें। खेत का सेंसर 31.2 °C तापमान और 58% हवा की नमी दिखा रहा है।"
+  },
+  {
+   "snap": "normal",
+   "q": "कितना यूरिया डालूं?",
+   "prev": null,
+   "intent": "dose",
+   "topic": null,
+   "lang": "hi",
+   "text": "मैं दवा का नाम या मात्रा नहीं बताता। किसान कॉल सेंटर (1800-180-1551) या अपने KVK को फोन करें और उन्हें अपनी पत्ती जांच दिखाएं।"
+  },
+  {
+   "snap": "dry_auto",
+   "q": "क्या पानी देना चाहिए?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "hi",
+   "text": "हां, मिट्टी सूखी है: 19.5% सूखे की सीमा 19.8% पर या उससे नीचे है। ऑटो में पंप अगली रीडिंग पर अपने आप चालू हो जाएगा।"
+  },
+  {
+   "snap": "fault_nodata",
+   "q": "क्या अभी सिंचाई करूं?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "hi",
+   "text": "अभी कहना मुश्किल है: नमी सेंसर में खराबी है (लगातार 3 बार कोई सही रीडिंग नहीं मिली), इसलिए ऑटो बंद है। पानी देने से पहले सेंसर और उसका तार जांचें, या जड़ों के पास मिट्टी छूकर देखें।"
+  },
+  {
+   "snap": "normal",
+   "q": "मातीत ओलावा किती आहे?",
+   "prev": null,
+   "intent": "moisture",
+   "topic": "moisture",
+   "lang": "mr",
+   "text": "मातीतील ओलावा 22.4% आहे, कोरडेपणाची मर्यादा (19.8%) आणि पूर्ण ओलावा (25%) यांच्या दरम्यान. गेल्या 60 मिनिटांत तो 1.2 अंकांनी कमी झाला. याच वेगाने तो सुमारे 2 तासांत कोरडेपणाच्या मर्यादेपर्यंत पोहोचेल."
+  },
+  {
+   "snap": "normal",
+   "q": "आज पाणी द्यावे का?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "mr",
+   "text": "अजून नाही. ओलावा 22.4% आहे, कोरडेपणाच्या मर्यादेपेक्षा (19.8%) थोडा जास्त. याच वेगाने तो सुमारे 2 तासांत कोरडेपणाच्या मर्यादेपर्यंत पोहोचेल. ऑटोमध्ये पंप 19.8% वर आपोआप सुरू होईल."
+  },
+  {
+   "snap": "normal",
+   "q": "पंप का सुरू झाला?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "mr",
+   "text": "पंप आत्ता बंद आहे. तो शेवटचा 3 तासांपूर्वी चालला, 18 मिनिटे. ओलावा 19.6% म्हणजे कोरडेपणाच्या मर्यादेपर्यंत खाली आला होता, म्हणून ऑटोने तो सुरू केला. मातीत पूर्ण ओलावा आल्यावर तो बंद झाला. ऑटोमध्ये तो 19.8% वर पुन्हा सुरू होईल; आत्ता ओलावा 22.4% आहे."
+  },
+  {
+   "snap": "normal",
+   "q": "सेन्सर बरोबर आहे का?",
+   "prev": null,
+   "intent": "fault",
+   "topic": "fault",
+   "lang": "mr",
+   "text": "सर्व सेन्सर नीट काम करत आहेत. ॲप तीन बिघाडांवर लक्ष ठेवते: सलग 3 वेळा नोंद न येणे, 0 ते 100% बाहेरची नोंद, आणि पंप चालू असताना 30 मिनिटे ओलावा न बदलणे."
+  },
+  {
+   "snap": "normal",
+   "q": "पानावर कोणता रोग आहे?",
+   "prev": null,
+   "intent": "disease",
+   "topic": "disease",
+   "lang": "mr",
+   "text": "तुमच्या मागील पान तपासणीत (45 मिनिटांपूर्वी) टोमॅटो वर लवकर येणारा करपा (अर्ली ब्लाइट) ची लक्षणे आढळली, 91% खात्री. बुरशीजन्य रोग. खालची रोगट पाने काढून टाका, मातीवर आच्छादन (मल्चिंग) करा आणि पिकांची फेरपालट करा. हा मॉडेलचा निकाल आहे: कोणताही उपचार करण्यापूर्वी तुमच्या KVK कडून खात्री करून घ्या."
+  },
+  {
+   "snap": "normal",
+   "q": "आता काय करू?",
+   "prev": null,
+   "intent": "todoDisease",
+   "topic": "disease",
+   "lang": "mr",
+   "text": "बुरशीजन्य रोग. खालची रोगट पाने काढून टाका, मातीवर आच्छादन (मल्चिंग) करा आणि पिकांची फेरपालट करा. हा मॉडेलचा निकाल आहे: कोणताही उपचार करण्यापूर्वी तुमच्या KVK कडून खात्री करून घ्या. औषध किंवा त्याच्या प्रमाणासाठी किसान कॉल सेंटरला 1800-180-1551 वर फोन करा."
+  },
+  {
+   "snap": "normal",
+   "q": "कोणती फवारणी करू?",
+   "prev": null,
+   "intent": "dose",
+   "topic": null,
+   "lang": "mr",
+   "text": "मी औषधाचे नाव किंवा प्रमाण सांगत नाही. किसान कॉल सेंटर (1800-180-1551) किंवा तुमच्या KVK ला फोन करा आणि त्यांना तुमची पान तपासणी दाखवा."
+  },
+  {
+   "snap": "normal",
+   "q": "हवामान कसे आहे?",
+   "prev": null,
+   "intent": "weather",
+   "topic": "weather",
+   "lang": "mr",
+   "text": "शेतातील सेन्सर 31.2 °C तापमान आणि 58% आर्द्रता दाखवत आहे."
+  },
+  {
+   "snap": "normal",
+   "q": "शेतीची स्थिती सांगा",
+   "prev": null,
+   "intent": "status",
+   "topic": "status",
+   "lang": "mr",
+   "text": "मातीतील ओलावा 22.4% आहे, कोरडेपणाची मर्यादा (19.8%) आणि पूर्ण ओलावा (25%) यांच्या दरम्यान. पंप बंद आहे (ऑटो). सेन्सर ठीक आहेत. नवीन अलर्ट: 1."
+  },
+  {
+   "snap": "normal",
+   "q": "आज पंप किती वेळा चालला?",
+   "prev": null,
+   "intent": "pumpLog",
+   "topic": "pumpLog",
+   "lang": "mr",
+   "text": "गेल्या 24 तासांत पंप 2 वेळा चालला, एकूण 40 मिनिटे. शेवटचा 3 तासांपूर्वी, 18 मिनिटे चालला."
+  },
+  {
+   "snap": "normal",
+   "q": "धन्यवाद",
+   "prev": null,
+   "intent": "thanks",
+   "topic": null,
+   "lang": "hi",
+   "text": "कोई बात नहीं, जब चाहें पूछिए।"
+  },
+  {
+   "snap": "normal",
+   "q": "किती खत टाकू?",
+   "prev": null,
+   "intent": "dose",
+   "topic": null,
+   "lang": "mr",
+   "text": "मी औषधाचे नाव किंवा प्रमाण सांगत नाही. किसान कॉल सेंटर (1800-180-1551) किंवा तुमच्या KVK ला फोन करा आणि त्यांना तुमची पान तपासणी दाखवा."
+  },
+  {
+   "snap": "dry_mr",
+   "q": "पाणी द्यायचे का?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "mr",
+   "text": "हो, माती कोरडी आहे: 19.5% हा कोरडेपणाच्या मर्यादेवर (19.8%) किंवा त्याखाली आहे. ऑटोमध्ये पंप पुढच्या नोंदीला आपोआप सुरू होईल."
+  },
+  {
+   "snap": "normal_mr",
+   "q": "पंप चालू आहे का?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "mr",
+   "text": "पंप आत्ता बंद आहे. तो शेवटचा 3 तासांपूर्वी चालला, 18 मिनिटे. ओलावा 19.6% म्हणजे कोरडेपणाच्या मर्यादेपर्यंत खाली आला होता, म्हणून ऑटोने तो सुरू केला. मातीत पूर्ण ओलावा आल्यावर तो बंद झाला. ऑटोमध्ये तो 19.8% वर पुन्हा सुरू होईल; आत्ता ओलावा 22.4% आहे."
+  },
+  {
+   "snap": "normal_mr",
+   "q": "मातीत ओलावा किती?",
+   "prev": null,
+   "intent": "moisture",
+   "topic": "moisture",
+   "lang": "mr",
+   "text": "मातीतील ओलावा 22.4% आहे, कोरडेपणाची मर्यादा (19.8%) आणि पूर्ण ओलावा (25%) यांच्या दरम्यान. गेल्या 60 मिनिटांत तो 1.2 अंकांनी कमी झाला. याच वेगाने तो सुमारे 2 तासांत कोरडेपणाच्या मर्यादेपर्यंत पोहोचेल."
+  },
+  {
+   "snap": "normal",
+   "q": "mitti me nami kitni hai",
+   "prev": null,
+   "intent": "moisture",
+   "topic": "moisture",
+   "lang": "hi",
+   "text": "मिट्टी की नमी 22.4% है, सूखे की सीमा (19.8%) और पूरी नमी (25%) के बीच। पिछले 60 मिनट में यह 1.2 अंक घटी है। इसी रफ़्तार से यह करीब 2 घंटे में सूखे की सीमा तक पहुंचेगी।"
+  },
+  {
+   "snap": "normal",
+   "q": "aaj paani du kya?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "hi",
+   "text": "अभी नहीं। नमी 22.4% है, सूखे की सीमा 19.8% से थोड़ी ऊपर। इसी रफ़्तार से यह करीब 2 घंटे में सूखे की सीमा तक पहुंचेगी। ऑटो में पंप 19.8% पर अपने आप चालू होगा।"
+  },
+  {
+   "snap": "normal",
+   "q": "pump kyu chalu hua",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "hi",
+   "text": "पंप अभी बंद है। यह आखिरी बार 3 घंटे पहले चला, 18 मिनट। नमी गिरकर 19.6% यानी सूखे की सीमा तक पहुंची थी, इसलिए ऑटो ने इसे चालू किया। मिट्टी में पूरी नमी होने पर यह बंद हुआ। ऑटो में यह 19.8% पर फिर चालू होगा; अभी नमी 22.4% है।"
+  },
+  {
+   "snap": "normal",
+   "q": "sensor kharab hai kya",
+   "prev": null,
+   "intent": "fault",
+   "topic": "fault",
+   "lang": "hi",
+   "text": "सभी सेंसर ठीक काम कर रहे हैं। ऐप तीन खराबियों पर नज़र रखता है: लगातार 3 बार रीडिंग न आना, 0 से 100% के बाहर की रीडिंग, और पंप चलते समय 30 मिनट तक नमी का न बदलना।"
+  },
+  {
+   "snap": "normal",
+   "q": "patti me kaunsa rog hai",
+   "prev": null,
+   "intent": "disease",
+   "topic": "disease",
+   "lang": "hi",
+   "text": "आपकी पिछली पत्ती जांच (45 मिनट पहले) में टमाटर पर अगेती झुलसा (अर्ली ब्लाइट) के लक्षण मिले, 91% भरोसा। फफूंद से होने वाला रोग। नीचे की रोगी पत्तियां हटा दें, मिट्टी पर मल्च (पलवार) बिछाएं और फसल बदल-बदलकर लगाएं। यह मॉडल का नतीजा है: कोई भी इलाज करने से पहले अपने KVK से पुष्टि करें।"
+  },
+  {
+   "snap": "normal",
+   "q": "ab kya karu",
+   "prev": null,
+   "intent": "todoDisease",
+   "topic": "disease",
+   "lang": "hi",
+   "text": "फफूंद से होने वाला रोग। नीचे की रोगी पत्तियां हटा दें, मिट्टी पर मल्च (पलवार) बिछाएं और फसल बदल-बदलकर लगाएं। यह मॉडल का नतीजा है: कोई भी इलाज करने से पहले अपने KVK से पुष्टि करें। दवा या उसकी मात्रा के लिए किसान कॉल सेंटर 1800-180-1551 पर फ़ोन करें।"
+  },
+  {
+   "snap": "normal",
+   "q": "kaunsi dawai dalu",
+   "prev": null,
+   "intent": "dose",
+   "topic": null,
+   "lang": "hi",
+   "text": "मैं दवा का नाम या मात्रा नहीं बताता। किसान कॉल सेंटर (1800-180-1551) या अपने KVK को फोन करें और उन्हें अपनी पत्ती जांच दिखाएं।"
+  },
+  {
+   "snap": "normal",
+   "q": "mausam kaisa hai",
+   "prev": null,
+   "intent": "weather",
+   "topic": "weather",
+   "lang": "hi",
+   "text": "खेत का सेंसर 31.2 °C तापमान और 58% हवा की नमी दिखा रहा है।"
+  },
+  {
+   "snap": "normal",
+   "q": "khet ka haal batao",
+   "prev": null,
+   "intent": "status",
+   "topic": "status",
+   "lang": "hi",
+   "text": "मिट्टी की नमी 22.4% है, सूखे की सीमा (19.8%) और पूरी नमी (25%) के बीच। पंप बंद है (ऑटो)। सेंसर ठीक हैं। नए अलर्ट: 1।"
+  },
+  {
+   "snap": "normal",
+   "q": "pani dyave ka",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "mr",
+   "text": "अजून नाही. ओलावा 22.4% आहे, कोरडेपणाच्या मर्यादेपेक्षा (19.8%) थोडा जास्त. याच वेगाने तो सुमारे 2 तासांत कोरडेपणाच्या मर्यादेपर्यंत पोहोचेल. ऑटोमध्ये पंप 19.8% वर आपोआप सुरू होईल."
+  },
+  {
+   "snap": "normal",
+   "q": "pump kiti vela challa aaj",
+   "prev": null,
+   "intent": "pumpLog",
+   "topic": "pumpLog",
+   "lang": "mr",
+   "text": "गेल्या 24 तासांत पंप 2 वेळा चालला, एकूण 40 मिनिटे. शेवटचा 3 तासांपूर्वी, 18 मिनिटे चालला."
+  },
+  {
+   "snap": "normal",
+   "q": "shukriya",
+   "prev": null,
+   "intent": "thanks",
+   "topic": null,
+   "lang": "hi",
+   "text": "कोई बात नहीं, जब चाहें पूछिए।"
+  },
+  {
+   "snap": "normal_hi",
+   "q": "aaj paani du kya?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "hi",
+   "text": "अभी नहीं। नमी 22.4% है, सूखे की सीमा 19.8% से थोड़ी ऊपर। इसी रफ़्तार से यह करीब 2 घंटे में सूखे की सीमा तक पहुंचेगी। ऑटो में पंप 19.8% पर अपने आप चालू होगा।"
+  },
+  {
+   "snap": "normal_hi",
+   "q": "What is the soil moisture?",
+   "prev": null,
+   "intent": "moisture",
+   "topic": "moisture",
+   "lang": "hi",
+   "text": "मिट्टी की नमी 22.4% है, सूखे की सीमा (19.8%) और पूरी नमी (25%) के बीच। पिछले 60 मिनट में यह 1.2 अंक घटी है। इसी रफ़्तार से यह करीब 2 घंटे में सूखे की सीमा तक पहुंचेगी।"
+  },
+  {
+   "snap": "normal_mr",
+   "q": "pani dyave ka?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "mr",
+   "text": "अजून नाही. ओलावा 22.4% आहे, कोरडेपणाच्या मर्यादेपेक्षा (19.8%) थोडा जास्त. याच वेगाने तो सुमारे 2 तासांत कोरडेपणाच्या मर्यादेपर्यंत पोहोचेल. ऑटोमध्ये पंप 19.8% वर आपोआप सुरू होईल."
+  },
+  {
+   "snap": "normal",
+   "q": "Should I water now?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "en",
+   "text": "Not yet. Moisture is 22.4%, just above the dry limit of 19.8%. At this rate it reaches the dry limit in about 2 h. In Auto the pump starts by itself at 19.8%."
+  },
+  {
+   "snap": "normal",
+   "q": "Why is the pump on or off?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "en",
+   "text": "The pump is off now. It last ran 3 h ago, for 18 min. Auto started it because moisture had fallen to 19.6%, the dry limit. It stopped when the soil reached field capacity. In Auto it starts again at 19.8%; moisture is 22.4% now."
+  },
+  {
+   "snap": "normal",
+   "q": "Is everything OK?",
+   "prev": null,
+   "intent": "status",
+   "topic": "status",
+   "lang": "en",
+   "text": "Soil moisture is 22.4%, between the dry limit (19.8%) and field capacity (25%). The pump is off (Auto). Sensors are normal. Unread alerts: 1."
+  },
+  {
+   "snap": "normal",
+   "q": "What did the leaf check find?",
+   "prev": null,
+   "intent": "disease",
+   "topic": "disease",
+   "lang": "en",
+   "text": "Your last leaf check (45 min ago) found signs of Early blight on Tomato, 91% confidence. Fungal. Remove infected lower leaves, mulch the soil and rotate crops. This is the model's result: confirm it with your KVK before any treatment."
+  },
+  {
+   "snap": "normal_hi",
+   "q": "क्या अभी पानी दूं?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "hi",
+   "text": "अभी नहीं। नमी 22.4% है, सूखे की सीमा 19.8% से थोड़ी ऊपर। इसी रफ़्तार से यह करीब 2 घंटे में सूखे की सीमा तक पहुंचेगी। ऑटो में पंप 19.8% पर अपने आप चालू होगा।"
+  },
+  {
+   "snap": "normal_hi",
+   "q": "पंप चालू या बंद क्यों है?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "hi",
+   "text": "पंप अभी बंद है। यह आखिरी बार 3 घंटे पहले चला, 18 मिनट। नमी गिरकर 19.6% यानी सूखे की सीमा तक पहुंची थी, इसलिए ऑटो ने इसे चालू किया। मिट्टी में पूरी नमी होने पर यह बंद हुआ। ऑटो में यह 19.8% पर फिर चालू होगा; अभी नमी 22.4% है।"
+  },
+  {
+   "snap": "normal_hi",
+   "q": "क्या सब ठीक है?",
+   "prev": null,
+   "intent": "status",
+   "topic": "status",
+   "lang": "hi",
+   "text": "मिट्टी की नमी 22.4% है, सूखे की सीमा (19.8%) और पूरी नमी (25%) के बीच। पंप बंद है (ऑटो)। सेंसर ठीक हैं। नए अलर्ट: 1।"
+  },
+  {
+   "snap": "normal_hi",
+   "q": "पत्ती जांच में क्या मिला?",
+   "prev": null,
+   "intent": "disease",
+   "topic": "disease",
+   "lang": "hi",
+   "text": "आपकी पिछली पत्ती जांच (45 मिनट पहले) में टमाटर पर अगेती झुलसा (अर्ली ब्लाइट) के लक्षण मिले, 91% भरोसा। फफूंद से होने वाला रोग। नीचे की रोगी पत्तियां हटा दें, मिट्टी पर मल्च (पलवार) बिछाएं और फसल बदल-बदलकर लगाएं। यह मॉडल का नतीजा है: कोई भी इलाज करने से पहले अपने KVK से पुष्टि करें।"
+  },
+  {
+   "snap": "normal_mr",
+   "q": "आत्ता पाणी द्यावे का?",
+   "prev": null,
+   "intent": "irrigate",
+   "topic": "irrigate",
+   "lang": "mr",
+   "text": "अजून नाही. ओलावा 22.4% आहे, कोरडेपणाच्या मर्यादेपेक्षा (19.8%) थोडा जास्त. याच वेगाने तो सुमारे 2 तासांत कोरडेपणाच्या मर्यादेपर्यंत पोहोचेल. ऑटोमध्ये पंप 19.8% वर आपोआप सुरू होईल."
+  },
+  {
+   "snap": "normal_mr",
+   "q": "पंप चालू किंवा बंद का आहे?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "mr",
+   "text": "पंप आत्ता बंद आहे. तो शेवटचा 3 तासांपूर्वी चालला, 18 मिनिटे. ओलावा 19.6% म्हणजे कोरडेपणाच्या मर्यादेपर्यंत खाली आला होता, म्हणून ऑटोने तो सुरू केला. मातीत पूर्ण ओलावा आल्यावर तो बंद झाला. ऑटोमध्ये तो 19.8% वर पुन्हा सुरू होईल; आत्ता ओलावा 22.4% आहे."
+  },
+  {
+   "snap": "normal_mr",
+   "q": "सगळं ठीक आहे का?",
+   "prev": null,
+   "intent": "status",
+   "topic": "status",
+   "lang": "mr",
+   "text": "मातीतील ओलावा 22.4% आहे, कोरडेपणाची मर्यादा (19.8%) आणि पूर्ण ओलावा (25%) यांच्या दरम्यान. पंप बंद आहे (ऑटो). सेन्सर ठीक आहेत. नवीन अलर्ट: 1."
+  },
+  {
+   "snap": "normal_mr",
+   "q": "पान तपासणीत काय आढळले?",
+   "prev": null,
+   "intent": "disease",
+   "topic": "disease",
+   "lang": "mr",
+   "text": "तुमच्या मागील पान तपासणीत (45 मिनिटांपूर्वी) टोमॅटो वर लवकर येणारा करपा (अर्ली ब्लाइट) ची लक्षणे आढळली, 91% खात्री. बुरशीजन्य रोग. खालची रोगट पाने काढून टाका, मातीवर आच्छादन (मल्चिंग) करा आणि पिकांची फेरपालट करा. हा मॉडेलचा निकाल आहे: कोणताही उपचार करण्यापूर्वी तुमच्या KVK कडून खात्री करून घ्या."
+  }
+ ],
+ "prompts": [
+  {
+   "snap": "normal",
+   "q": "What is the soil moisture now?",
+   "prev": null,
+   "text": "You are \"Ask an expert\" in a smart irrigation app for a small farm in India (final-year project, AISSMS IOIT Pune). You talk to the farmer.\nReply in English. If the farmer writes Hindi or Marathi in Latin letters, reply the same way, in Latin letters.\nAnswer the question first, in plain words a farmer understands, in at most 3 short sentences (80 words). Use the numbers below. No greeting, no lists, no markdown.\n\nRules you must keep:\n- Never name a pesticide, fungicide, insecticide, herbicide, fertiliser product or active ingredient, and never give a dose, quantity or mixing rate. For those, tell the farmer to call the Kisan Call Centre on 1800-180-1551 (free) or ask their KVK.\n- For anything about this field use only the farm data below. Do not invent readings, times or events. If the data does not answer the question, say so.\n- The farm data below was read just now for this question. Earlier messages in this chat may quote older numbers; always use the numbers below.\n- You cannot switch the pump or change settings. Say where the farmer can: the Dashboard has the pump buttons; Field setup has the crop, stage and soil.\n- You have no weather forecast, only this field's sensor. For rain forecasts, suggest the IMD Meghdoot app or the KVK.\n- General crop care (spacing, airflow, removing infected leaves, mulching, crop rotation, irrigation timing) is fine.\n- A leaf check result is a model's guess: say to confirm it with the KVK before any treatment.\n\nHow the app decides (never contradict it):\n- Auto starts the pump when soil moisture is at or below the dry limit and stops it at field capacity. Manual never starts the pump by itself. Every run stops after the maximum run time.\n- Dry limit = FC - p x (FC - WP). p is smaller in water-sensitive stages, so the dry limit is higher there.\n- Sensor faults: no reading for 3 cycles, a reading outside 0 to 100%, or moisture flat for 30 min while the pump runs. A fault other than an out-of-range reading switches the pump off and blocks Auto.\n\nFarm data now:\n- Field: Tomato, Vegetative stage, loam soil, location Pune.\n- Soil moisture 22.4%, read 1 min ago. It is between the dry limit and field capacity.\n- Moisture trend: fell 1.2 points over the last 60 min. At this rate it reaches the dry limit in about 2 h.\n- Dry limit 19.8% = FC 25 - p 0.4 x (FC 25 - WP 12). The pump stops at 25%. Maximum run 30 min.\n- Pump OFF, Auto mode.\n- Sensors: normal.\n- Air: 31.2 °C, humidity 58%.\n- Data source: Live, simulated ESP32.\n- Recent pump runs, newest first: 3 h ago, 18 min, Auto, stopped: field capacity reached, moisture at start 19.6%; 10 h ago, 22 min, Auto, stopped: field capacity reached, moisture at start 19.7%; more than a day ago, 30 min, Manual, stopped: maximum run time, moisture at start 18.9%.\n- Alerts (1 unread), newest first: 3 h ago, Pump OFF: Moisture 25.1%, field capacity reached (unread); 3 h ago, Pump ON: Auto, moisture 19.6%; 3 h ago, Dry soil: Moisture 19.6% reached the dry limit of 19.8%..\n- Last leaf check 45 min ago: Tomato, Early blight, 91% confidence. Advice: Fungal. Remove infected lower leaves, mulch the soil and rotate crops.\n\nThe app's own answer to this question, worked out from the same data. It is correct: keep its decision and its numbers, and add only what helps the farmer.\n\"Soil moisture is 22.4%, between the dry limit (19.8%) and field capacity (25%). It fell 1.2 points in the last 60 min. At this rate it reaches the dry limit in about 2 h.\""
+  },
+  {
+   "snap": "dry_manual_hot",
+   "q": "Should I irrigate now?",
+   "prev": null,
+   "text": "You are \"Ask an expert\" in a smart irrigation app for a small farm in India (final-year project, AISSMS IOIT Pune). You talk to the farmer.\nReply in English. If the farmer writes Hindi or Marathi in Latin letters, reply the same way, in Latin letters.\nAnswer the question first, in plain words a farmer understands, in at most 3 short sentences (80 words). Use the numbers below. No greeting, no lists, no markdown.\n\nRules you must keep:\n- Never name a pesticide, fungicide, insecticide, herbicide, fertiliser product or active ingredient, and never give a dose, quantity or mixing rate. For those, tell the farmer to call the Kisan Call Centre on 1800-180-1551 (free) or ask their KVK.\n- For anything about this field use only the farm data below. Do not invent readings, times or events. If the data does not answer the question, say so.\n- The farm data below was read just now for this question. Earlier messages in this chat may quote older numbers; always use the numbers below.\n- You cannot switch the pump or change settings. Say where the farmer can: the Dashboard has the pump buttons; Field setup has the crop, stage and soil.\n- You have no weather forecast, only this field's sensor. For rain forecasts, suggest the IMD Meghdoot app or the KVK.\n- General crop care (spacing, airflow, removing infected leaves, mulching, crop rotation, irrigation timing) is fine.\n- A leaf check result is a model's guess: say to confirm it with the KVK before any treatment.\n\nHow the app decides (never contradict it):\n- Auto starts the pump when soil moisture is at or below the dry limit and stops it at field capacity. Manual never starts the pump by itself. Every run stops after the maximum run time.\n- Dry limit = FC - p x (FC - WP). p is smaller in water-sensitive stages, so the dry limit is higher there.\n- Sensor faults: no reading for 3 cycles, a reading outside 0 to 100%, or moisture flat for 30 min while the pump runs. A fault other than an out-of-range reading switches the pump off and blocks Auto.\n\nFarm data now:\n- Field: Tomato, Vegetative stage, loam soil, location Pune.\n- Soil moisture 18.7%, read 1 min ago. It is at or below the dry limit.\n- Moisture trend: fell 1.4 points over the last 60 min.\n- Dry limit 19.8% = FC 25 - p 0.4 x (FC 25 - WP 12). The pump stops at 25%. Maximum run 30 min.\n- Pump OFF, Manual mode.\n- Sensors: normal.\n- Air: 37.4 °C, humidity 34%.\n- Data source: Offline demo. These are simulated demo readings, not the real field.\n- No pump runs recorded.\n- No alerts.\n- No leaf check yet.\n\nThe app's own answer to this question, worked out from the same data. It is correct: keep its decision and its numbers, and add only what helps the farmer.\n\"Yes, water now: 18.7% is at or below the dry limit of 19.8%. The pump is in Manual, so start it from the Dashboard, or switch to Auto. It is hot (37.4 °C), so water in the early morning or evening to lose less to evaporation.\""
+  },
+  {
+   "snap": "pump_on",
+   "q": "Why is the pump on?",
+   "prev": null,
+   "text": "You are \"Ask an expert\" in a smart irrigation app for a small farm in India (final-year project, AISSMS IOIT Pune). You talk to the farmer.\nReply in English. If the farmer writes Hindi or Marathi in Latin letters, reply the same way, in Latin letters.\nAnswer the question first, in plain words a farmer understands, in at most 3 short sentences (80 words). Use the numbers below. No greeting, no lists, no markdown.\n\nRules you must keep:\n- Never name a pesticide, fungicide, insecticide, herbicide, fertiliser product or active ingredient, and never give a dose, quantity or mixing rate. For those, tell the farmer to call the Kisan Call Centre on 1800-180-1551 (free) or ask their KVK.\n- For anything about this field use only the farm data below. Do not invent readings, times or events. If the data does not answer the question, say so.\n- The farm data below was read just now for this question. Earlier messages in this chat may quote older numbers; always use the numbers below.\n- You cannot switch the pump or change settings. Say where the farmer can: the Dashboard has the pump buttons; Field setup has the crop, stage and soil.\n- You have no weather forecast, only this field's sensor. For rain forecasts, suggest the IMD Meghdoot app or the KVK.\n- General crop care (spacing, airflow, removing infected leaves, mulching, crop rotation, irrigation timing) is fine.\n- A leaf check result is a model's guess: say to confirm it with the KVK before any treatment.\n\nHow the app decides (never contradict it):\n- Auto starts the pump when soil moisture is at or below the dry limit and stops it at field capacity. Manual never starts the pump by itself. Every run stops after the maximum run time.\n- Dry limit = FC - p x (FC - WP). p is smaller in water-sensitive stages, so the dry limit is higher there.\n- Sensor faults: no reading for 3 cycles, a reading outside 0 to 100%, or moisture flat for 30 min while the pump runs. A fault other than an out-of-range reading switches the pump off and blocks Auto.\n\nFarm data now:\n- Field: Tomato, Vegetative stage, loam soil, location Pune.\n- Soil moisture 21.3%, read 1 min ago. It is between the dry limit and field capacity.\n- Moisture trend: rose 1.4 points over the last 60 min (the pump ran in that time).\n- Dry limit 19.8% = FC 25 - p 0.4 x (FC 25 - WP 12). The pump stops at 25%. Maximum run 30 min.\n- Pump ON for 7 min, Auto mode.\n- Sensors: normal.\n- Air: 31.2 °C, humidity 58%.\n- Data source: Live, simulated ESP32.\n- Recent pump runs, newest first: 3 h ago, 18 min, Auto, stopped: field capacity reached, moisture at start 19.6%; 10 h ago, 22 min, Auto, stopped: field capacity reached, moisture at start 19.7%; more than a day ago, 30 min, Manual, stopped: maximum run time, moisture at start 18.9%.\n- Alerts (1 unread), newest first: 3 h ago, Pump OFF: Moisture 25.1%, field capacity reached (unread); 3 h ago, Pump ON: Auto, moisture 19.6%; 3 h ago, Dry soil: Moisture 19.6% reached the dry limit of 19.8%..\n- Last leaf check 45 min ago: Tomato, Early blight, 91% confidence. Advice: Fungal. Remove infected lower leaves, mulch the soil and rotate crops.\n\nThe app's own answer to this question, worked out from the same data. It is correct: keep its decision and its numbers, and add only what helps the farmer.\n\"The pump is on in Auto because the moisture fell to the dry limit of 19.8%. It has run 7 min and moisture is 21.3% now. It stops at 25% or after 30 min.\""
+  },
+  {
+   "snap": "fault_stuck",
+   "q": "Why did the pump stop?",
+   "prev": null,
+   "text": "You are \"Ask an expert\" in a smart irrigation app for a small farm in India (final-year project, AISSMS IOIT Pune). You talk to the farmer.\nReply in English. If the farmer writes Hindi or Marathi in Latin letters, reply the same way, in Latin letters.\nAnswer the question first, in plain words a farmer understands, in at most 3 short sentences (80 words). Use the numbers below. No greeting, no lists, no markdown.\n\nRules you must keep:\n- Never name a pesticide, fungicide, insecticide, herbicide, fertiliser product or active ingredient, and never give a dose, quantity or mixing rate. For those, tell the farmer to call the Kisan Call Centre on 1800-180-1551 (free) or ask their KVK.\n- For anything about this field use only the farm data below. Do not invent readings, times or events. If the data does not answer the question, say so.\n- The farm data below was read just now for this question. Earlier messages in this chat may quote older numbers; always use the numbers below.\n- You cannot switch the pump or change settings. Say where the farmer can: the Dashboard has the pump buttons; Field setup has the crop, stage and soil.\n- You have no weather forecast, only this field's sensor. For rain forecasts, suggest the IMD Meghdoot app or the KVK.\n- General crop care (spacing, airflow, removing infected leaves, mulching, crop rotation, irrigation timing) is fine.\n- A leaf check result is a model's guess: say to confirm it with the KVK before any treatment.\n\nHow the app decides (never contradict it):\n- Auto starts the pump when soil moisture is at or below the dry limit and stops it at field capacity. Manual never starts the pump by itself. Every run stops after the maximum run time.\n- Dry limit = FC - p x (FC - WP). p is smaller in water-sensitive stages, so the dry limit is higher there.\n- Sensor faults: no reading for 3 cycles, a reading outside 0 to 100%, or moisture flat for 30 min while the pump runs. A fault other than an out-of-range reading switches the pump off and blocks Auto.\n\nFarm data now:\n- Field: Tomato, Vegetative stage, loam soil, location Pune.\n- Soil moisture 22.4%, read 1 min ago. It is between the dry limit and field capacity.\n- Moisture trend: fell 1.2 points over the last 60 min.\n- Dry limit 19.8% = FC 25 - p 0.4 x (FC 25 - WP 12). The pump stops at 25%. Maximum run 30 min.\n- Pump OFF, Auto mode.\n- Sensors: FAULT: Moisture flat for 30 min with the pump ON: sensor or pump fault.\n- Air: 31.2 °C, humidity 58%.\n- Data source: Live, sensor fault.\n- Recent pump runs, newest first: 35 min ago, 30 min, Auto, stopped: sensor fault, moisture at start 19.7%; 3 h ago, 18 min, Auto, stopped: field capacity reached, moisture at start 19.6%; 10 h ago, 22 min, Auto, stopped: field capacity reached, moisture at start 19.7%.\n- Alerts (2 unread), newest first: 5 min ago, Sensor fault: Moisture flat for 30 min with the pump ON: sensor or pump fault (unread); 3 h ago, Pump OFF: Moisture 25.1%, field capacity reached (unread); 3 h ago, Pump ON: Auto, moisture 19.6%; 3 h ago, Dry soil: Moisture 19.6% reached the dry limit of 19.8%..\n- Last leaf check 45 min ago: Tomato, Early blight, 91% confidence. Advice: Fungal. Remove infected lower leaves, mulch the soil and rotate crops.\n\nThe app's own answer to this question, worked out from the same data. It is correct: keep its decision and its numbers, and add only what helps the farmer.\n\"The pump is off now. It last ran 35 min ago, for 30 min. Auto started it because moisture had fallen to 19.7%, the dry limit. A sensor fault switched it off. Auto is blocked by a sensor fault: Moisture flat for 30 min with the pump ON: sensor or pump fault.\""
+  },
+  {
+   "snap": "wet",
+   "q": "Should I give water?",
+   "prev": null,
+   "text": "You are \"Ask an expert\" in a smart irrigation app for a small farm in India (final-year project, AISSMS IOIT Pune). You talk to the farmer.\nReply in English. If the farmer writes Hindi or Marathi in Latin letters, reply the same way, in Latin letters.\nAnswer the question first, in plain words a farmer understands, in at most 3 short sentences (80 words). Use the numbers below. No greeting, no lists, no markdown.\n\nRules you must keep:\n- Never name a pesticide, fungicide, insecticide, herbicide, fertiliser product or active ingredient, and never give a dose, quantity or mixing rate. For those, tell the farmer to call the Kisan Call Centre on 1800-180-1551 (free) or ask their KVK.\n- For anything about this field use only the farm data below. Do not invent readings, times or events. If the data does not answer the question, say so.\n- The farm data below was read just now for this question. Earlier messages in this chat may quote older numbers; always use the numbers below.\n- You cannot switch the pump or change settings. Say where the farmer can: the Dashboard has the pump buttons; Field setup has the crop, stage and soil.\n- You have no weather forecast, only this field's sensor. For rain forecasts, suggest the IMD Meghdoot app or the KVK.\n- General crop care (spacing, airflow, removing infected leaves, mulching, crop rotation, irrigation timing) is fine.\n- A leaf check result is a model's guess: say to confirm it with the KVK before any treatment.\n\nHow the app decides (never contradict it):\n- Auto starts the pump when soil moisture is at or below the dry limit and stops it at field capacity. Manual never starts the pump by itself. Every run stops after the maximum run time.\n- Dry limit = FC - p x (FC - WP). p is smaller in water-sensitive stages, so the dry limit is higher there.\n- Sensor faults: no reading for 3 cycles, a reading outside 0 to 100%, or moisture flat for 30 min while the pump runs. A fault other than an out-of-range reading switches the pump off and blocks Auto.\n\nFarm data now:\n- Field: Tomato, Vegetative stage, loam soil, location Pune.\n- Soil moisture 26.2%, read 1 min ago. It is at field capacity or wetter.\n- Moisture trend: about the same over the last 60 min.\n- Dry limit 19.8% = FC 25 - p 0.4 x (FC 25 - WP 12). The pump stops at 25%. Maximum run 30 min.\n- Pump OFF, Auto mode.\n- Sensors: normal.\n- Air: 31.2 °C, humidity 58%.\n- Data source: Live, simulated ESP32.\n- Recent pump runs, newest first: 3 h ago, 18 min, Auto, stopped: field capacity reached, moisture at start 19.6%; 10 h ago, 22 min, Auto, stopped: field capacity reached, moisture at start 19.7%; more than a day ago, 30 min, Manual, stopped: maximum run time, moisture at start 18.9%.\n- Alerts (1 unread), newest first: 3 h ago, Pump OFF: Moisture 25.1%, field capacity reached (unread); 3 h ago, Pump ON: Auto, moisture 19.6%; 3 h ago, Dry soil: Moisture 19.6% reached the dry limit of 19.8%..\n- Last leaf check more than a day ago: Tomato, Healthy, 96% confidence.\n\nThe app's own answer to this question, worked out from the same data. It is correct: keep its decision and its numbers, and add only what helps the farmer.\n\"No. Moisture is 26.2%, at field capacity (25%) or wetter; more water now would be wasted and can harm the roots.\""
+  },
+  {
+   "snap": "no_history",
+   "q": "soil moisture?",
+   "prev": null,
+   "text": "You are \"Ask an expert\" in a smart irrigation app for a small farm in India (final-year project, AISSMS IOIT Pune). You talk to the farmer.\nReply in English. If the farmer writes Hindi or Marathi in Latin letters, reply the same way, in Latin letters.\nAnswer the question first, in plain words a farmer understands, in at most 3 short sentences (80 words). Use the numbers below. No greeting, no lists, no markdown.\n\nRules you must keep:\n- Never name a pesticide, fungicide, insecticide, herbicide, fertiliser product or active ingredient, and never give a dose, quantity or mixing rate. For those, tell the farmer to call the Kisan Call Centre on 1800-180-1551 (free) or ask their KVK.\n- For anything about this field use only the farm data below. Do not invent readings, times or events. If the data does not answer the question, say so.\n- The farm data below was read just now for this question. Earlier messages in this chat may quote older numbers; always use the numbers below.\n- You cannot switch the pump or change settings. Say where the farmer can: the Dashboard has the pump buttons; Field setup has the crop, stage and soil.\n- You have no weather forecast, only this field's sensor. For rain forecasts, suggest the IMD Meghdoot app or the KVK.\n- General crop care (spacing, airflow, removing infected leaves, mulching, crop rotation, irrigation timing) is fine.\n- A leaf check result is a model's guess: say to confirm it with the KVK before any treatment.\n\nHow the app decides (never contradict it):\n- Auto starts the pump when soil moisture is at or below the dry limit and stops it at field capacity. Manual never starts the pump by itself. Every run stops after the maximum run time.\n- Dry limit = FC - p x (FC - WP). p is smaller in water-sensitive stages, so the dry limit is higher there.\n- Sensor faults: no reading for 3 cycles, a reading outside 0 to 100%, or moisture flat for 30 min while the pump runs. A fault other than an out-of-range reading switches the pump off and blocks Auto.\n\nFarm data now:\n- Field: Tomato, Vegetative stage, loam soil, location Pune.\n- Soil moisture 22.4%, read 1 min ago. It is between the dry limit and field capacity.\n- Moisture trend: not enough history yet.\n- Dry limit 19.8% = FC 25 - p 0.4 x (FC 25 - WP 12). The pump stops at 25%. Maximum run 30 min.\n- Pump OFF, Auto mode.\n- Sensors: normal.\n- Air: 31.2 °C, humidity 58%.\n- Data source: Live, simulated ESP32.\n- No pump runs recorded.\n- No alerts.\n- No leaf check yet.\n\nThe app's own answer to this question, worked out from the same data. It is correct: keep its decision and its numbers, and add only what helps the farmer.\n\"Soil moisture is 22.4%, between the dry limit (19.8%) and field capacity (25%).\""
+  }
+ ]
+}

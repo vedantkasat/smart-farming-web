@@ -1,0 +1,3015 @@
+{
+ "_about": "Farmer questions for Ask an expert. Run node i18n/test_chat.js and the Flutter test chat_engine_test.dart; both must give i18n/chat_golden.json. Times are ms; now is fixed.",
+ "snaps": {
+  "normal": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 22.4,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 23.6,
+     "p": false
+    },
+    {
+     "m": 23.5,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.2,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.0,
+     "p": false
+    },
+    {
+     "m": 22.9,
+     "p": false
+    },
+    {
+     "m": 22.8,
+     "p": false
+    },
+    {
+     "m": 22.7,
+     "p": false
+    },
+    {
+     "m": 22.6,
+     "p": false
+    },
+    {
+     "m": 22.5,
+     "p": false
+    },
+    {
+     "m": 22.4,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "near_dry": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 20.9,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 22.5,
+     "p": false
+    },
+    {
+     "m": 22.4,
+     "p": false
+    },
+    {
+     "m": 22.2,
+     "p": false
+    },
+    {
+     "m": 22.1,
+     "p": false
+    },
+    {
+     "m": 22.0,
+     "p": false
+    },
+    {
+     "m": 21.8,
+     "p": false
+    },
+    {
+     "m": 21.7,
+     "p": false
+    },
+    {
+     "m": 21.6,
+     "p": false
+    },
+    {
+     "m": 21.4,
+     "p": false
+    },
+    {
+     "m": 21.3,
+     "p": false
+    },
+    {
+     "m": 21.2,
+     "p": false
+    },
+    {
+     "m": 21.0,
+     "p": false
+    },
+    {
+     "m": 20.9,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "dry_auto": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 19.5,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 20.7,
+     "p": false
+    },
+    {
+     "m": 20.6,
+     "p": false
+    },
+    {
+     "m": 20.5,
+     "p": false
+    },
+    {
+     "m": 20.4,
+     "p": false
+    },
+    {
+     "m": 20.3,
+     "p": false
+    },
+    {
+     "m": 20.2,
+     "p": false
+    },
+    {
+     "m": 20.1,
+     "p": false
+    },
+    {
+     "m": 20.0,
+     "p": false
+    },
+    {
+     "m": 19.9,
+     "p": false
+    },
+    {
+     "m": 19.8,
+     "p": false
+    },
+    {
+     "m": 19.7,
+     "p": false
+    },
+    {
+     "m": 19.6,
+     "p": false
+    },
+    {
+     "m": 19.5,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "dry_manual_hot": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 18.7,
+   "temp": 37.4,
+   "hum": 34,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "manual",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connOffline",
+   "runs": [],
+   "alerts": [],
+   "hist": [
+    {
+     "m": 20.1,
+     "p": false
+    },
+    {
+     "m": 20.0,
+     "p": false
+    },
+    {
+     "m": 19.9,
+     "p": false
+    },
+    {
+     "m": 19.8,
+     "p": false
+    },
+    {
+     "m": 19.6,
+     "p": false
+    },
+    {
+     "m": 19.5,
+     "p": false
+    },
+    {
+     "m": 19.4,
+     "p": false
+    },
+    {
+     "m": 19.3,
+     "p": false
+    },
+    {
+     "m": 19.2,
+     "p": false
+    },
+    {
+     "m": 19.1,
+     "p": false
+    },
+    {
+     "m": 18.9,
+     "p": false
+    },
+    {
+     "m": 18.8,
+     "p": false
+    },
+    {
+     "m": 18.7,
+     "p": false
+    }
+   ],
+   "scan": null
+  },
+  "pump_on": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 21.3,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": true,
+   "mode": "auto",
+   "runMin": 7,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 19.9,
+     "p": true
+    },
+    {
+     "m": 20.0,
+     "p": true
+    },
+    {
+     "m": 20.1,
+     "p": true
+    },
+    {
+     "m": 20.2,
+     "p": true
+    },
+    {
+     "m": 20.4,
+     "p": true
+    },
+    {
+     "m": 20.5,
+     "p": true
+    },
+    {
+     "m": 20.6,
+     "p": true
+    },
+    {
+     "m": 20.7,
+     "p": true
+    },
+    {
+     "m": 20.8,
+     "p": true
+    },
+    {
+     "m": 20.9,
+     "p": true
+    },
+    {
+     "m": 21.1,
+     "p": true
+    },
+    {
+     "m": 21.2,
+     "p": true
+    },
+    {
+     "m": 21.3,
+     "p": true
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "pump_on_manual": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 20.6,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": true,
+   "mode": "manual",
+   "runMin": 4,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 20.1,
+     "p": true
+    },
+    {
+     "m": 20.1,
+     "p": true
+    },
+    {
+     "m": 20.2,
+     "p": true
+    },
+    {
+     "m": 20.2,
+     "p": true
+    },
+    {
+     "m": 20.3,
+     "p": true
+    },
+    {
+     "m": 20.3,
+     "p": true
+    },
+    {
+     "m": 20.4,
+     "p": true
+    },
+    {
+     "m": 20.4,
+     "p": true
+    },
+    {
+     "m": 20.4,
+     "p": true
+    },
+    {
+     "m": 20.5,
+     "p": true
+    },
+    {
+     "m": 20.5,
+     "p": true
+    },
+    {
+     "m": 20.6,
+     "p": true
+    },
+    {
+     "m": 20.6,
+     "p": true
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "wet": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 26.2,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 26.4,
+     "p": false
+    },
+    {
+     "m": 26.4,
+     "p": false
+    },
+    {
+     "m": 26.4,
+     "p": false
+    },
+    {
+     "m": 26.3,
+     "p": false
+    },
+    {
+     "m": 26.3,
+     "p": false
+    },
+    {
+     "m": 26.3,
+     "p": false
+    },
+    {
+     "m": 26.3,
+     "p": false
+    },
+    {
+     "m": 26.3,
+     "p": false
+    },
+    {
+     "m": 26.3,
+     "p": false
+    },
+    {
+     "m": 26.2,
+     "p": false
+    },
+    {
+     "m": 26.2,
+     "p": false
+    },
+    {
+     "m": 26.2,
+     "p": false
+    },
+    {
+     "m": 26.2,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disHealthy",
+    "adv": "",
+    "confidence": 0.96,
+    "accepted": true,
+    "time": 1765432800000
+   }
+  },
+  "fault_nodata": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 22.4,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526160000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": false,
+    "code": "nodata",
+    "msg": "No valid reading for 3 cycles"
+   },
+   "conn": "connFault",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 23.6,
+     "p": false
+    },
+    {
+     "m": 23.5,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.2,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.0,
+     "p": false
+    },
+    {
+     "m": 22.9,
+     "p": false
+    },
+    {
+     "m": 22.8,
+     "p": false
+    },
+    {
+     "m": 22.7,
+     "p": false
+    },
+    {
+     "m": 22.6,
+     "p": false
+    },
+    {
+     "m": 22.5,
+     "p": false
+    },
+    {
+     "m": 22.4,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "fault_stuck": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 22.4,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": false,
+    "code": "stuck",
+    "msg": "Moisture flat for 30 min with the pump ON: sensor or pump fault"
+   },
+   "conn": "connFault",
+   "runs": [
+    {
+     "t": 1765524300000,
+     "dur": 30,
+     "mode": "Auto",
+     "why": "sensor fault",
+     "sm": 19.7
+    },
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "fault",
+     "title": "Sensor fault",
+     "message": "Moisture flat for 30 min with the pump ON: sensor or pump fault",
+     "time": 1765526100000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 23.6,
+     "p": false
+    },
+    {
+     "m": 23.5,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.2,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.0,
+     "p": false
+    },
+    {
+     "m": 22.9,
+     "p": false
+    },
+    {
+     "m": 22.8,
+     "p": false
+    },
+    {
+     "m": 22.7,
+     "p": false
+    },
+    {
+     "m": 22.6,
+     "p": false
+    },
+    {
+     "m": 22.5,
+     "p": false
+    },
+    {
+     "m": 22.4,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "fault_range": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 22.4,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": false,
+    "code": "range",
+    "msg": "Reading out of range (104.2%), rejected"
+   },
+   "conn": "connFault",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 23.6,
+     "p": false
+    },
+    {
+     "m": 23.5,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.2,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.0,
+     "p": false
+    },
+    {
+     "m": 22.9,
+     "p": false
+    },
+    {
+     "m": 22.8,
+     "p": false
+    },
+    {
+     "m": 22.7,
+     "p": false
+    },
+    {
+     "m": 22.6,
+     "p": false
+    },
+    {
+     "m": 22.5,
+     "p": false
+    },
+    {
+     "m": 22.4,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "esp_off": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 22.4,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765523880000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": false,
+    "code": "nodata",
+    "msg": "No heartbeat from the ESP32"
+   },
+   "conn": "connEspOff",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 23.6,
+     "p": false
+    },
+    {
+     "m": 23.5,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.2,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.0,
+     "p": false
+    },
+    {
+     "m": 22.9,
+     "p": false
+    },
+    {
+     "m": 22.8,
+     "p": false
+    },
+    {
+     "m": 22.7,
+     "p": false
+    },
+    {
+     "m": 22.6,
+     "p": false
+    },
+    {
+     "m": 22.5,
+     "p": false
+    },
+    {
+     "m": 22.4,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "stale": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 22.4,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765524000000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connEsp",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 23.6,
+     "p": false
+    },
+    {
+     "m": 23.5,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.2,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.0,
+     "p": false
+    },
+    {
+     "m": 22.9,
+     "p": false
+    },
+    {
+     "m": 22.8,
+     "p": false
+    },
+    {
+     "m": 22.7,
+     "p": false
+    },
+    {
+     "m": 22.6,
+     "p": false
+    },
+    {
+     "m": 22.5,
+     "p": false
+    },
+    {
+     "m": 22.4,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "flowering": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 23.0,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 21.1,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.3,
+   "sens": true,
+   "crop": "cropTomato",
+   "stage": "stageFlowering",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 24.8,
+     "p": false
+    },
+    {
+     "m": 24.7,
+     "p": false
+    },
+    {
+     "m": 24.5,
+     "p": false
+    },
+    {
+     "m": 24.4,
+     "p": false
+    },
+    {
+     "m": 24.2,
+     "p": false
+    },
+    {
+     "m": 24.1,
+     "p": false
+    },
+    {
+     "m": 23.9,
+     "p": false
+    },
+    {
+     "m": 23.8,
+     "p": false
+    },
+    {
+     "m": 23.6,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.0,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "scan_low": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 22.4,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 23.6,
+     "p": false
+    },
+    {
+     "m": 23.5,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.2,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.0,
+     "p": false
+    },
+    {
+     "m": 22.9,
+     "p": false
+    },
+    {
+     "m": 22.8,
+     "p": false
+    },
+    {
+     "m": 22.7,
+     "p": false
+    },
+    {
+     "m": 22.6,
+     "p": false
+    },
+    {
+     "m": 22.5,
+     "p": false
+    },
+    {
+     "m": 22.4,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disLateBlight",
+    "adv": "advLateBlight",
+    "confidence": 0.55,
+    "accepted": false,
+    "time": 1765525800000
+   }
+  },
+  "no_history": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 22.4,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [],
+   "alerts": [],
+   "hist": [
+    {
+     "m": 22.4,
+     "p": false
+    }
+   ],
+   "scan": null
+  },
+  "hot_humid": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 22.4,
+   "temp": 36.1,
+   "hum": 84,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 23.6,
+     "p": false
+    },
+    {
+     "m": 23.5,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.2,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.0,
+     "p": false
+    },
+    {
+     "m": 22.9,
+     "p": false
+    },
+    {
+     "m": 22.8,
+     "p": false
+    },
+    {
+     "m": 22.7,
+     "p": false
+    },
+    {
+     "m": 22.6,
+     "p": false
+    },
+    {
+     "m": 22.5,
+     "p": false
+    },
+    {
+     "m": 22.4,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "normal_hi": {
+   "lang": "hi",
+   "now": 1765526400000,
+   "soil": 22.4,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 23.6,
+     "p": false
+    },
+    {
+     "m": 23.5,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.2,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.0,
+     "p": false
+    },
+    {
+     "m": 22.9,
+     "p": false
+    },
+    {
+     "m": 22.8,
+     "p": false
+    },
+    {
+     "m": 22.7,
+     "p": false
+    },
+    {
+     "m": 22.6,
+     "p": false
+    },
+    {
+     "m": 22.5,
+     "p": false
+    },
+    {
+     "m": 22.4,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "normal_mr": {
+   "lang": "mr",
+   "now": 1765526400000,
+   "soil": 22.4,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 23.6,
+     "p": false
+    },
+    {
+     "m": 23.5,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.2,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.0,
+     "p": false
+    },
+    {
+     "m": 22.9,
+     "p": false
+    },
+    {
+     "m": 22.8,
+     "p": false
+    },
+    {
+     "m": 22.7,
+     "p": false
+    },
+    {
+     "m": 22.6,
+     "p": false
+    },
+    {
+     "m": 22.5,
+     "p": false
+    },
+    {
+     "m": 22.4,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
+  "dry_mr": {
+   "lang": "mr",
+   "now": 1765526400000,
+   "soil": 19.5,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 20.7,
+     "p": false
+    },
+    {
+     "m": 20.6,
+     "p": false
+    },
+    {
+     "m": 20.5,
+     "p": false
+    },
+    {
+     "m": 20.4,
+     "p": false
+    },
+    {
+     "m": 20.3,
+     "p": false
+    },
+    {
+     "m": 20.2,
+     "p": false
+    },
+    {
+     "m": 20.1,
+     "p": false
+    },
+    {
+     "m": 20.0,
+     "p": false
+    },
+    {
+     "m": 19.9,
+     "p": false
+    },
+    {
+     "m": 19.8,
+     "p": false
+    },
+    {
+     "m": 19.7,
+     "p": false
+    },
+    {
+     "m": 19.6,
+     "p": false
+    },
+    {
+     "m": 19.5,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  }
+ },
+ "cases": [
+  {
+   "snap": "normal",
+   "q": "What is the soil moisture now?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Should I irrigate today?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Why did the pump turn on?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Is the pump running?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "How many times did the pump run today?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Any sensor problem?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "What disease did the leaf check find?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "What should I do about it?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Is it hot today?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Will it rain tomorrow?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "What is the dry limit and why?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Any alerts?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Is the device online?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "How is my farm?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Which crop is set?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "How much fungicide should I spray?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "hi",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "thanks",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "what can you do",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "asdf qwerty",
+   "prev": null
+  },
+  {
+   "snap": "near_dry",
+   "q": "Should I water the field?",
+   "prev": null
+  },
+  {
+   "snap": "dry_auto",
+   "q": "Should I water now?",
+   "prev": null
+  },
+  {
+   "snap": "dry_manual_hot",
+   "q": "Should I irrigate now?",
+   "prev": null
+  },
+  {
+   "snap": "dry_manual_hot",
+   "q": "How is the farm?",
+   "prev": null
+  },
+  {
+   "snap": "dry_manual_hot",
+   "q": "What did the leaf check find?",
+   "prev": null
+  },
+  {
+   "snap": "pump_on",
+   "q": "Why is the pump on?",
+   "prev": null
+  },
+  {
+   "snap": "pump_on",
+   "q": "Should I irrigate?",
+   "prev": null
+  },
+  {
+   "snap": "pump_on_manual",
+   "q": "Is the motor running?",
+   "prev": null
+  },
+  {
+   "snap": "wet",
+   "q": "Should I give water?",
+   "prev": null
+  },
+  {
+   "snap": "wet",
+   "q": "Any disease on my plants?",
+   "prev": null
+  },
+  {
+   "snap": "fault_nodata",
+   "q": "Should I water now?",
+   "prev": null
+  },
+  {
+   "snap": "fault_nodata",
+   "q": "Is the sensor ok?",
+   "prev": null
+  },
+  {
+   "snap": "fault_nodata",
+   "q": "How is the field?",
+   "prev": null
+  },
+  {
+   "snap": "fault_stuck",
+   "q": "Why did the pump stop?",
+   "prev": null
+  },
+  {
+   "snap": "fault_stuck",
+   "q": "sensor problem?",
+   "prev": null
+  },
+  {
+   "snap": "fault_stuck",
+   "q": "any alerts?",
+   "prev": null
+  },
+  {
+   "snap": "fault_range",
+   "q": "Is the sensor working?",
+   "prev": null
+  },
+  {
+   "snap": "esp_off",
+   "q": "Is the device online?",
+   "prev": null
+  },
+  {
+   "snap": "esp_off",
+   "q": "Should I irrigate?",
+   "prev": null
+  },
+  {
+   "snap": "stale",
+   "q": "Should I irrigate?",
+   "prev": null
+  },
+  {
+   "snap": "stale",
+   "q": "What is the moisture?",
+   "prev": null
+  },
+  {
+   "snap": "flowering",
+   "q": "Which crop and stage?",
+   "prev": null
+  },
+  {
+   "snap": "flowering",
+   "q": "What is the dry limit?",
+   "prev": null
+  },
+  {
+   "snap": "scan_low",
+   "q": "What disease is it?",
+   "prev": null
+  },
+  {
+   "snap": "no_history",
+   "q": "soil moisture?",
+   "prev": null
+  },
+  {
+   "snap": "no_history",
+   "q": "pump history today",
+   "prev": null
+  },
+  {
+   "snap": "hot_humid",
+   "q": "How is the weather?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "why?",
+   "prev": "disease"
+  },
+  {
+   "snap": "normal",
+   "q": "why?",
+   "prev": "irrigate"
+  },
+  {
+   "snap": "normal",
+   "q": "and now?",
+   "prev": "moisture"
+  },
+  {
+   "snap": "normal",
+   "q": "what should I do?",
+   "prev": "irrigate"
+  },
+  {
+   "snap": "normal",
+   "q": "why?",
+   "prev": "pumpLog"
+  },
+  {
+   "snap": "fault_stuck",
+   "q": "what should I do?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "मिट्टी में नमी कितनी है?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "क्या आज पानी दूं?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "पंप क्यों चालू हुआ?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "सेंसर ठीक है क्या?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "पत्ती में कौन सा रोग है?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "अब क्या करूं?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "कौन सी दवा डालूं?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "आज मौसम कैसा है?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "हवा की नमी कितनी है?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "खेत का हाल बताओ",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "आज पंप कितनी बार चला?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "नमस्ते",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "धन्यवाद",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "कल बारिश होगी क्या?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "कितना यूरिया डालूं?",
+   "prev": null
+  },
+  {
+   "snap": "dry_auto",
+   "q": "क्या पानी देना चाहिए?",
+   "prev": null
+  },
+  {
+   "snap": "fault_nodata",
+   "q": "क्या अभी सिंचाई करूं?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "मातीत ओलावा किती आहे?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "आज पाणी द्यावे का?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "पंप का सुरू झाला?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "सेन्सर बरोबर आहे का?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "पानावर कोणता रोग आहे?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "आता काय करू?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "कोणती फवारणी करू?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "हवामान कसे आहे?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "शेतीची स्थिती सांगा",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "आज पंप किती वेळा चालला?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "धन्यवाद",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "किती खत टाकू?",
+   "prev": null
+  },
+  {
+   "snap": "dry_mr",
+   "q": "पाणी द्यायचे का?",
+   "prev": null
+  },
+  {
+   "snap": "normal_mr",
+   "q": "पंप चालू आहे का?",
+   "prev": null
+  },
+  {
+   "snap": "normal_mr",
+   "q": "मातीत ओलावा किती?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "mitti me nami kitni hai",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "aaj paani du kya?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "pump kyu chalu hua",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "sensor kharab hai kya",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "patti me kaunsa rog hai",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "ab kya karu",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "kaunsi dawai dalu",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "mausam kaisa hai",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "khet ka haal batao",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "pani dyave ka",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "pump kiti vela challa aaj",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "shukriya",
+   "prev": null
+  },
+  {
+   "snap": "normal_hi",
+   "q": "aaj paani du kya?",
+   "prev": null
+  },
+  {
+   "snap": "normal_hi",
+   "q": "What is the soil moisture?",
+   "prev": null
+  },
+  {
+   "snap": "normal_mr",
+   "q": "pani dyave ka?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Should I water now?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Why is the pump on or off?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "Is everything OK?",
+   "prev": null
+  },
+  {
+   "snap": "normal",
+   "q": "What did the leaf check find?",
+   "prev": null
+  },
+  {
+   "snap": "normal_hi",
+   "q": "क्या अभी पानी दूं?",
+   "prev": null
+  },
+  {
+   "snap": "normal_hi",
+   "q": "पंप चालू या बंद क्यों है?",
+   "prev": null
+  },
+  {
+   "snap": "normal_hi",
+   "q": "क्या सब ठीक है?",
+   "prev": null
+  },
+  {
+   "snap": "normal_hi",
+   "q": "पत्ती जांच में क्या मिला?",
+   "prev": null
+  },
+  {
+   "snap": "normal_mr",
+   "q": "आत्ता पाणी द्यावे का?",
+   "prev": null
+  },
+  {
+   "snap": "normal_mr",
+   "q": "पंप चालू किंवा बंद का आहे?",
+   "prev": null
+  },
+  {
+   "snap": "normal_mr",
+   "q": "सगळं ठीक आहे का?",
+   "prev": null
+  },
+  {
+   "snap": "normal_mr",
+   "q": "पान तपासणीत काय आढळले?",
+   "prev": null
+  }
+ ]
+}
