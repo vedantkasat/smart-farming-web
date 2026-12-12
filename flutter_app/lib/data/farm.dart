@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../firebase_options.dart';
 import '../i18n.dart';
+import 'app_check.dart';
 import 'models.dart';
 import 'rules.dart';
 
@@ -304,7 +305,7 @@ class Farm extends ChangeNotifier {
   void _alert(String type, String title, String message) {
     final a = FarmAlert(type: type, title: title, message: message, time: now());
     alerts.insert(0, a);
-    if (alerts.length > 50) alerts.removeLast();
+    if (alerts.length > alertLimit) alerts.removeLast();
     _out('a', a.toMap(), 50, 'alerts');
   }
 
@@ -525,7 +526,9 @@ class Farm extends ChangeNotifier {
   Future<FirebaseAuth> _auth() async {
     final opts = FirebaseConfig.current;
     if (opts == null) throw StateError('Firebase is not set up for this platform yet');
-    final app = Firebase.apps.isNotEmpty ? Firebase.app() : await Firebase.initializeApp(options: opts).timeout(_wait);
+    final fresh = Firebase.apps.isEmpty;
+    final app = fresh ? await Firebase.initializeApp(options: opts).timeout(_wait) : Firebase.app();
+    if (fresh) await activateAppCheck(app);
     final auth = FirebaseAuth.instanceFor(app: app);
     if (_emulatorHost.isNotEmpty && !_emulatorsSet) {
       _emulatorsSet = true;
@@ -600,11 +603,23 @@ class Farm extends ChangeNotifier {
     return [];
   }
 
-  void _on(String path, void Function(Object? v) f) {
+  void _on(String path, void Function(Object? v) f, {Query Function(DatabaseReference r)? query}) {
+    final ref = _db!.child(path);
     // A listener the rules refuse (say, the account was taken off the members
     // list) ends with an error; log it rather than crash.
-    _subs.add(_db!.child(path).onValue.listen((e) => f(e.snapshot.value), onError: (Object e) => debugPrint('Firebase listener on $path stopped: $e')));
+    _subs.add(
+      (query?.call(ref) ?? ref).onValue.listen(
+        (e) => f(e.snapshot.value),
+        onError: (Object e) => debugPrint('Firebase listener on $path stopped: $e'),
+      ),
+    );
   }
+
+  /// Alerts the app keeps and downloads: the newest 50 by time (needs
+  /// ".indexOn": ["time"] under alerts in the database rules). Disease alerts
+  /// are pushed and never overwritten, so without a limit every phone would
+  /// download the whole history on every change.
+  static const alertLimit = 50;
 
   void _listen() {
     _on('.info/serverTimeOffset', (v) => _offset = (v as num?)?.toInt() ?? 0);
@@ -656,7 +671,7 @@ class Farm extends ChangeNotifier {
       }
       alerts = out..sort((a, b) => b.time.compareTo(a.time));
       notifyListeners();
-    });
+    }, query: (r) => r.orderByChild('time').limitToLast(alertLimit));
     _on('config', (v) {
       if (v is! Map) return;
       cfg.apply(v);

@@ -53,7 +53,15 @@ class ShellState extends State<Shell> {
     Icons.tune,
   ];
 
-  void go(int i) => setState(() => tab = i);
+  /// Tabs opened so far. A tab is built the first time it is opened and then
+  /// kept (so its scroll position and inputs survive), which keeps start-up to
+  /// the dashboard alone.
+  final _opened = <int>{0};
+
+  void go(int i) => setState(() {
+    tab = i;
+    _opened.add(i);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -68,13 +76,16 @@ class ShellState extends State<Shell> {
     final body = IndexedStack(
       index: tab,
       children: [
-        for (final s in screens)
-          SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(wide ? 32 : 16, 24, wide ? 32 : 16, 64),
-            child: Center(
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1240), child: s),
-            ),
-          ),
+        for (var i = 0; i < screens.length; i++)
+          if (_opened.contains(i))
+            SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(wide ? 32 : 16, 24, wide ? 32 : 16, 64),
+              child: Center(
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1240), child: screens[i]),
+              ),
+            )
+          else
+            const SizedBox.shrink(),
       ],
     );
 
