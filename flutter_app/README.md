@@ -9,7 +9,7 @@ It is a full port of the web app in `../index.html`: same screens, same rules, s
 | History | Moisture, temperature and humidity from `sensors/history`, pump run log from `pump/runs`. |
 | Leaf check | Camera or gallery photo, then MobileNetV2 on the device (TFLite on Android, TF.js on the web). Only the chosen crop's classes are compared. Below 0.70 confidence there is no result. Writes `disease/{push}` and a `disease` alert. |
 | Alerts | Mirrors `alerts/`, acknowledge one or all, clear all (with a confirm). |
-| Ask an expert | Answers only from the app's own data, never products or doses; Kisan Call Centre and WhatsApp share. |
+| Ask an expert | Gemini with the live farm data, rule answers as fallback, never products or doses; Kisan Call Centre and WhatsApp share. |
 | Field setup | Crop, stage, soil, location, maximum run, written to `config`; shows the dry-limit working. |
 
 English, Hindi and Marathi labels (`lib/i18n.dart`).
@@ -49,7 +49,8 @@ lib/
   theme.dart             Furrow colours and Red Hat fonts (bundled in assets/fonts, no download needed)
   data/rules.dart        Tables 6.2 and 6.3, dry limit (6.2), config document
   data/farm.dart         simulated ESP32 (6.2 to 6.4), Firebase sync, who simulates (one copy at a time)
-  data/expert.dart       Ask an expert
+  data/expert.dart       Ask an expert: rule answers and the spray/dose guard
+  data/ai_expert.dart    Ask an expert: Gemini through Firebase AI Logic
   leaf/                  classifier: engine_tflite.dart (Android), engine_web.dart + web/leaf_model.js (web)
   screens/, widgets/     the six screens, chart, moisture scale, confirm button
 ```

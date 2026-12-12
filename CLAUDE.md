@@ -9,7 +9,7 @@ The Stage-I report is the source of truth. When code and report disagree, follow
 ## What is in this repo
 
 - `index.html`: the whole web app (HTML, CSS, JS in one file). No build step. Live on GitHub Pages at https://vedantkasat.github.io/smart-farming-web/. The Flutter web build is served at `/app/`. `.github/workflows/pages.yml` deploys both on every push to `main` (Pages source: GitHub Actions).
-- `model/`: leaf disease model for TensorFlow.js. `model.json` is the topology. `weights.json` holds base64 of the float16 weights, because the claude.ai artifact host can't serve `.bin`. `labels.json` lists 23 classes; `metrics.json` has the measured results.
+- `model/`: leaf disease model for TensorFlow.js. `model.json` is the topology. `weights.json` holds base64 of the float16 weights, because the claude.ai artifact host can't serve `.bin`. `labels.json` lists the classes (23 in the shipped model); both apps take the leaf-check crop list and class count from it, so a retrained model needs no code change. `metrics.json` has the measured results.
 - `flutter_app/`: the Flutter app (Android + web), a full port of `index.html`. `assets/model` links to `model/`. Firebase sync and the simulator are in `lib/data/farm.dart`.
 - `model/leaf.tflite`: the same model for Android (made by `training/tfjs_to_tflite.py`).
 - `training/`: scripts that trained and converted the model (MobileNetV2 frozen + softmax head, PlantVillage colour, ≤320 images per class, 70/15/15 split, seed 42). `train_local.py` retrains on a laptop and exports for both apps (see `training/README.md`).
@@ -44,8 +44,8 @@ Until the hardware exists, one open copy of the app acts as a **simulated ESP32*
 - Faults (Table 6.4): no valid reading for 3 cycles; reading outside 0–100% is rejected; moisture changes < 0.5% for 30 min while the pump is ON. A fault switches the pump off and blocks Auto. Maximum run 30 min.
 - Manual ON/OFF takes priority over Auto; "Return to Auto" ends manual mode. Every pump command needs a confirm step.
 - Design decisions: no rain sensor, no water tank or water-quantity measurement. No plot area and no plot map in the apps (dropped Nov 2026; area was records-only). Field location is kept. **Report Table 7.1 still lists `area`: update the report.** Keep the hardware asset-light.
-- Farmers get alerts on WhatsApp/SMS (from the ESP32's 4G module). The app supports English, Hindi and Marathi.
-- Disease results below 0.70 confidence are rejected. The "Ask an expert" chat answers only from the app's own data and **never gives pesticide products or doses**; it points to the Kisan Call Centre (1800-180-1551) or the local KVK.
+- Farmers get alerts on WhatsApp/SMS, sent through an online SMS service over the ESP32's Wi-Fi (there is no 4G module). The app supports English, Hindi and Marathi.
+- Disease results below 0.70 confidence are rejected. The "Ask an expert" chat uses Gemini (`gemini-3.8-flash` through Firebase AI Logic, Gemini Developer API) with the live farm data, and falls back to the rule answers in `answer()` when Gemini is unreachable or AI Logic is off. It **never gives pesticide products or doses**: spray and dose questions never go to Gemini, and a reply that names a dose or an active ingredient is replaced. It points to the Kisan Call Centre (1800-180-1551) or the local KVK.
 
 ## Measured results (do not invent numbers)
 
