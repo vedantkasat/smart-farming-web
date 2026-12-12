@@ -42,6 +42,13 @@ Farm _busyFarm(String lang) {
   }
   f.simulateFault('range');
   f.tickForTest(1);
+  // The sensor recovers and the pump goes back to Auto, so the dashboard shows a
+  // healthy reading while the alerts keep the fault.
+  f.simulateFault('clear');
+  f.pumpCommand('AUTO');
+  for (var i = 0; i < 6; i++) {
+    f.tickForTest(1);
+  }
   f.recordScan(
     LeafScan(
       crop: 'cropTomato',
@@ -99,6 +106,10 @@ void main() {
       const names = ['1-dashboard', '2-history', '3-leaf-check', '4-alerts', '5-ask', '6-setup'];
       for (var tab = 0; tab < names.length; tab++) {
         tester.state<ShellState>(find.byType(Shell)).go(tab);
+        await tester.pumpAndSettle();
+        // On a phone the tab bar's highlight finishes its animation a frame later than
+        // the page; without a real-time pause the shot shows the previous tab lit.
+        await tester.pump(const Duration(milliseconds: 800));
         await tester.pumpAndSettle();
         await binding.takeScreenshot('$lang-${names[tab]}');
       }
