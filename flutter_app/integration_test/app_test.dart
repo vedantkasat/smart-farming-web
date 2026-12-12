@@ -28,7 +28,9 @@ Uint8List _leafPhoto() {
 /// The same busy farm as the language test: a dry spell, a pump run, a sensor
 /// fault and a leaf scan, so every screen has something on it.
 Farm _busyFarm(String lang) {
-  final f = Farm()..lang = lang;
+  final f = Farm()
+    ..lang = lang
+    ..booted = true; // as after start-up with no connection: the chip reads "Offline demo"
   f.simulateFault('dry');
   for (var i = 0; i < 40; i++) {
     f.tickForTest(1);
