@@ -221,12 +221,6 @@ class _ConfirmButtonState extends State<ConfirmButton> {
   }
 }
 
-String fmtTime(int? t) {
-  if (t == null || t == 0) return '--:--';
-  final d = DateTime.fromMillisecondsSinceEpoch(t);
-  return '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-}
-
 class ScreenHead extends StatelessWidget {
   final String title;
   final Widget? trailing;

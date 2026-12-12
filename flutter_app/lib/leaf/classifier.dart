@@ -6,6 +6,11 @@ import '../data/rules.dart';
 import 'diseases.dart';
 import 'engine_stub.dart' if (dart.library.js_interop) 'engine_web.dart' if (dart.library.io) 'engine_tflite.dart' as engine;
 
+/// The photo could not be decoded. The model itself is fine.
+class PhotoUnreadable implements Exception {
+  const PhotoUnreadable();
+}
+
 class LeafResult {
   final String label, crop, name, advice;
   final double p; // renormalised within the chosen crop
@@ -40,7 +45,12 @@ class LeafClassifier {
   /// Classifies a photo, keeping only the chosen crop's classes (then renormalised).
   Future<List<LeafResult>> classify(Uint8List imageBytes, String crop) async {
     await load();
-    final probs = await engine.predict(imageBytes);
+    final List<double> probs;
+    try {
+      probs = await engine.predict(imageBytes);
+    } on FormatException {
+      throw const PhotoUnreadable();
+    }
     final idx = <int>[];
     for (var i = 0; i < labels!.length; i++) {
       if (describe(labels![i]).$1 == crop) idx.add(i);

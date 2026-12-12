@@ -14,6 +14,7 @@ The Stage-I report is the source of truth. When code and report disagree, follow
 - `model/leaf.tflite`: the same model for Android (made by `training/tfjs_to_tflite.py`).
 - `training/`: scripts that trained and converted the model (MobileNetV2 frozen + softmax head, PlantVillage colour, ≤320 images per class, 70/15/15 split, seed 42). `train_local.py` retrains on a laptop and exports for both apps (see `training/README.md`).
 - `firebase/database.rules.json`: Realtime Database rules (already published).
+- `i18n/strings.json`: every word both apps show, in English, Hindi and Marathi. Edit it, then run `python3 i18n/build.py`, which checks it and writes it into `index.html` (between `I18N:BEGIN` and `I18N:END`) and `flutter_app/lib/i18n_strings.dart`. `python3 i18n/build.py --check` fails if either is out of date. Firebase records stay in English; both apps translate alerts, pump runs and fault messages when they show them, so keep the English wording in `farm.dart` and `index.html` in step with `fromEnglish` in the JSON. Hindi and Marathi use Noto Sans Devanagari (bundled in the Flutter app, Google Fonts on the web).
 - The design follows the "Hallmark" Furrow theme (warm paper, ink rules, one tangerine accent, Red Hat fonts). Keep that look.
 
 ## Firebase

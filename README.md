@@ -18,7 +18,7 @@ It follows the Stage-I report: the soil and crop values in Tables 6.2 and 6.3, t
 | Ask an expert | Answers only from the app's own data and never gives spray doses. Kisan Call Centre (1800-180-1551) and a WhatsApp share of the last leaf check. |
 | Field setup | Crop, growth stage, soil type, field location and maximum pump run, written to `config` for the ESP32. |
 
-English, Hindi and Marathi labels.
+Every screen works in English, Hindi and Marathi, including alerts, the pump log, leaf results and the chat, which also understands questions typed in Hindi or Marathi. The choice is remembered. All words are in `i18n/strings.json`; run `python3 i18n/build.py` after editing it.
 
 ## Irrigation rule (report 6.2)
 

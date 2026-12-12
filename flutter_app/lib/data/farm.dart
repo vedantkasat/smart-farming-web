@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../firebase_options.dart';
+import '../i18n.dart';
 import 'models.dart';
 import 'rules.dart';
 
@@ -59,7 +60,15 @@ class Farm extends ChangeNotifier {
 
   // ---- cloud ----
   bool booted = false, live = false, owner = false;
+
+  /// Why Firebase could not be reached, in English for the debug log.
   String? cloudError;
+
+  /// The same reason as translation keys, for the offline dialog: the stage
+  /// that failed (null when Firebase is not set up) and the raw error (null
+  /// when it timed out).
+  String? cloudErrorStage;
+  Object? cloudErrorRaw;
   final String me = List.generate(8, (_) => 'abcdefghijklmnopqrstuvwxyz0123456789'[Random().nextInt(36)]).join();
   Map dev = {};
   int _offset = 0;
@@ -119,6 +128,13 @@ class Farm extends ChangeNotifier {
       _timer = Timer.periodic(const Duration(seconds: 2), (_) => _step());
     }
     notifyListeners();
+  }
+
+  /// Why Firebase could not be reached, in [lang], for the offline dialog.
+  String cloudErrorText(String lang) {
+    if (cloudError == null) return tr(lang, 'unknown');
+    if (cloudErrorStage == null) return tr(lang, 'errNotSetUp');
+    return tr(lang, 'errFailedWhile', {'stage': tr(lang, cloudErrorStage!), 'err': cloudErrorRaw ?? tr(lang, 'errNoAnswer')});
   }
 
   @override
@@ -377,13 +393,15 @@ class Farm extends ChangeNotifier {
   /// Saves a leaf check to disease/{push} and raises an alert when a disease is found.
   void recordScan(LeafScan s) {
     lastScan = s;
-    final sick = s.accepted && s.disease != 'Healthy';
-    final msg = '${s.crop}: ${s.disease}, ${(s.confidence * 100).toStringAsFixed(0)}% confidence';
+    // s.crop and s.disease are translation keys; Firebase records stay in English.
+    final crop = tr('en', s.crop), name = tr('en', s.disease);
+    final sick = s.accepted && s.disease != 'disHealthy';
+    final msg = '$crop: $name, ${(s.confidence * 100).toStringAsFixed(0)}% confidence';
     if (live) {
       _db!.child('disease').push().set({
         'class': s.label,
-        'crop': s.crop,
-        'name': s.disease,
+        'crop': crop,
+        'name': name,
         'confidence': double.parse(s.confidence.toStringAsFixed(3)),
         'accepted': s.accepted,
         'time': now(),
@@ -410,16 +428,19 @@ class Farm extends ChangeNotifier {
     final opts = FirebaseConfig.current;
     if (opts == null) {
       cloudError = 'Firebase is not set up for this platform yet';
+      cloudErrorStage = null;
       return false;
     }
-    var stage = 'starting Firebase';
+    var stage = 'starting Firebase', stageKey = 'stageStart';
     const wait = Duration(seconds: 15);
     try {
       final app = Firebase.apps.isNotEmpty ? Firebase.app() : await Firebase.initializeApp(options: opts).timeout(wait);
       stage = 'anonymous sign-in';
+      stageKey = 'stageAnon';
       final auth = FirebaseAuth.instanceFor(app: app);
       if (auth.currentUser == null) await auth.signInAnonymously().timeout(wait);
       stage = 'reading the database';
+      stageKey = 'stageRead';
       _db ??= FirebaseDatabase.instanceFor(app: app, databaseURL: FirebaseConfig.databaseURL).ref();
       final d = await _db!.child('device').get().timeout(wait);
       dev = (d.value as Map?) ?? {};
@@ -428,6 +449,8 @@ class Farm extends ChangeNotifier {
       return true;
     } catch (e) {
       cloudError = 'Failed while $stage: ${e is TimeoutException ? 'no answer in 15 s (check the internet connection)' : e}';
+      cloudErrorStage = stageKey;
+      cloudErrorRaw = e is TimeoutException ? null : e;
       debugPrint('Firebase not reachable, running the offline demo: $cloudError');
       return false;
     }

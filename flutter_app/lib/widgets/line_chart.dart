@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
+import '../i18n.dart';
 import '../theme.dart';
 
 /// Line chart of one history field, with an optional dry-limit line and
@@ -14,6 +15,9 @@ class LineChart extends StatelessWidget {
   final double? ref;
   final bool shadePump;
   final String label;
+
+  /// Language for the words drawn on the chart.
+  final String lang;
   const LineChart({
     super.key,
     required this.data,
@@ -22,6 +26,7 @@ class LineChart extends StatelessWidget {
     this.ref,
     this.shadePump = false,
     required this.label,
+    this.lang = 'en',
   });
 
   @override
@@ -39,12 +44,13 @@ class _ChartPainter extends CustomPainter {
   final LineChart c;
   _ChartPainter(this.c);
 
-  void _text(Canvas canvas, String s, Offset o, TextStyle st) {
+  /// Paints [s] at [o]; with [right] set, [o] is where the text ends.
+  void _text(Canvas canvas, String s, Offset o, TextStyle st, {bool right = false}) {
     final tp = TextPainter(
       text: TextSpan(text: s, style: st),
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, o);
+    tp.paint(canvas, right ? o - Offset(tp.width, 0) : o);
   }
 
   @override
@@ -52,7 +58,7 @@ class _ChartPainter extends CustomPainter {
     final d = c.data, w = size.width, h = size.height;
     final small = Furrow.mono(12, color: Furrow.muted);
     if (d.length < 2) {
-      _text(canvas, 'Collecting readings', const Offset(8, 12), small);
+      _text(canvas, tr(c.lang, 'chartCollecting'), const Offset(8, 12), Furrow.body(12, color: Furrow.muted));
       return;
     }
     final vals = d.map(c.value).toList();
@@ -90,7 +96,12 @@ class _ChartPainter extends CustomPainter {
       for (var sx = l; sx < w - r; sx += 10) {
         canvas.drawLine(Offset(sx, ry), Offset(min(sx + 6, w - r), ry), dash);
       }
-      _text(canvas, 'Dry limit ${c.ref} %', Offset(l + 6, ry - 20), Furrow.body(12, color: Furrow.ink2, weight: FontWeight.w500));
+      _text(
+        canvas,
+        tr(c.lang, 'chartDry', {'v': c.ref}),
+        Offset(l + 6, ry - 20),
+        Furrow.body(12, color: Furrow.ink2, weight: FontWeight.w500),
+      );
     }
     final path = Path()..moveTo(x(0), y(vals[0]));
     for (var i = 1; i < d.length; i++) {
@@ -105,8 +116,8 @@ class _ChartPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
     final lab = Furrow.body(12, color: Furrow.muted);
-    _text(canvas, 'Earlier', Offset(l, h - 16), lab);
-    _text(canvas, 'Now', Offset(w - r - 26, h - 16), lab);
+    _text(canvas, tr(c.lang, 'chartEarlier'), Offset(l, h - 16), lab);
+    _text(canvas, tr(c.lang, 'chartNow'), Offset(w - r, h - 16), lab, right: true);
   }
 
   @override

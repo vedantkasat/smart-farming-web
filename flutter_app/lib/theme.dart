@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// "Hallmark" Furrow theme: warm paper, ink rules, one tangerine accent,
-/// Red Hat fonts. Colours are the web app's OKLCH tokens converted to sRGB.
+/// Red Hat fonts (Noto Sans Devanagari for Hindi and Marathi). Colours are the web app's OKLCH tokens converted to sRGB.
 class Furrow {
   static const error = Color(0xFFBE2323);
   static const errorSoft = Color(0xFFFFDEDA);
@@ -23,12 +23,16 @@ class Furrow {
   static const gridStrong = Color(0xFFD3CDC1);
   static const sheet = Color(0xFFFEFDFA);
 
+  /// Red Hat has no Devanagari, so Hindi and Marathi text falls back to Noto.
+  static const devanagari = ['NotoSansDevanagari'];
+
   static const radiusCard = 10.0;
   static const radiusEntry = 14.0;
   static const radiusPill = 6.0;
 
   static TextStyle display(double size, {Color color = ink}) => TextStyle(
     fontFamily: 'RedHatDisplay',
+    fontFamilyFallback: devanagari,
     fontSize: size,
     fontWeight: FontWeight.w600,
     letterSpacing: -0.035 * size,
@@ -37,13 +41,14 @@ class Furrow {
   );
   static TextStyle mono(double size, {Color color = ink, FontWeight weight = FontWeight.w400}) => TextStyle(
     fontFamily: 'RedHatMono',
+    fontFamilyFallback: devanagari,
     fontSize: size,
     fontWeight: weight,
     color: color,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
   static TextStyle body(double size, {Color color = ink, FontWeight weight = FontWeight.w400}) =>
-      TextStyle(fontFamily: 'RedHatText', fontSize: size, fontWeight: weight, color: color, height: 1.45);
+      TextStyle(fontFamily: 'RedHatText', fontFamilyFallback: devanagari, fontSize: size, fontWeight: weight, color: color, height: 1.45);
 
   static ThemeData theme() {
     final base = ThemeData(
@@ -59,9 +64,10 @@ class Furrow {
       ),
       scaffoldBackgroundColor: paper,
       fontFamily: 'RedHatText',
+      fontFamilyFallback: devanagari,
     );
     return base.copyWith(
-      textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink, fontFamily: 'RedHatText'),
+      textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink, fontFamily: 'RedHatText', fontFamilyFallback: devanagari),
       appBarTheme: AppBarTheme(
         backgroundColor: paper,
         foregroundColor: ink,

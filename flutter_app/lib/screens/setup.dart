@@ -38,10 +38,10 @@ class _SetupScreenState extends State<SetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final f = FarmScope.of(context), c = f.cfg, th = f.t, st = c.stageInfo;
+    final f = FarmScope.of(context), c = f.cfg, th = f.t, st = c.stageInfo, lang = f.lang;
     Widget gap() => const SizedBox(height: 12);
     final form = Panel(
-      title: 'This plot',
+      title: tr(lang, 'thisPlot'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -49,8 +49,8 @@ class _SetupScreenState extends State<SetupScreen> {
             isExpanded: true,
             key: ValueKey('crop-${c.crop}'),
             initialValue: c.crop,
-            decoration: InputDecoration(labelText: tr(f.lang, 'crop')),
-            items: [for (final e in crops.entries) DropdownMenuItem(value: e.key, child: Text(e.value.name))],
+            decoration: InputDecoration(labelText: tr(lang, 'crop')),
+            items: [for (final e in crops.entries) DropdownMenuItem(value: e.key, child: Text(tr(lang, e.value.name)))],
             onChanged: (v) => f.saveConfig((c) => c.crop = v!),
           ),
           gap(),
@@ -58,10 +58,10 @@ class _SetupScreenState extends State<SetupScreen> {
             isExpanded: true,
             key: ValueKey('stage-${c.crop}-${c.stage}'),
             initialValue: c.stage,
-            decoration: const InputDecoration(labelText: 'Growth stage, set by the farmer'),
+            decoration: InputDecoration(labelText: tr(lang, 'stageLabel')),
             items: [
               for (final s in c.cropInfo.stages)
-                DropdownMenuItem(value: s.key, child: Text('${s.name}${s.sensitive ? ' (sensitive)' : ''}')),
+                DropdownMenuItem(value: s.key, child: Text('${tr(lang, s.name)}${s.sensitive ? ' ${tr(lang, 'sensitiveTag')}' : ''}')),
             ],
             onChanged: (v) => f.saveConfig((c) => c.stage = v!),
           ),
@@ -70,15 +70,15 @@ class _SetupScreenState extends State<SetupScreen> {
             isExpanded: true,
             key: ValueKey('soil-${c.soil}'),
             initialValue: c.soil,
-            decoration: const InputDecoration(labelText: 'Soil type'),
-            items: [for (final e in soils.entries) DropdownMenuItem(value: e.key, child: Text(e.value.name))],
+            decoration: InputDecoration(labelText: tr(lang, 'soilType')),
+            items: [for (final e in soils.entries) DropdownMenuItem(value: e.key, child: Text(tr(lang, e.value.name)))],
             onChanged: (v) => f.saveConfig((c) => c.soil = v!),
           ),
           gap(),
           TextField(
             controller: _loc,
             focusNode: _locF,
-            decoration: const InputDecoration(labelText: 'Field location', hintText: 'Pune, Maharashtra'),
+            decoration: InputDecoration(labelText: tr(lang, 'location'), hintText: tr(lang, 'locHint')),
             onSubmitted: (v) => f.saveConfig((c) => c.loc = v.trim()),
             onTapOutside: (_) {
               if (_locF.hasFocus) {
@@ -93,7 +93,7 @@ class _SetupScreenState extends State<SetupScreen> {
             focusNode: _maxF,
             keyboardType: TextInputType.number,
             style: Furrow.mono(15),
-            decoration: const InputDecoration(labelText: 'Longest pump run in minutes'),
+            decoration: InputDecoration(labelText: tr(lang, 'maxRunLabel')),
             onSubmitted: (v) => f.saveConfig((c) => c.maxRunMin = (int.tryParse(v) ?? defaultMaxRunMin).clamp(1, 120)),
             onTapOutside: (_) {
               if (_maxF.hasFocus) {
@@ -126,23 +126,23 @@ class _SetupScreenState extends State<SetupScreen> {
     final mono = Furrow.mono(14);
     final calc = Panel(
       sheet: true,
-      title: 'Irrigation threshold',
+      title: tr(lang, 'thresholdTitle'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          row('Crop', Text('${c.cropInfo.name}, p ${fmtNum(c.cropInfo.p)}', style: Furrow.body(14))),
-          row('Growth stage', Text('${st.name}${st.sensitive ? ', sensitive: p × 0.75' : ''}', style: Furrow.body(14))),
-          row('Depletion p used', Text(fmtNum(th.p), style: mono)),
-          row('Field capacity (FC)', Text('${fmtNum(th.fc)} %', style: mono)),
-          row('Wilting point (WP)', Text('${fmtNum(th.wp)} %', style: mono)),
-          row('Dry limit, pump starts', Text('${fmtNum(th.dry)} %', style: Furrow.mono(14, weight: FontWeight.w500)), total: true),
-          row('Pump stops', Text('${fmtNum(th.stop)} % (FC)', style: Furrow.mono(14, weight: FontWeight.w500))),
-          row('Maximum run', Text('${c.maxRunMin} min', style: mono)),
-          const Note(
-            'Dry limit = FC − p × (FC − WP), report section 6.2. The pump starts at the dry limit and stops at field capacity. '
-            'In a sensitive stage p is cut by 25%. Soil values are the report\'s Table 6.2 defaults until the field soil is calibrated.',
+          row(tr(lang, 'crop'), Text('${tr(lang, c.cropInfo.name)}, p ${fmtNum(c.cropInfo.p)}', style: Furrow.body(14))),
+          row(
+            tr(lang, 'rowStage'),
+            Text('${tr(lang, st.name)}${st.sensitive ? ', ${tr(lang, 'sensitiveP')}' : ''}', style: Furrow.body(14)),
           ),
-          const Note('Saved to Firebase config, which the ESP32 reads. Paths follow the report\'s Table 7.1.'),
+          row(tr(lang, 'rowP'), Text(fmtNum(th.p), style: mono)),
+          row(tr(lang, 'rowFc'), Text('${fmtNum(th.fc)} %', style: mono)),
+          row(tr(lang, 'rowWp'), Text('${fmtNum(th.wp)} %', style: mono)),
+          row(tr(lang, 'rowDry'), Text('${fmtNum(th.dry)} %', style: Furrow.mono(14, weight: FontWeight.w500)), total: true),
+          row(tr(lang, 'stops'), Text('${fmtNum(th.stop)} % (FC)', style: Furrow.mono(14, weight: FontWeight.w500))),
+          row(tr(lang, 'rowMax'), Text(tr(lang, 'minutes', {'n': c.maxRunMin}), style: mono)),
+          Note(tr(lang, 'calcNote')),
+          Note(tr(lang, 'configNote', {'path': 'config'})),
         ],
       ),
     );
@@ -150,7 +150,7 @@ class _SetupScreenState extends State<SetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ScreenHead(tr(f.lang, 'setup')),
+        ScreenHead(tr(lang, 'setup')),
         Columns([(5, form), (7, calc)]),
       ],
     );

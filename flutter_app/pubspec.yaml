@@ -67,6 +67,7 @@ flutter:
   uses-material-design: true
 
   # Red Hat fonts, bundled so the app works without a font download (SIL OFL, assets/fonts/OFL.txt).
+  # Noto Sans Devanagari draws Hindi and Marathi, which Red Hat does not cover.
   fonts:
     - family: RedHatDisplay
       fonts:
@@ -81,6 +82,11 @@ flutter:
       fonts:
         - asset: assets/fonts/RedHatMono-Regular.ttf
         - asset: assets/fonts/RedHatMono-Medium.ttf
+          weight: 500
+    - family: NotoSansDevanagari
+      fonts:
+        - asset: assets/fonts/NotoSansDevanagari-Regular.ttf
+        - asset: assets/fonts/NotoSansDevanagari-Medium.ttf
           weight: 500
 
   # The leaf model lives in the repo's model/ folder (assets/model is a link to it).

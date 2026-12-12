@@ -3,10 +3,12 @@
 /// Dry limit: section 6.2. Faults: Table 6.4.
 library;
 
+// Names are keys into the translations (i18n.dart): `name` for lists,
+// `line` for the soil inside a sentence ("loam soil").
 class Soil {
-  final String name;
+  final String name, line;
   final double fc, wp;
-  const Soil(this.name, this.fc, this.wp);
+  const Soil(this.name, this.line, this.fc, this.wp);
 }
 
 class Stage {
@@ -23,32 +25,32 @@ class Crop {
 }
 
 const soils = <String, Soil>{
-  'sandy': Soil('Sandy', 12, 5),
-  'loam': Soil('Loam', 25, 12),
-  'clay': Soil('Clay or black cotton soil', 36, 22),
+  'sandy': Soil('soilSandy', 'soilLineSandy', 12, 5),
+  'loam': Soil('soilLoam', 'soilLineLoam', 25, 12),
+  'clay': Soil('soilClay', 'soilLineClay', 36, 22),
 };
 
 const crops = <String, Crop>{
-  'tomato': Crop('Tomato', .40, [
-    Stage('seedling', 'Seedling', false),
-    Stage('transplanting', 'Transplanting', true),
-    Stage('vegetative', 'Vegetative', false),
-    Stage('flowering', 'Flowering', true),
-    Stage('fruitset', 'Fruit set', true),
-    Stage('ripening', 'Ripening', false),
+  'tomato': Crop('cropTomato', .40, [
+    Stage('seedling', 'stageSeedling', false),
+    Stage('transplanting', 'stageTransplanting', true),
+    Stage('vegetative', 'stageVegetative', false),
+    Stage('flowering', 'stageFlowering', true),
+    Stage('fruitset', 'stageFruitset', true),
+    Stage('ripening', 'stageRipening', false),
   ]),
-  'onion': Crop('Onion', .30, [
-    Stage('establishment', 'Establishment', false),
-    Stage('vegetative', 'Vegetative', false),
-    Stage('bulb', 'Bulb formation', true),
-    Stage('maturity', 'Maturity', false),
+  'onion': Crop('cropOnion', .30, [
+    Stage('establishment', 'stageEstablishment', false),
+    Stage('vegetative', 'stageVegetative', false),
+    Stage('bulb', 'stageBulb', true),
+    Stage('maturity', 'stageMaturity', false),
   ]),
-  'maize': Crop('Maize', .55, [
-    Stage('seedling', 'Seedling', false),
-    Stage('vegetative', 'Vegetative', false),
-    Stage('tasseling', 'Tasseling', true),
-    Stage('silking', 'Silking', true),
-    Stage('maturity', 'Maturity', false),
+  'maize': Crop('cropMaize', .55, [
+    Stage('seedling', 'stageSeedling', false),
+    Stage('vegetative', 'stageVegetative', false),
+    Stage('tasseling', 'stageTasseling', true),
+    Stage('silking', 'stageSilking', true),
+    Stage('maturity', 'stageMaturity', false),
   ]),
 };
 

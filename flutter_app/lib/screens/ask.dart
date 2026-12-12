@@ -18,12 +18,8 @@ class _AskScreenState extends State<AskScreen> {
   final _q = TextEditingController();
   final _scroll = ScrollController();
   final _focus = FocusNode();
-  final _msgs = <(bool user, String text)>[
-    (
-      false,
-      'Ask about irrigation, the pump, sensor faults or your last leaf check. I only answer from the app\'s own data and never give spray doses.',
-    ),
-  ];
+  // The opening line is drawn from askIntro, so it follows the language picker.
+  final _msgs = <(bool user, String text)>[];
 
   void _send() {
     final v = _q.text.trim();
@@ -49,13 +45,14 @@ class _AskScreenState extends State<AskScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final f = FarmScope.of(context);
+    final f = FarmScope.of(context), lang = f.lang;
     final s = f.lastScan;
     final waText = s == null
-        ? 'Leaf check'
+        ? tr(lang, 'leaf')
         : s.accepted
-        ? 'Leaf check: ${s.crop}, ${s.disease} (${(s.confidence * 100).toStringAsFixed(0)}% confidence). Please advise.'
-        : 'Leaf check was not sure. Please advise.';
+        ? tr(lang, 'waShare', {'crop': tr(lang, s.crop), 'disease': tr(lang, s.disease), 'p': (s.confidence * 100).toStringAsFixed(0)})
+        : tr(lang, 'waNotSure');
+    final msgs = [(false, tr(lang, 'askIntro')), ..._msgs];
     return Align(
       alignment: Alignment.topLeft,
       child: ConstrainedBox(
@@ -63,7 +60,7 @@ class _AskScreenState extends State<AskScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ScreenHead(tr(f.lang, 'ask'), trailing: const StatusChip("Answers from this app's own data", kind: ChipKind.plain)),
+            ScreenHead(tr(lang, 'ask'), trailing: StatusChip(tr(lang, 'askChip'), kind: ChipKind.plain)),
             Panel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -76,10 +73,10 @@ class _AskScreenState extends State<AskScreen> {
                     child: ListView.separated(
                       controller: _scroll,
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      itemCount: _msgs.length,
+                      itemCount: msgs.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 8),
                       itemBuilder: (_, i) {
-                        final (user, text) = _msgs[i];
+                        final (user, text) = msgs[i];
                         return Align(
                           alignment: user ? Alignment.centerRight : Alignment.centerLeft,
                           child: FractionallySizedBox(
@@ -110,11 +107,11 @@ class _AskScreenState extends State<AskScreen> {
                           focusNode: _focus,
                           onSubmitted: (_) => _send(),
                           textInputAction: TextInputAction.send,
-                          decoration: const InputDecoration(hintText: 'Why did the pump start?', isDense: true),
+                          decoration: InputDecoration(hintText: tr(lang, 'askHint'), isDense: true),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      FilledButton(onPressed: _send, child: Text(tr(f.lang, 'send'))),
+                      FilledButton(onPressed: _send, child: Text(tr(lang, 'send'))),
                     ],
                   ),
                 ],
@@ -122,23 +119,23 @@ class _AskScreenState extends State<AskScreen> {
             ),
             const SizedBox(height: 16),
             Panel(
-              title: 'Talk to a person',
+              title: tr(lang, 'talkTitle'),
               child: Column(
                 children: [
                   RuledRow(
                     top: true,
-                    label: const Text('Kisan Call Centre, free, 6 am to 10 pm'),
+                    label: Text(tr(lang, 'kccLine')),
                     value: TextButton(
                       onPressed: () => launchUrl(Uri.parse('tel:18001801551')),
                       child: Text(kccNumber, style: Furrow.mono(15)),
                     ),
                   ),
                   RuledRow(
-                    label: const Text('Share your last leaf check on WhatsApp'),
+                    label: Text(tr(lang, 'waLine')),
                     value: TextButton(
                       onPressed: () =>
                           launchUrl(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(waText)}'), mode: LaunchMode.externalApplication),
-                      child: const Text('Open WhatsApp'),
+                      child: Text(tr(lang, 'openWa')),
                     ),
                   ),
                 ],

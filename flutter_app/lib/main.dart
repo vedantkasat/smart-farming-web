@@ -26,8 +26,12 @@ class FarmScope extends InheritedNotifier<Farm> {
 class SmartFarmingApp extends StatelessWidget {
   const SmartFarmingApp({super.key});
   @override
-  Widget build(BuildContext context) =>
-      MaterialApp(title: 'Smart Farming', debugShowCheckedModeBanner: false, theme: Furrow.theme(), home: const Shell());
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateTitle: (c) => tr(FarmScope.of(c).lang, 'appTitle'),
+    debugShowCheckedModeBanner: false,
+    theme: Furrow.theme(),
+    home: const Shell(),
+  );
 }
 
 class Shell extends StatefulWidget {
@@ -80,16 +84,16 @@ class ShellState extends State<Shell> {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            const Text('Smart Farming'),
+            Text(tr(farm.lang, 'appTitle')),
             const SizedBox(width: 8),
-            if (wide) Text('Group B-18', style: Furrow.body(13, color: Furrow.muted)),
+            if (wide) Text(tr(farm.lang, 'group'), style: Furrow.body(13, color: Furrow.muted)),
           ],
         ),
         actions: [
           const ConnChip(),
           const SizedBox(width: 8),
           PopupMenuButton<String>(
-            tooltip: 'Language',
+            tooltip: tr(farm.lang, 'language'),
             initialValue: farm.lang,
             onSelected: farm.setLang,
             itemBuilder: (_) => [for (final e in languages.entries) PopupMenuItem(value: e.key, child: Text(e.value))],
@@ -140,15 +144,15 @@ class ConnChip extends StatelessWidget {
   const ConnChip({super.key});
   @override
   Widget build(BuildContext context) {
-    final f = FarmScope.of(context);
-    final (text, kind) = !f.live
-        ? (f.booted ? 'Offline demo' : 'Connecting', ChipKind.plain)
+    final f = FarmScope.of(context), lang = f.lang;
+    final (key, kind) = !f.live
+        ? (f.booted ? 'connOffline' : 'connConnecting', ChipKind.plain)
         : f.fault.code == 'nodata'
-        ? ('ESP32 offline', ChipKind.bad)
+        ? ('connEspOff', ChipKind.bad)
         : !f.fault.ok
-        ? ('Live, sensor fault', ChipKind.warn)
-        : (f.owner ? 'Live, simulating here' : (f.deviceSource == 'esp32' ? 'Live, ESP32' : 'Live, simulated ESP32'), ChipKind.ok);
-    final chip = StatusChip(f.connecting ? 'Connecting' : text, kind: kind);
+        ? ('connFault', ChipKind.warn)
+        : (f.owner ? 'connSimHere' : (f.deviceSource == 'esp32' ? 'connEsp' : 'connSim'), ChipKind.ok);
+    final chip = StatusChip(tr(lang, f.connecting ? 'connConnecting' : key), kind: kind);
     if (f.live || !f.booted) return chip;
     // Offline: tap to see why and try again.
     return InkWell(
@@ -156,19 +160,16 @@ class ConnChip extends StatelessWidget {
       onTap: () => showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
-          title: const Text('Not connected to Firebase'),
-          content: Text(
-            'The app is running the offline demo: the simulator runs on this device and nothing is synced.\n\n'
-            'Reason: ${f.cloudError ?? 'unknown'}',
-          ),
+          title: Text(tr(lang, 'offTitle')),
+          content: Text(tr(lang, 'offBody', {'reason': f.cloudErrorText(lang)})),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Close')),
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(tr(lang, 'close'))),
             FilledButton(
               onPressed: () {
                 Navigator.pop(c);
                 f.retryCloud();
               },
-              child: const Text('Retry'),
+              child: Text(tr(lang, 'retry')),
             ),
           ],
         ),
