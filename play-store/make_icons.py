@@ -7,11 +7,12 @@ Writes:
   flutter_app/android/app/src/main/res/mipmap-*/ic_launcher_monochrome.png (themed icons)
   flutter_app/web/icons/*.png, flutter_app/web/favicon.png
   play-store/art/icon-512.png  (Play listing icon, 512 x 512, no transparency)
+  play-store/art/feature-graphic.png  (Play feature graphic, 1024 x 500)
 """
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 PAPER = (245, 241, 234)
@@ -104,6 +105,28 @@ def save(im, path, size, rgb=False):
     out.save(path, optimize=True)
 
 
+def feature_graphic():
+    """1024 x 500 banner: the motif on the left, the name and what it does on the right."""
+    w, h, k = 1024, 500, 2  # drawn at 2x, then scaled down
+    im = Image.new('RGB', (w * k, h * k), PAPER)
+    d = ImageDraw.Draw(im)
+    m = motif(0.9).resize((400 * k, 400 * k), Image.LANCZOS)
+    im.paste(m, (40 * k, 50 * k), m)
+    fonts = ROOT / 'flutter_app/assets/fonts'
+    x, room = 470 * k, (1024 - 470 - 50) * k
+    size = 86
+    while ImageFont.truetype(str(fonts / 'RedHatDisplay-SemiBold.ttf'), size * k).getlength('Smart Farming') > room:
+        size -= 2
+    title = ImageFont.truetype(str(fonts / 'RedHatDisplay-SemiBold.ttf'), size * k)
+    body = ImageFont.truetype(str(fonts / 'RedHatText-Medium.ttf'), 32 * k)
+    d.text((x, 150 * k), 'Smart Farming', font=title, fill=INK)
+    d.rectangle([x, 262 * k, x + 120 * k, 270 * k], fill=ACCENT)
+    for i, line in enumerate(('Soil moisture and automatic', 'irrigation, leaf disease check')):
+        d.text((x, (296 + i * 46) * k), line, font=body, fill=(88, 81, 76))
+    out = ROOT / 'play-store/art/feature-graphic.png'
+    im.resize((w, h), Image.LANCZOS).save(out, optimize=True)
+
+
 def main():
     full = square(PAPER, 0.78)
     rounded = square(PAPER, 0.74, round_corners=True)
@@ -121,6 +144,7 @@ def main():
     save(maskable, 'flutter_app/web/icons/Icon-maskable-192.png', 192, rgb=True)
     save(full, 'flutter_app/web/favicon.png', 32, rgb=True)
     save(full, 'play-store/art/icon-512.png', 512, rgb=True)
+    feature_graphic()
 
 
 if __name__ == '__main__':
