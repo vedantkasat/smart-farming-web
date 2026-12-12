@@ -13,13 +13,13 @@ The Stage-I report is the source of truth. When code and report disagree, follow
 - `flutter_app/`: the Flutter app (Android + web), a full port of `index.html`. `assets/model` links to `model/`. Firebase sync and the simulator are in `lib/data/farm.dart`.
 - `model/leaf.tflite`: the same model for Android (made by `training/tfjs_to_tflite.py`).
 - `training/`: scripts that trained and converted the model (MobileNetV2 frozen + softmax head, PlantVillage colour, ≤320 images per class, 70/15/15 split, seed 42). `train_local.py` retrains on a laptop and exports for both apps (see `training/README.md`).
-- `firebase/database.rules.json`: Realtime Database rules (already published).
+- `firebase/database.rules.json`: Realtime Database rules. Only signed-in accounts listed under `members/{uid}: true` can read or write; pump commands must be ON, OFF or AUTO. The members list is edited by hand in the Firebase console.
 - `i18n/strings.json`: every word both apps show, in English, Hindi and Marathi. Edit it, then run `python3 i18n/build.py`, which checks it and writes it into `index.html` (between `I18N:BEGIN` and `I18N:END`) and `flutter_app/lib/i18n_strings.dart`. `python3 i18n/build.py --check` fails if either is out of date. Firebase records stay in English; both apps translate alerts, pump runs and fault messages when they show them, so keep the English wording in `farm.dart` and `index.html` in step with `fromEnglish` in the JSON. Hindi and Marathi use Noto Sans Devanagari (bundled in the Flutter app, Google Fonts on the web).
 - The design follows the "Hallmark" Furrow theme (warm paper, ink rules, one tangerine accent, Red Hat fonts). Keep that look.
 
 ## Firebase
 
-Project `smart-farming-app-49954`, Realtime Database in `asia-southeast1`, anonymous sign-in enabled. The web API key is public by design and restricted to 6 Firebase APIs. `vedantkasat.github.io` is an authorised domain.
+Project `smart-farming-app-49954`, Realtime Database in `asia-southeast1`. Both apps have a **Team sign-in** (Email/Password) that stays signed in between visits; anyone not signed in gets an anonymous session, which the rules turn away, so they see the offline demo. In the Flutter app the sign-in is in `lib/data/farm.dart` (`signIn`, `signOut`, `_initCloud`) and `lib/widgets/sign_in.dart`. The web API key is public by design and restricted to 6 Firebase APIs. `vedantkasat.github.io` is an authorised domain.
 
 Data contract (report Table 7.1). Change it here first, then in the app and the firmware:
 
@@ -58,7 +58,7 @@ Until the hardware exists, one open copy of the app acts as a **simulated ESP32*
 
 1. Flutter app built in `flutter_app/` (Android + web). Android app is registered in Firebase (App ID in `lib/firebase_options.dart`). CI publishes the APK as the `apk-latest` pre-release. Both apps are live (web root and `/app/`); keep them in step until the team retires `index.html`.
 2. ESP32 firmware (when hardware is finalised): follow the data contract, set `device.source = "esp32"`, use NTP time, enforce max run in manual mode too.
-3. Replace anonymous sign-in with email login for the team before a real pump is connected.
+3. Team email sign-in is in both apps. In the Firebase console: turn on Email/Password, add the team and ESP32 accounts, list their UIDs under `members`, publish the rules, then turn anonymous sign-in off.
 4. Field-test the disease model on the team's own leaf photos (the guide requires it). Fine-tune MobileNetV2 for longer on a Colab GPU to approach the published ~98%.
 5. Disease detection must cover more crops than tomato; the web model already has tomato, potato, maize, grape and bell pepper.
 

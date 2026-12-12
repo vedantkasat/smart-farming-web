@@ -26,7 +26,7 @@ Every screen works in English, Hindi and Marathi, including alerts, the pump log
 
 ## Firebase (report Table 7.1)
 
-Project `smart-farming-app-49954`, Realtime Database in `asia-southeast1`, anonymous sign-in, rules in `firebase/database.rules.json`.
+Project `smart-farming-app-49954`, Realtime Database in `asia-southeast1`, rules in `firebase/database.rules.json`. Only team accounts on the `members` list get live data; both apps have a **Team sign-in** (Email/Password), and everyone else sees the offline demo.
 
 | Path | Written by | Fields |
 |---|---|---|

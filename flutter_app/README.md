@@ -39,6 +39,15 @@ For the Play Store, make a real upload key and keep it in a GitHub secret.
 The Android app (`com.aissmsioit.b18.smartfarming`) is registered in Firebase and its App ID is in `FirebaseConfig.androidAppId`.
 If Firebase can't be reached, the app falls back to the **offline demo** and the chip in the top bar says so.
 
+**Team sign-in.** The database rules let in only accounts listed under `members/` (see `../firebase/database.rules.json`).
+Like the web app, the app has a Team sign-in with Email/Password: a button in the top bar on screens 480 px and wider,
+and on phones in the connection chip (tap **Offline demo**, then **Team sign-in**; when live, tap the chip to see the account or sign out).
+The account stays signed in between launches. Not signed in, or signed in with an account that is not on the list,
+the app runs the offline demo and the chip's dialog says which of the two it is.
+
+To try it against local Firebase emulators (Auth on 9099, Database on 9000) instead of the real project:
+`flutter run -d chrome --dart-define=FIREBASE_EMULATOR=127.0.0.1`.
+
 Data contract: see `CLAUDE.md` / report Table 7.1. All reads and writes are in `lib/data/farm.dart`.
 
 ## How the parts fit
