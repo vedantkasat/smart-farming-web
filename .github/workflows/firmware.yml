@@ -1,0 +1,56 @@
+name: ESP32 firmware
+
+on:
+  push:
+    paths: ['firmware/**', 'firebase/database.rules.json', '.github/workflows/firmware.yml']
+  pull_request:
+    paths: ['firmware/**', 'firebase/database.rules.json']
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: Logic and alert tests (PC)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C firmware/test/host test
+      - name: Same tests with AddressSanitizer and UBSan
+        run: make -C firmware/test/host asan
+
+  emulator:
+    name: Firebase sync against the security rules (emulators)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install -g firebase-tools@13
+      - run: firmware/test/emulator/run.sh
+
+  build:
+    name: Compile for ESP32
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio==6.2.0
+      # No secrets.h in the repo: this builds with the empty template, which
+      # proves the code compiles; a real unit needs firmware/src/secrets.h.
+      - run: pio run -d firmware
+      - name: Flash and RAM use
+        run: pio run -d firmware -t size | tail -n 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esp32-firmware
+          path: firmware/.pio/build/esp32dev/firmware.bin
