@@ -23,7 +23,14 @@ if [ -z "$target" ] || [ "$target" -lt "$MIN_TARGET" ]; then echo "FAIL: targetS
 if [ "$dbg" = "true" ]; then echo "FAIL: bundle is debuggable"; fail=1; fi
 
 echo "== Permissions"
-bt dump manifest --bundle "$AAB" | grep -o 'uses-permission[^>]*android:name="[^"]*"' | sed 's/.*android:name=/  /' | sort -u || echo '  (none)'
+# Permissions the app is known to need (Firebase and AndroidX add the last three). A new one
+# fails the check, so the Data safety answers and privacy.html get a look first.
+allowed="android.permission.INTERNET android.permission.ACCESS_NETWORK_STATE
+  com.google.android.providers.gsf.permission.READ_GSERVICES $pkg.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+perms=$(bt dump manifest --bundle "$AAB" | grep -oE '<uses-permission[^>]*android:name="[^"]*"' | sed -E 's/.*android:name="([^"]*)"/\1/' | sort -u || true)
+for p in $perms; do
+  if grep -qwF -- "$p" <<<"$allowed"; then echo "  $p"; else echo "FAIL: unexpected permission $p (check play-store/data-safety.md, then allow it here)"; fail=1; fi
+done
 
 echo "== 16 KB page alignment"
 bt dump config --bundle "$AAB" | grep -i -A2 'alignment' || echo "  (no alignment entry in BundleConfig)"
@@ -48,7 +55,9 @@ done
 for f in leaf.tflite labels.json libtensorflowlite_jni.so libflutter.so libapp.so; do
   if grep -q "/$f\$" <<<"$listing"; then echo "  $f present: ok"; else echo "FAIL: $f missing"; fail=1; fi
 done
-grep -E 'BUNDLE-METADATA/.*(mapping|native)' <<<"$listing" | awk '{print "  debug info: "$4}' || echo "  (no R8 mapping / native symbols in BUNDLE-METADATA)"
+if grep -q 'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map' <<<"$listing"; then echo "  R8 mapping for Play crash reports: ok"; else echo "  NOTE: no R8 mapping in the bundle"; fi
+nsym=$(grep -c 'BUNDLE-METADATA/com.android.tools.build.debugsymbols/' <<<"$listing" || true)
+echo "  native debug symbol files for Play crash reports: $nsym"
 
 echo "== Signing"
 signer=$(keytool -printcert -jarfile "$AAB" 2>/dev/null | grep -m1 'Owner:' || true)
