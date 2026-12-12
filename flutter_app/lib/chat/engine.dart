@@ -383,7 +383,8 @@ ChatAnswer chatAnswer(ChatSnap s, String q, String? prev, {String? force}) {
         } else {
           out.add(T('cPumpOffLast', {'ago': ago(r.t), 'dur': n(r.dur)}));
           if (r.mode == 'Auto' && r.sm != null) {
-            out.add(T('cRunStartAuto', {'sm': n(r.sm!)}));
+            // The ESP32 starts early when the soil is drying fast, so the run began above the dry limit.
+            out.add(T(r.sm! > s.dry + 0.05 ? 'cRunStartEarly' : 'cRunStartAuto', {'sm': n(r.sm!)}));
           } else if (r.mode == 'Manual') {
             out.add(T('cRunStartManual'));
           }

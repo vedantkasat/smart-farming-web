@@ -424,6 +424,24 @@
    "text": "The field sensor reads 36.1 °C and 84% humidity. That is hot, so the soil will dry faster than usual. High humidity helps leaf diseases such as blight spread. Keep the leaves dry and water at the roots."
   },
   {
+   "snap": "early_start",
+   "q": "Why did the pump turn on?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "en",
+   "text": "The pump is off now. It last ran 50 min ago, for 14 min. Auto started it early, at 21%, because the soil was drying fast. It stopped when the soil reached field capacity. In Auto it starts again at 19.8%; moisture is 24.6% now."
+  },
+  {
+   "snap": "early_start",
+   "q": "Any alerts?",
+   "prev": null,
+   "intent": "alerts",
+   "topic": "alerts",
+   "lang": "en",
+   "text": "Unread alerts: 2. The latest, 50 min ago: Pump ON, Auto, moisture 21.0%, drying fast."
+  },
+  {
    "snap": "normal",
    "q": "why?",
    "prev": "disease",
@@ -622,6 +640,15 @@
    "text": "हां, मिट्टी सूखी है: 19.5% सूखे की सीमा 19.8% पर या उससे नीचे है। ऑटो में पंप अगली रीडिंग पर अपने आप चालू हो जाएगा।"
   },
   {
+   "snap": "early_start",
+   "q": "पंप क्यों चालू हुआ?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "hi",
+   "text": "पंप अभी बंद है। यह आखिरी बार 50 मिनट पहले चला, 14 मिनट। मिट्टी तेज़ी से सूख रही थी, इसलिए ऑटो ने इसे पहले ही 21% पर चालू कर दिया। मिट्टी में पूरी नमी होने पर यह बंद हुआ। ऑटो में यह 19.8% पर फिर चालू होगा; अभी नमी 24.6% है।"
+  },
+  {
    "snap": "fault_nodata",
    "q": "क्या अभी सिंचाई करूं?",
    "prev": null,
@@ -746,6 +773,15 @@
    "topic": "irrigate",
    "lang": "mr",
    "text": "हो, माती कोरडी आहे: 19.5% हा कोरडेपणाच्या मर्यादेवर (19.8%) किंवा त्याखाली आहे. ऑटोमध्ये पंप पुढच्या नोंदीला आपोआप सुरू होईल."
+  },
+  {
+   "snap": "early_start",
+   "q": "पंप का सुरू झाला?",
+   "prev": null,
+   "intent": "pump",
+   "topic": "pump",
+   "lang": "mr",
+   "text": "पंप आत्ता बंद आहे. तो शेवटचा 50 मिनिटांपूर्वी चालला, 14 मिनिटे. माती वेगाने कोरडी होत होती, म्हणून ऑटोने तो आधीच 21% वर सुरू केला. मातीत पूर्ण ओलावा आल्यावर तो बंद झाला. ऑटोमध्ये तो 19.8% वर पुन्हा सुरू होईल; आत्ता ओलावा 24.6% आहे."
   },
   {
    "snap": "normal_mr",

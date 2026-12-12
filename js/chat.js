@@ -105,7 +105,7 @@ function chatAnswer(s,q,prev,I,force){
       else{const r=(s.runs||[])[0];
         if(!r)out.push(T('cPumpOffNone'));
         else{out.push(T('cPumpOffLast',{ago:ago(r.t),dur:r.dur}));
-          if(r.mode==='Auto'&&Number.isFinite(r.sm))out.push(T('cRunStartAuto',{sm:n(r.sm)}));
+          if(r.mode==='Auto'&&Number.isFinite(r.sm))out.push(T(r.sm>s.dry+0.05?'cRunStartEarly':'cRunStartAuto',{sm:n(r.sm)}));
           else if(r.mode==='Manual')out.push(T('cRunStartManual'));
           const stop=CHAT_STOP[r.why]||(r.why?'':'cStopHand');if(stop)out.push(T(stop))}
         if(!f.ok)out.push(T('cPumpBlocked',{msg:fmsg()}));

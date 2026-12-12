@@ -2041,6 +2041,163 @@
     "time": 1765523700000
    }
   },
+  "early_start": {
+   "lang": "en",
+   "now": 1765526400000,
+   "soil": 24.6,
+   "temp": 31.2,
+   "hum": 58,
+   "ts": 1765526340000,
+   "dry": 19.8,
+   "stop": 25,
+   "fc": 25,
+   "wp": 12,
+   "p": 0.4,
+   "sens": false,
+   "crop": "cropTomato",
+   "stage": "stageVegetative",
+   "soilLine": "soilLineLoam",
+   "loc": "Pune",
+   "pump": false,
+   "mode": "auto",
+   "runMin": 0,
+   "maxRun": 30,
+   "fault": {
+    "ok": true,
+    "code": null,
+    "msg": "All readings normal"
+   },
+   "conn": "connSim",
+   "runs": [
+    {
+     "t": 1765523400000,
+     "dur": 14,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 21.0
+    },
+    {
+     "t": 1765515000000,
+     "dur": 18,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.6
+    },
+    {
+     "t": 1765489800000,
+     "dur": 22,
+     "mode": "Auto",
+     "why": "field capacity reached",
+     "sm": 19.7
+    },
+    {
+     "t": 1765424400000,
+     "dur": 30,
+     "mode": "Manual",
+     "why": "maximum run time",
+     "sm": 18.9
+    }
+   ],
+   "alerts": [
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.0%, field capacity reached",
+     "time": 1765524240000,
+     "ack": true
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 21.0%, drying fast",
+     "time": 1765523400000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump OFF",
+     "message": "Moisture 25.1%, field capacity reached",
+     "time": 1765516080000,
+     "ack": false
+    },
+    {
+     "type": "pump",
+     "title": "Pump ON",
+     "message": "Auto, moisture 19.6%",
+     "time": 1765515000000,
+     "ack": true
+    },
+    {
+     "type": "dry",
+     "title": "Dry soil",
+     "message": "Moisture 19.6% reached the dry limit of 19.8%.",
+     "time": 1765515000000,
+     "ack": true
+    }
+   ],
+   "hist": [
+    {
+     "m": 23.0,
+     "p": false
+    },
+    {
+     "m": 23.1,
+     "p": false
+    },
+    {
+     "m": 23.3,
+     "p": false
+    },
+    {
+     "m": 23.4,
+     "p": false
+    },
+    {
+     "m": 23.5,
+     "p": false
+    },
+    {
+     "m": 23.7,
+     "p": false
+    },
+    {
+     "m": 23.8,
+     "p": false
+    },
+    {
+     "m": 23.9,
+     "p": false
+    },
+    {
+     "m": 24.1,
+     "p": false
+    },
+    {
+     "m": 24.2,
+     "p": false
+    },
+    {
+     "m": 24.3,
+     "p": false
+    },
+    {
+     "m": 24.5,
+     "p": false
+    },
+    {
+     "m": 24.6,
+     "p": false
+    }
+   ],
+   "scan": {
+    "crop": "cropTomato",
+    "disease": "disEarlyBlight",
+    "adv": "advTomatoEarly",
+    "confidence": 0.91,
+    "accepted": true,
+    "time": 1765523700000
+   }
+  },
   "normal_hi": {
    "lang": "hi",
    "now": 1765526400000,
@@ -2687,6 +2844,16 @@
    "prev": null
   },
   {
+   "snap": "early_start",
+   "q": "Why did the pump turn on?",
+   "prev": null
+  },
+  {
+   "snap": "early_start",
+   "q": "Any alerts?",
+   "prev": null
+  },
+  {
    "snap": "normal",
    "q": "why?",
    "prev": "disease"
@@ -2797,6 +2964,11 @@
    "prev": null
   },
   {
+   "snap": "early_start",
+   "q": "पंप क्यों चालू हुआ?",
+   "prev": null
+  },
+  {
    "snap": "fault_nodata",
    "q": "क्या अभी सिंचाई करूं?",
    "prev": null
@@ -2864,6 +3036,11 @@
   {
    "snap": "dry_mr",
    "q": "पाणी द्यायचे का?",
+   "prev": null
+  },
+  {
+   "snap": "early_start",
+   "q": "पंप का सुरू झाला?",
    "prev": null
   },
   {
