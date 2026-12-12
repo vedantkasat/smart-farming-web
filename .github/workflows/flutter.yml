@@ -29,38 +29,43 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      # Keep one signing key across builds, so a new APK installs over the old one.
-      # (The release build is signed with the debug key; Gradle creates it on the first run.)
+      # Every APK we hand out must carry the same key, or phones refuse the update.
+      # With the four SF_RELEASE_* repository secrets (play-store/RELEASE.md) the APK and
+      # the bundle are signed with the app's release key. Without them, with the debug
+      # key, which Gradle makes on the first run and the cache keeps between runs.
       - uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-v1
-      - name: Android APK
-        run: flutter build apk --release
-      # The bundle for Google Play. Dart code is obfuscated; its symbols go in an
-      # artifact so crash reports can be read. It is signed with the upload key when
-      # the four SF_UPLOAD_* repository secrets exist (play-store/RELEASE.md), and
-      # with the debug key otherwise (fine for these checks, refused by Play).
-      - name: Upload key from repository secrets
+      - name: Release key from repository secrets
         env:
-          KEYSTORE_B64: ${{ secrets.SF_UPLOAD_KEYSTORE_BASE64 }}
+          KEYSTORE_B64: ${{ secrets.SF_RELEASE_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
-            echo "SF_UPLOAD_STORE_FILE=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
-            echo "Signing the bundle with the upload key."
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release-keystore.jks"
+            echo "SF_RELEASE_STORE_FILE=$RUNNER_TEMP/release-keystore.jks" >> "$GITHUB_ENV"
+            echo "Signing with the release key."
           else
-            echo "No SF_UPLOAD_KEYSTORE_BASE64 secret: the bundle is signed with the debug key."
+            echo "No SF_RELEASE_KEYSTORE_BASE64 secret: signing with the debug key."
           fi
-      - name: Android app bundle (Google Play)
+      - name: Android APK
         env:
-          SF_UPLOAD_STORE_PASSWORD: ${{ secrets.SF_UPLOAD_STORE_PASSWORD }}
-          SF_UPLOAD_KEY_ALIAS: ${{ secrets.SF_UPLOAD_KEY_ALIAS }}
-          SF_UPLOAD_KEY_PASSWORD: ${{ secrets.SF_UPLOAD_KEY_PASSWORD }}
+          SF_RELEASE_STORE_PASSWORD: ${{ secrets.SF_RELEASE_STORE_PASSWORD }}
+          SF_RELEASE_KEY_ALIAS: ${{ secrets.SF_RELEASE_KEY_ALIAS }}
+          SF_RELEASE_KEY_PASSWORD: ${{ secrets.SF_RELEASE_KEY_PASSWORD }}
+        run: flutter build apk --release
+      # The bundle Google Play would take, built and checked against Play's rules so the
+      # app stays ready for the store. Dart code is obfuscated; its symbols are kept in
+      # an artifact so crash reports can be read.
+      - name: Android app bundle (for Google Play, later)
+        env:
+          SF_RELEASE_STORE_PASSWORD: ${{ secrets.SF_RELEASE_STORE_PASSWORD }}
+          SF_RELEASE_KEY_ALIAS: ${{ secrets.SF_RELEASE_KEY_ALIAS }}
+          SF_RELEASE_KEY_PASSWORD: ${{ secrets.SF_RELEASE_KEY_PASSWORD }}
         run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
-      - name: Remove the upload key from the runner
+      - name: Remove the release key from the runner
         if: always()
-        run: rm -f "$RUNNER_TEMP/upload-keystore.jks"
+        run: rm -f "$RUNNER_TEMP/release-keystore.jks"
       - name: Check the bundle against Google Play's rules
         env:
           GH_TOKEN: ${{ github.token }}
@@ -103,7 +108,8 @@ jobs:
           prerelease: true
           target_commitish: ${{ github.sha }}
           body: |
-            Test build of the Flutter app from `${{ github.ref_name }}` (${{ github.sha }}).
+            Test build of the Flutter app from `${{ github.ref_name }}` (${{ github.sha }}), for the team.
+            Releases for everyone else are the numbered ones on the Releases page.
             On the phone: download app-release.apk, open it, allow "install unknown apps" for your browser.
           files: flutter_app/build/app/outputs/flutter-apk/app-release.apk
 

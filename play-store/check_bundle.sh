@@ -62,7 +62,7 @@ echo "  native debug symbol files for Play crash reports: $nsym"
 echo "== Signing"
 signer=$(keytool -printcert -jarfile "$AAB" 2>/dev/null | grep -m1 'Owner:' || true)
 echo "  ${signer:-unsigned}"
-if grep -q 'CN=Android Debug' <<<"$signer"; then echo "  NOTE: signed with the debug key; Google Play needs the upload key"; fi
+if grep -q 'CN=Android Debug' <<<"$signer"; then echo "  NOTE: signed with the debug key; Google Play needs the release key"; fi
 
 echo "== Download size from Google Play (per device, compressed)"
 keytool -genkeypair -keystore "$tmp/size.jks" -storepass sizecheck -keypass sizecheck -alias s \

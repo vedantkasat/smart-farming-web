@@ -3,8 +3,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 /// Firebase App Check on Android: every call to the database and to Gemini
-/// (Firebase AI Logic) carries a token proving it comes from this app, as
-/// installed from Google Play. Release builds use Play Integrity; debug builds
+/// (Firebase AI Logic) carries a token proving it comes from this app on a real
+/// phone. Release builds use Play Integrity, which is free and also works for an
+/// APK installed from GitHub once the Firebase console stops asking for a Play
+/// install (play-store/RELEASE.md); debug builds
 /// use the debug provider (its token is printed in the log, to register in the
 /// Firebase console).
 ///

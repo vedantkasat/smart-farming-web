@@ -29,9 +29,8 @@ Build an APK to share with the team: `flutter build apk --release` → `build/ap
 On-phone tests and the store screenshots (a phone or emulator connected): `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart`.
 Live web version: https://vedantkasat.github.io/smart-farming-web/app/ (deployed by `.github/workflows/pages.yml` on every push to `main`).
 GitHub Actions (`.github/workflows/flutter.yml`) also builds the APK, the Google Play bundle and the web app on every push that touches the app or the model, checks the bundle against Play's rules, and runs the app on an Android emulator; download the results from the run's **Artifacts**.
-The release build is signed with a debug key that CI keeps in its cache, so each new APK from `main` installs over the last one.
-If that cache ever expires (7 days without a build), Android will say "App not installed": uninstall the old app once and install the new one.
-The Play bundle is signed with the upload key from `android/key.properties` or the `SF_UPLOAD_*` secrets: see `../play-store/RELEASE.md`. Release builds are shrunk and obfuscated (R8, `--obfuscate`).
+Release builds are signed with the app's release key from `android/key.properties` or the `SF_RELEASE_*` secrets, so every APK installs over the last one. Until those secrets exist, CI signs with a debug key kept in its cache; if that cache expires (7 days without a build), Android says "App not installed": uninstall the old app once.
+Numbered releases for everyone (one APK per phone type) come from pushing a `v<version>` tag: see `../play-store/RELEASE.md`. Release builds are shrunk and obfuscated (R8, `--obfuscate` for the bundle and the numbered releases).
 
 ## Firebase
 

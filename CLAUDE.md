@@ -66,5 +66,5 @@ Until the hardware exists, one open copy of the app acts as a **simulated ESP32*
 ## Working style
 
 - Vedant prefers things built right away; changes come later.
-- Google Play: `play-store/RELEASE.md` has the release steps, `play-store/data-safety.md` the form answers (update it when the app starts sending new data), `privacy.html` the privacy policy. CI builds the Play bundle and checks it (`play-store/check_bundle.sh`). Never commit the upload keystore or its passwords.
+- Releases: free signed APKs on GitHub Releases from a `v<version>` tag (`.github/workflows/android-release.yml`); Google Play is optional and later. `play-store/RELEASE.md` has the release steps, `play-store/data-safety.md` the form answers (update it when the app starts sending new data), `privacy.html` the privacy policy. CI builds the Play bundle and checks it (`play-store/check_bundle.sh`). Never commit the release keystore or its passwords (CI reads the `SF_RELEASE_*` secrets).
 - Keep commits small and describe them plainly. Don't commit service-account keys or other secrets.
