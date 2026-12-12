@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#F5F1EA",
     "theme_color": "#FC6B33",
-    "description": "Crop monitoring and irrigation, Group B-18",
+    "description": "Crop monitoring and irrigation",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

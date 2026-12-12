@@ -8,7 +8,7 @@ L = {
     name='English (India), en-IN',
     title='Smart Farming: Irrigation',
     short='Soil moisture, automatic pump control and leaf disease checks for your field.',
-    full='''Smart Farming watches your field's soil moisture and runs the irrigation pump for you. It works with the Group B-18 ESP32 field controller, and it has an offline demo that runs without any hardware.
+    full='''Smart Farming watches your field's soil moisture and runs the irrigation pump for you. It works with the project's ESP32 field controller, and it has an offline demo that runs without any hardware.
 
 What it does
 • Dashboard: soil moisture, temperature, humidity and the pump, live, with the dry limit for your crop.
@@ -21,7 +21,7 @@ What it does
 • English, Hindi and Marathi everywhere, including alerts and chat.
 
 About the project
-Smart Farming is a final-year engineering project by Group B-18 at AISSMS Institute of Information Technology, Pune. Live farm data is for team accounts. Everyone else can use the whole app in the offline demo.
+Smart Farming is a final-year engineering project at AISSMS Institute of Information Technology, Pune. Live farm data is for team accounts. Everyone else can use the whole app in the offline demo.
 
 Leaf check results come from a machine learning model and can be wrong. Confirm a disease with your local Krishi Vigyan Kendra (KVK) before any treatment.''',
   ),
@@ -29,7 +29,7 @@ Leaf check results come from a machine learning model and can be wrong. Confirm 
     name='Hindi, hi-IN',
     title='स्मार्ट खेती: सिंचाई',
     short='आपके खेत की मिट्टी की नमी, अपने आप चलने वाला पंप और पत्तियों के रोग की जांच।',
-    full='''स्मार्ट खेती आपके खेत की मिट्टी की नमी देखती है और आपके लिए सिंचाई पंप चलाती है। यह ग्रुप B-18 के ESP32 फील्ड कंट्रोलर के साथ काम करती है, और इसमें एक ऑफ़लाइन डेमो भी है जो बिना किसी हार्डवेयर के चलता है।
+    full='''स्मार्ट खेती आपके खेत की मिट्टी की नमी देखती है और आपके लिए सिंचाई पंप चलाती है। यह प्रोजेक्ट के ESP32 फील्ड कंट्रोलर के साथ काम करती है, और इसमें एक ऑफ़लाइन डेमो भी है जो बिना किसी हार्डवेयर के चलता है।
 
 यह क्या करती है
 • डैशबोर्ड: मिट्टी की नमी, तापमान, आर्द्रता और पंप की स्थिति, लाइव, आपकी फसल की सूखी सीमा के साथ।
@@ -42,7 +42,7 @@ Leaf check results come from a machine learning model and can be wrong. Confirm 
 • हर जगह अंग्रेज़ी, हिंदी और मराठी, अलर्ट और चैट समेत।
 
 प्रोजेक्ट के बारे में
-स्मार्ट खेती AISSMS इंस्टीट्यूट ऑफ़ इन्फ़ॉर्मेशन टेक्नोलॉजी, पुणे के ग्रुप B-18 का अंतिम वर्ष का इंजीनियरिंग प्रोजेक्ट है। खेत का लाइव डेटा टीम खातों के लिए है। बाकी सभी ऑफ़लाइन डेमो में पूरा ऐप इस्तेमाल कर सकते हैं।
+स्मार्ट खेती AISSMS इंस्टीट्यूट ऑफ़ इन्फ़ॉर्मेशन टेक्नोलॉजी, पुणे का अंतिम वर्ष का इंजीनियरिंग प्रोजेक्ट है। खेत का लाइव डेटा टीम खातों के लिए है। बाकी सभी ऑफ़लाइन डेमो में पूरा ऐप इस्तेमाल कर सकते हैं।
 
 पत्ती जांच के नतीजे एक मशीन लर्निंग मॉडल से आते हैं और गलत हो सकते हैं। कोई भी इलाज करने से पहले रोग की पुष्टि अपने नज़दीकी कृषि विज्ञान केंद्र (KVK) से करें।''',
   ),
@@ -50,7 +50,7 @@ Leaf check results come from a machine learning model and can be wrong. Confirm 
     name='Marathi, mr-IN',
     title='स्मार्ट शेती: सिंचन',
     short='शेतातील मातीचा ओलावा, आपोआप चालणारा पंप आणि पानांवरील रोगांची तपासणी.',
-    full='''स्मार्ट शेती तुमच्या शेतातील मातीचा ओलावा पाहते आणि तुमच्यासाठी सिंचन पंप चालवते. ती गट B-18 च्या ESP32 फील्ड कंट्रोलरसोबत काम करते, आणि त्यात एक ऑफलाइन डेमोही आहे जो कोणत्याही हार्डवेअरशिवाय चालतो.
+    full='''स्मार्ट शेती तुमच्या शेतातील मातीचा ओलावा पाहते आणि तुमच्यासाठी सिंचन पंप चालवते. ती प्रकल्पाच्या ESP32 फील्ड कंट्रोलरसोबत काम करते, आणि त्यात एक ऑफलाइन डेमोही आहे जो कोणत्याही हार्डवेअरशिवाय चालतो.
 
 ती काय करते
 • डॅशबोर्ड: मातीचा ओलावा, तापमान, आर्द्रता आणि पंपाची स्थिती, लाइव्ह, तुमच्या पिकाच्या कोरड्या मर्यादेसह.
@@ -63,7 +63,7 @@ Leaf check results come from a machine learning model and can be wrong. Confirm 
 • सगळीकडे इंग्रजी, हिंदी आणि मराठी, अलर्ट आणि चॅटसह.
 
 प्रकल्पाविषयी
-स्मार्ट शेती हा AISSMS इन्स्टिट्यूट ऑफ इन्फॉर्मेशन टेक्नॉलॉजी, पुणे येथील गट B-18 चा अंतिम वर्षाचा अभियांत्रिकी प्रकल्प आहे. शेताची लाइव्ह माहिती टीम खात्यांसाठी आहे. इतर सर्वजण ऑफलाइन डेमोमध्ये संपूर्ण ॲप वापरू शकतात.
+स्मार्ट शेती हा AISSMS इन्स्टिट्यूट ऑफ इन्फॉर्मेशन टेक्नॉलॉजी, पुणे येथील अंतिम वर्षाचा अभियांत्रिकी प्रकल्प आहे. शेताची लाइव्ह माहिती टीम खात्यांसाठी आहे. इतर सर्वजण ऑफलाइन डेमोमध्ये संपूर्ण ॲप वापरू शकतात.
 
 पान तपासणीचे निकाल मशीन लर्निंग मॉडेलमधून येतात आणि चुकीचे असू शकतात. कोणताही उपचार करण्यापूर्वी रोगाची खात्री तुमच्या जवळच्या कृषी विज्ञान केंद्राकडून (KVK) करून घ्या.''',
   ),

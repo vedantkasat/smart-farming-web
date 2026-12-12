@@ -109,8 +109,6 @@ class ShellState extends State<Shell> {
           textBaseline: TextBaseline.alphabetic,
           children: [
             Flexible(child: Text(tr(farm.lang, 'appTitle'), overflow: TextOverflow.ellipsis, softWrap: false)),
-            const SizedBox(width: 8),
-            if (wide) Text(tr(farm.lang, 'group'), style: Furrow.body(13, color: Furrow.muted)),
           ],
         ),
         actions: [
