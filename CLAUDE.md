@@ -10,10 +10,10 @@ The Stage-I report is the source of truth. When code and report disagree, follow
 
 - `index.html`: the whole web app (HTML, CSS, JS in one file). No build step. Live on GitHub Pages at https://vedantkasat.github.io/smart-farming-web/. The Flutter web build is served at `/app/`. `.github/workflows/pages.yml` deploys both on every push to `main` (Pages source: GitHub Actions).
 - `model/`: leaf disease model for TensorFlow.js. `model.json` is the topology. `weights.json` holds base64 of the float16 weights, because the claude.ai artifact host can't serve `.bin`. `labels.json` lists the classes (23 in the shipped model); both apps take the leaf-check crop list and class count from it, so a retrained model needs no code change. Each label's crop, name and advice keys are under `diseases` in `i18n/strings.json` (all 38 PlantVillage classes are there); a label missing from it still works and shows its own English words. `metrics.json` has the measured results.
-- `flutter_app/`: the Flutter app (Android + web), a full port of `index.html`. `assets/model` links to `model/`. Firebase sync and the simulator are in `lib/data/farm.dart`.
+- `flutter_app/`: the Flutter app (Android + web), a full port of `index.html`. `assets/model` links to `model/` (Android bundles `leaf.tflite`, `labels.json`, `metrics.json`); `web/model/` links to `model/model.json` and `weights.json`, which only the web build serves. Firebase sync and the simulator are in `lib/data/farm.dart`.
 - `model/leaf.tflite`: the same model for Android (made by `training/tfjs_to_tflite.py`).
 - `training/`: scripts that trained and converted the model (MobileNetV2 frozen + softmax head, PlantVillage colour, ≤320 images per class, 70/15/15 split, seed 42). `train_local.py` retrains on a laptop and exports for both apps (see `training/README.md`).
-- `firebase/database.rules.json`: Realtime Database rules. Only signed-in accounts listed under `members/{uid}: true` can read or write; pump commands must be ON, OFF or AUTO. The members list is edited by hand in the Firebase console.
+- `firebase/database.rules.json`: Realtime Database rules. Only signed-in accounts listed under `members/{uid}: true` can read or write; pump commands must be ON, OFF or AUTO. The one exception is `aiReports/`: any signed-in app (anonymous too) can add a report, but not read, change or delete one. The members list is edited by hand in the Firebase console.
 - `i18n/strings.json`: every word both apps show, in English, Hindi and Marathi. Edit it, then run `python3 i18n/build.py`, which checks it and writes it into `index.html` (between `I18N:BEGIN` and `I18N:END`) and `flutter_app/lib/i18n_strings.dart`. `python3 i18n/build.py --check` fails if either is out of date. Firebase records stay in English; both apps translate alerts, pump runs and fault messages when they show them, so keep the English wording in `farm.dart` and `index.html` in step with `fromEnglish` in the JSON. Hindi and Marathi use Noto Sans Devanagari (bundled in the Flutter app, Google Fonts on the web).
 - The design follows the "Hallmark" Furrow theme (warm paper, ink rules, one tangerine accent, Red Hat fonts). Keep that look.
 
@@ -34,6 +34,7 @@ Data contract (report Table 7.1). Change it here first, then in the app and the 
 | `alerts/{key}` | ESP32, App | type, title, message, time, ack |
 | `disease/{push}` | App | class, crop, name, confidence, accepted, time |
 | `device` | ESP32 | heartbeat, firmware, rssi, source ("esp32" or "simulator"), fault |
+| `aiReports/{push}` | App | question, answer, lang, model, time ("Report this answer" in Ask an expert; Google Play requires it) |
 
 Until the hardware exists, one open copy of the app acts as a **simulated ESP32** and writes those paths. It steps aside when `device.source == "esp32"`.
 
@@ -65,4 +66,5 @@ Until the hardware exists, one open copy of the app acts as a **simulated ESP32*
 ## Working style
 
 - Vedant prefers things built right away; changes come later.
+- Google Play: `play-store/RELEASE.md` has the release steps, `play-store/data-safety.md` the form answers (update it when the app starts sending new data), `privacy.html` the privacy policy. CI builds the Play bundle and checks it (`play-store/check_bundle.sh`). Never commit the upload keystore or its passwords.
 - Keep commits small and describe them plainly. Don't commit service-account keys or other secrets.

@@ -38,7 +38,7 @@ jobs:
         run: |
           mkdir -p _site
           rsync -a --exclude '.git*' --exclude '_site' --exclude 'flutter_app' --exclude 'training' \
-                --exclude 'firebase' --exclude 'CLAUDE.md' ./ _site/
+                --exclude 'firebase' --exclude 'play-store' --exclude 'CLAUDE.md' ./ _site/
           cp -rL flutter_app/build/web _site/app   # -L: web/model/*.json are links to model/
           touch _site/.nojekyll
           du -sh _site
