@@ -5,8 +5,8 @@ import '../data/farm.dart';
 import '../i18n.dart';
 import '../theme.dart';
 
-/// Team sign-in, the same as the web app's: Email/Password for the Group
-/// B-18 accounts. The database rules let in only accounts on the members
+/// Team sign-in, the same as the web app's: Email/Password for the team
+/// accounts. The database rules let in only accounts on the members
 /// list, so without signing in the app runs the offline demo.
 ///
 /// Signed in, it shows the account and offers to sign out; otherwise it
