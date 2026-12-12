@@ -7,9 +7,10 @@ external JSPromise<JSAny?> _load(JSString base);
 @JS('leafModel.predict')
 external JSPromise<JSFloat32Array> _predict(JSUint8Array bytes);
 
-/// Model files are served from assets/assets/model/ in the web build.
+/// model.json and weights.json are served from web/model/ (links to the repo's
+/// model/ folder), next to index.html, so they stay out of the Android bundle.
 Future<void> load() async {
-  await _load('assets/assets/model/'.toJS).toDart;
+  await _load('model/'.toJS).toDart;
 }
 
 Future<List<double>> predict(Uint8List bytes) async {

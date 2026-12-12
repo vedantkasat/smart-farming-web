@@ -91,12 +91,13 @@ flutter:
           weight: 500
 
   # The leaf model lives in the repo's model/ folder (assets/model is a link to it).
+  # Android runs leaf.tflite. The web build runs the TensorFlow.js copy
+  # (model.json + weights.json), served from web/model/ (links to model/) so
+  # the Android app bundle does not carry those 6 MB.
   assets:
     - assets/model/labels.json
     - assets/model/metrics.json
     - assets/model/leaf.tflite
-    - assets/model/model.json
-    - assets/model/weights.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:
