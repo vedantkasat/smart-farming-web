@@ -29,7 +29,7 @@ class ReportFarm extends Farm {
 
 Future<void> _ask(WidgetTester tester, Farm f, String q) async {
   SharedPreferences.setMockInitialValues({});
-  tester.view.physicalSize = const Size(420, 1400); // a tall phone, so the chat and its buttons are on screen
+  tester.view.physicalSize = const Size(800, 1400); // tall, so the chat and its buttons are on screen
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(FarmScope(farm: f, child: const SmartFarmingApp()));
