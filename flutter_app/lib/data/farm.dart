@@ -9,6 +9,9 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../firebase_options.dart';
+import '../i18n.dart';
+import '../leaf/diseases.dart';
+import 'app_check.dart';
 import 'models.dart';
 import 'rules.dart';
 
@@ -59,7 +62,28 @@ class Farm extends ChangeNotifier {
 
   // ---- cloud ----
   bool booted = false, live = false, owner = false;
+
+  /// Why Firebase could not be reached, in English for the debug log.
   String? cloudError;
+
+  /// The same reason as translation keys, for the offline dialog: the stage
+  /// that failed (null when Firebase is not set up) and the raw error (null
+  /// when it timed out).
+  String? cloudErrorStage;
+  Object? cloudErrorRaw;
+
+  /// True when Firebase answered but the database rules turned this account
+  /// away: nobody is signed in, or the account is not on the `members` list.
+  bool cloudDenied = false;
+
+  /// The signed-in team account's email, or null when nobody is signed in
+  /// (an anonymous session counts as nobody).
+  String? account;
+  bool get signedIn => account != null;
+
+  /// Whether this platform can reach Firebase at all, so the app offers the
+  /// team sign-in. Tests override it.
+  bool get canSignIn => FirebaseConfig.current != null;
   final String me = List.generate(8, (_) => 'abcdefghijklmnopqrstuvwxyz0123456789'[Random().nextInt(36)]).join();
   Map dev = {};
   int _offset = 0;
@@ -85,21 +109,31 @@ class Farm extends ChangeNotifier {
     await _loadPrefs();
     live = await _initCloud();
     booted = true;
+    if (!live) {
+      _trueSoil ??= soil;
+      for (var i = 0; i < 8; i++) {
+        _tick(8);
+      }
+    }
+    _run();
+    notifyListeners();
+  }
+
+  /// Starts the 2 s loop: watch or simulate the live farm, or run the
+  /// offline demo and try Firebase again every minute.
+  void _run() {
+    _timer?.cancel();
     if (live) {
       _step();
       _timer = Timer.periodic(const Duration(seconds: 2), (_) => _step());
     } else {
       _trueSoil ??= soil;
-      for (var i = 0; i < 8; i++) {
-        _tick(8);
-      }
       var n = 0;
       _timer = Timer.periodic(const Duration(seconds: 2), (_) {
         _tick(speed);
         if (++n % 30 == 0) retryCloud(); // try Firebase again every minute
       });
     }
-    notifyListeners();
   }
 
   bool connecting = false;
@@ -111,14 +145,87 @@ class Farm extends ChangeNotifier {
     notifyListeners();
     final ok = await _initCloud();
     connecting = false;
-    if (ok) {
+    if (ok && !live) {
       live = true;
-      cloudError = null;
-      _timer?.cancel();
-      _step();
-      _timer = Timer.periodic(const Duration(seconds: 2), (_) => _step());
+      _run();
     }
     notifyListeners();
+  }
+
+  // ====================== team sign-in ======================
+  // The database rules (firebase/database.rules.json) let in only accounts
+  // listed under members/. Like the web app, a team account stays signed in
+  // between visits, and everyone else runs the offline demo.
+
+  /// Signs in with a team account and reconnects. Returns null when the
+  /// account signed in, or the translation key of the reason it did not.
+  /// Signing in does not by itself mean live data: an account that is not on
+  /// the members list is turned away, which [cloudErrorText] then explains.
+  Future<String?> signIn(String email, String password) async {
+    final FirebaseAuth auth;
+    try {
+      auth = await _auth();
+      await auth.signInWithEmailAndPassword(email: email.trim(), password: password).timeout(_wait);
+    } on FirebaseAuthException catch (e) {
+      return signInErrorKey(e.code);
+    } catch (e) {
+      debugPrint('Team sign-in failed: $e');
+      return 'loginFailed';
+    }
+    await _reconnect();
+    return null;
+  }
+
+  /// Signs the team account out. Without it the database turns the app away,
+  /// so it goes back to the offline demo.
+  Future<void> signOut() async {
+    try {
+      await (await _auth()).signOut();
+      account = null;
+    } catch (e) {
+      debugPrint('Sign-out failed: $e');
+    }
+    await _reconnect();
+  }
+
+  /// The message for a failed sign-in, the same three as the web app.
+  static String signInErrorKey(String code) {
+    // Codes come without the "auth/" prefix on Android and with it on some web builds.
+    final c = code.startsWith('auth/') ? code.substring(5) : code;
+    if (const {'invalid-credential', 'wrong-password', 'user-not-found', 'invalid-email'}.contains(c)) return 'loginBadCreds';
+    if (c == 'operation-not-allowed') return 'loginNotOn';
+    return 'loginFailed';
+  }
+
+  /// Drops the current connection and connects again as whoever is signed in
+  /// now. Data already on screen stays until the new connection replaces it.
+  Future<void> _reconnect() async {
+    // Let a retry that is already under way finish first, so the two never listen twice.
+    while (connecting) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    _timer?.cancel();
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _subs.clear();
+    if (live && !owner) _trueSoil = soil; // carry on the demo from the last live reading
+    live = false;
+    owner = false;
+    connecting = true;
+    notifyListeners();
+    live = await _initCloud();
+    connecting = false;
+    _run();
+    notifyListeners();
+  }
+
+  /// Why Firebase could not be reached, in [lang], for the offline dialog.
+  String cloudErrorText(String lang) {
+    if (cloudError == null) return tr(lang, 'unknown');
+    if (cloudDenied) return signedIn ? tr(lang, 'errNotMember', {'email': account}) : tr(lang, 'errNeedSignIn');
+    if (cloudErrorStage == null) return tr(lang, 'errNotSetUp');
+    return tr(lang, 'errFailedWhile', {'stage': tr(lang, cloudErrorStage!), 'err': cloudErrorRaw ?? tr(lang, 'errNoAnswer')});
   }
 
   @override
@@ -199,7 +306,7 @@ class Farm extends ChangeNotifier {
   void _alert(String type, String title, String message) {
     final a = FarmAlert(type: type, title: title, message: message, time: now());
     alerts.insert(0, a);
-    if (alerts.length > 50) alerts.removeLast();
+    if (alerts.length > alertLimit) alerts.removeLast();
     _out('a', a.toMap(), 50, 'alerts');
   }
 
@@ -377,13 +484,15 @@ class Farm extends ChangeNotifier {
   /// Saves a leaf check to disease/{push} and raises an alert when a disease is found.
   void recordScan(LeafScan s) {
     lastScan = s;
-    final sick = s.accepted && s.disease != 'Healthy';
-    final msg = '${s.crop}: ${s.disease}, ${(s.confidence * 100).toStringAsFixed(0)}% confidence';
+    // s.crop and s.disease are translation keys; Firebase records stay in English.
+    final crop = tr('en', s.crop), name = tr('en', s.disease);
+    final sick = s.accepted && s.disease != 'disHealthy';
+    final msg = '$crop: $name, ${(s.confidence * 100).toStringAsFixed(0)}% confidence';
     if (live) {
       _db!.child('disease').push().set({
         'class': s.label,
-        'crop': s.crop,
-        'name': s.disease,
+        'crop': crop,
+        'name': name,
         'confidence': double.parse(s.confidence.toStringAsFixed(3)),
         'accepted': s.accepted,
         'time': now(),
@@ -397,6 +506,28 @@ class Farm extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sends an "Ask an expert" answer that the user flagged to aiReports/ in
+  /// the database, for the team to review (Google Play requires apps with AI
+  /// answers to let users report them without leaving the app). Works for
+  /// anyone the app has signed in, members or not; the rules let them add a
+  /// report but not read any. Returns false when Firebase cannot be reached.
+  Future<bool> reportAnswer({required String question, required String answer, required String model}) async {
+    final db = _db;
+    if (db == null) return false;
+    String clip(String v, int n) => v.length <= n ? v : v.substring(0, n);
+    try {
+      await db
+          .child('aiReports')
+          .push()
+          .set({'question': clip(question, 2000), 'answer': clip(answer, 4000), 'lang': lang, 'model': model, 'time': now()})
+          .timeout(_wait);
+      return true;
+    } catch (e) {
+      debugPrint('Report not sent: $e');
+      return false;
+    }
+  }
+
   // ====================== Firebase ======================
   void _out(String k, Map<String, Object?> obj, int ring, String path) {
     if (!live || !owner) return;
@@ -406,31 +537,79 @@ class Farm extends ChangeNotifier {
     _q['$path/${s % ring}'] = obj;
   }
 
-  Future<bool> _initCloud() async {
+  static const _wait = Duration(seconds: 15);
+
+  /// Local Firebase emulators for testing, from
+  /// `--dart-define=FIREBASE_EMULATOR=host`. Empty in every normal build, so
+  /// the app talks to the real project.
+  static const _emulatorHost = String.fromEnvironment('FIREBASE_EMULATOR');
+  static bool _emulatorsSet = false;
+
+  /// Starts Firebase once and returns its sign-in service.
+  Future<FirebaseAuth> _auth() async {
     final opts = FirebaseConfig.current;
-    if (opts == null) {
+    if (opts == null) throw StateError('Firebase is not set up for this platform yet');
+    final fresh = Firebase.apps.isEmpty;
+    final app = fresh ? await Firebase.initializeApp(options: opts).timeout(_wait) : Firebase.app();
+    if (fresh) await activateAppCheck(app);
+    final auth = FirebaseAuth.instanceFor(app: app);
+    if (_emulatorHost.isNotEmpty && !_emulatorsSet) {
+      _emulatorsSet = true;
+      await auth.useAuthEmulator(_emulatorHost, 9099);
+      FirebaseDatabase.instanceFor(app: app, databaseURL: FirebaseConfig.databaseURL).useDatabaseEmulator(_emulatorHost, 9000);
+    }
+    return auth;
+  }
+
+  Future<bool> _initCloud() async {
+    if (FirebaseConfig.current == null) {
       cloudError = 'Firebase is not set up for this platform yet';
+      cloudErrorStage = null;
       return false;
     }
-    var stage = 'starting Firebase';
-    const wait = Duration(seconds: 15);
+    var stage = 'starting Firebase', stageKey = 'stageStart';
+    cloudDenied = false;
     try {
-      final app = Firebase.apps.isNotEmpty ? Firebase.app() : await Firebase.initializeApp(options: opts).timeout(wait);
-      stage = 'anonymous sign-in';
-      final auth = FirebaseAuth.instanceFor(app: app);
-      if (auth.currentUser == null) await auth.signInAnonymously().timeout(wait);
+      final auth = await _auth();
+      // A team account stays signed in between visits. Anyone else gets an
+      // anonymous session, which the database rules turn away, so the app
+      // falls back to the offline demo (the same as the web app).
+      stage = 'checking who is signed in';
+      stageKey = 'stageAuth';
+      await auth.authStateChanges().first.timeout(_wait);
+      if (auth.currentUser == null) {
+        stage = 'anonymous sign-in';
+        stageKey = 'stageAnon';
+        await auth.signInAnonymously().timeout(_wait);
+      }
+      final u = auth.currentUser;
+      account = u == null || u.isAnonymous ? null : (u.email ?? u.uid);
       stage = 'reading the database';
-      _db ??= FirebaseDatabase.instanceFor(app: app, databaseURL: FirebaseConfig.databaseURL).ref();
-      final d = await _db!.child('device').get().timeout(wait);
+      stageKey = 'stageRead';
+      _db ??= FirebaseDatabase.instanceFor(app: auth.app, databaseURL: FirebaseConfig.databaseURL).ref();
+      final d = await _db!.child('device').get().timeout(_wait);
       dev = (d.value as Map?) ?? {};
       _mergeSeq(dev['seq']);
       _listen();
+      cloudError = null;
       return true;
     } catch (e) {
-      cloudError = 'Failed while $stage: ${e is TimeoutException ? 'no answer in 15 s (check the internet connection)' : e}';
+      cloudDenied = stageKey == 'stageRead' && _isDenied(e);
+      cloudError = cloudDenied
+          ? (signedIn ? '$account is not on the members list' : 'Only team accounts can read the database; nobody is signed in')
+          : 'Failed while $stage: ${e is TimeoutException ? 'no answer in 15 s (check the internet connection)' : e}';
+      cloudErrorStage = stageKey;
+      cloudErrorRaw = e is TimeoutException ? null : e;
       debugPrint('Firebase not reachable, running the offline demo: $cloudError');
       return false;
     }
+  }
+
+  /// The database rules refused the read.
+  static bool _isDenied(Object e) {
+    if (e is FirebaseException && e.code == 'permission-denied') return true;
+    final s = '$e'.toLowerCase();
+    return s.contains('permission-denied') || s.contains('permission_denied') || s.contains('permission denied');
   }
 
   void _mergeSeq(Object? s) {
@@ -447,9 +626,23 @@ class Farm extends ChangeNotifier {
     return [];
   }
 
-  void _on(String path, void Function(Object? v) f) {
-    _subs.add(_db!.child(path).onValue.listen((e) => f(e.snapshot.value)));
+  void _on(String path, void Function(Object? v) f, {Query Function(DatabaseReference r)? query}) {
+    final ref = _db!.child(path);
+    // A listener the rules refuse (say, the account was taken off the members
+    // list) ends with an error; log it rather than crash.
+    _subs.add(
+      (query?.call(ref) ?? ref).onValue.listen(
+        (e) => f(e.snapshot.value),
+        onError: (Object e) => debugPrint('Firebase listener on $path stopped: $e'),
+      ),
+    );
   }
+
+  /// Alerts the app keeps and downloads: the newest 50 by time (needs
+  /// ".indexOn": ["time"] under alerts in the database rules). Disease alerts
+  /// are pushed and never overwritten, so without a limit every phone would
+  /// download the whole history on every change.
+  static const alertLimit = 50;
 
   void _listen() {
     _on('.info/serverTimeOffset', (v) => _offset = (v as num?)?.toInt() ?? 0);
@@ -501,7 +694,26 @@ class Farm extends ChangeNotifier {
       }
       alerts = out..sort((a, b) => b.time.compareTo(a.time));
       notifyListeners();
-    });
+    }, query: (r) => r.orderByChild('time').limitToLast(alertLimit));
+    // The latest leaf check from any phone or browser, so the chat everywhere
+    // knows it. Push keys sort by time, so this reads one record however long
+    // the list grows.
+    _on('disease', (v) {
+      final m = v is Map ? v.values.whereType<Map>().lastOrNull : null;
+      if (m == null || m['class'] == null) return;
+      final time = (m['time'] as num?)?.toInt() ?? 0;
+      if (lastScan != null && lastScan!.time >= time) return;
+      final d = describe('${m['class']}');
+      lastScan = LeafScan(
+        crop: d.$1,
+        disease: d.$2,
+        label: '${m['class']}',
+        confidence: (m['confidence'] as num?)?.toDouble() ?? 0,
+        accepted: m['accepted'] == true,
+        time: time,
+      );
+      notifyListeners();
+    }, query: (r) => r.orderByKey().limitToLast(1));
     _on('config', (v) {
       if (v is! Map) return;
       cfg.apply(v);

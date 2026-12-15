@@ -43,9 +43,16 @@ dependencies:
   shared_preferences: ^2.5.6
   tflite_flutter: ^0.12.1
   image: ^4.13.1
+  firebase_ai: ^5.2.0
+  firebase_app_check: ^0.5.2
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  # On-phone tests and Play Store screenshots (integration_test/, run in CI on an emulator).
+  integration_test:
+    sdk: flutter
+  flutter_driver:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -67,6 +74,7 @@ flutter:
   uses-material-design: true
 
   # Red Hat fonts, bundled so the app works without a font download (SIL OFL, assets/fonts/OFL.txt).
+  # Noto Sans Devanagari draws Hindi and Marathi, which Red Hat does not cover.
   fonts:
     - family: RedHatDisplay
       fonts:
@@ -82,14 +90,21 @@ flutter:
         - asset: assets/fonts/RedHatMono-Regular.ttf
         - asset: assets/fonts/RedHatMono-Medium.ttf
           weight: 500
+    - family: NotoSansDevanagari
+      fonts:
+        - asset: assets/fonts/NotoSansDevanagari-Regular.ttf
+        - asset: assets/fonts/NotoSansDevanagari-Medium.ttf
+          weight: 500
 
   # The leaf model lives in the repo's model/ folder (assets/model is a link to it).
+  # Android runs leaf.tflite. The web build runs the TensorFlow.js copy
+  # (model.json + weights.json), served from web/model/ (links to model/) so
+  # the Android app bundle does not carry those 6 MB.
   assets:
     - assets/model/labels.json
     - assets/model/metrics.json
+    - assets/model/metrics_web.json
     - assets/model/leaf.tflite
-    - assets/model/model.json
-    - assets/model/weights.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

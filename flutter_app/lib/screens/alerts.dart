@@ -6,10 +6,10 @@ import '../theme.dart';
 import '../widgets/common.dart';
 
 const _kinds = {
-  'dry': ('Dry soil', ChipKind.warn),
-  'pump': ('Pump', ChipKind.plain),
-  'fault': ('Fault', ChipKind.bad),
-  'disease': ('Disease', ChipKind.warn),
+  'dry': ('kindDry', ChipKind.warn),
+  'pump': ('kindPump', ChipKind.plain),
+  'fault': ('kindFault', ChipKind.bad),
+  'disease': ('kindDisease', ChipKind.warn),
 };
 
 class AlertsScreen extends StatelessWidget {
@@ -17,7 +17,7 @@ class AlertsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final f = FarmScope.of(context);
+    final f = FarmScope.of(context), lang = f.lang;
     final small = OutlinedButton.styleFrom(
       minimumSize: const Size(0, 36),
       textStyle: Furrow.body(13.5, weight: FontWeight.w500),
@@ -26,11 +26,11 @@ class AlertsScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ScreenHead(
-          tr(f.lang, 'alerts'),
+          tr(lang, 'alerts'),
           trailing: Wrap(
             spacing: 8,
             children: [
-              OutlinedButton(style: small, onPressed: f.alerts.isEmpty ? null : f.ackAll, child: const Text('Acknowledge all')),
+              OutlinedButton(style: small, onPressed: f.alerts.isEmpty ? null : f.ackAll, child: Text(tr(lang, 'ackAll'))),
               OutlinedButton(
                 style: small,
                 onPressed: f.alerts.isEmpty
@@ -39,17 +39,17 @@ class AlertsScreen extends StatelessWidget {
                         final ok = await showDialog<bool>(
                           context: context,
                           builder: (c) => AlertDialog(
-                            title: const Text('Clear all alerts?'),
-                            content: const Text('This removes every alert from Firebase for everyone.'),
+                            title: Text(tr(lang, 'clearTitle')),
+                            content: Text(tr(lang, 'clearBody')),
                             actions: [
-                              TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-                              FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Clear all')),
+                              TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr(lang, 'cancel'))),
+                              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr(lang, 'clearAll'))),
                             ],
                           ),
                         );
                         if (ok == true) f.clearAlerts();
                       },
-                child: const Text('Clear all'),
+                child: Text(tr(lang, 'clearAll')),
               ),
             ],
           ),
@@ -62,10 +62,7 @@ class AlertsScreen extends StatelessWidget {
               if (f.alerts.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 20),
-                  child: Text(
-                    'No alerts. Dry soil, pump changes, sensor faults and disease results show up here.',
-                    style: Furrow.body(14, color: Furrow.muted),
-                  ),
+                  child: Text(tr(lang, 'alertsEmpty'), style: Furrow.body(14, color: Furrow.muted)),
                 ),
               for (final a in f.alerts)
                 Opacity(
@@ -83,8 +80,8 @@ class AlertsScreen extends StatelessWidget {
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: StatusChip(
-                              (_kinds[a.type] ?? ('Info', ChipKind.plain)).$1,
-                              kind: (_kinds[a.type] ?? ('Info', ChipKind.plain)).$2,
+                              tr(lang, (_kinds[a.type] ?? ('kindInfo', ChipKind.plain)).$1),
+                              kind: (_kinds[a.type] ?? ('kindInfo', ChipKind.plain)).$2,
                             ),
                           ),
                         ),
@@ -93,9 +90,9 @@ class AlertsScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(a.title, style: Furrow.body(15, weight: FontWeight.w500)),
-                              Text(a.message, style: Furrow.body(13.5, color: Furrow.muted)),
-                              Text(fmtTime(a.time), style: Furrow.mono(12.5, color: Furrow.muted)),
+                              Text(trTitle(lang, a.title), style: Furrow.body(15, weight: FontWeight.w500)),
+                              Text(trMsg(lang, a.message), style: Furrow.body(13.5, color: Furrow.muted)),
+                              Text(fmtTime(a.time, lang), style: Furrow.mono(12.5, color: Furrow.muted)),
                             ],
                           ),
                         ),
@@ -103,16 +100,14 @@ class AlertsScreen extends StatelessWidget {
                         a.ack
                             ? Padding(
                                 padding: const EdgeInsets.only(top: 6),
-                                child: Text('Seen', style: Furrow.body(13, color: Furrow.muted)),
+                                child: Text(tr(lang, 'seen'), style: Furrow.body(13, color: Furrow.muted)),
                               )
-                            : OutlinedButton(style: small, onPressed: () => f.ack(a), child: const Text('Acknowledge')),
+                            : OutlinedButton(style: small, onPressed: () => f.ack(a), child: Text(tr(lang, 'ack'))),
                       ],
                     ),
                   ),
                 ),
-              const Note(
-                "Farmers also get these as SMS and WhatsApp messages. This list mirrors alerts/ in Firebase.",
-              ),
+              Note(tr(lang, 'alertsNote', {'path': 'alerts/'})),
             ],
           ),
         ),

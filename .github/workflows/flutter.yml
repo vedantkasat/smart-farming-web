@@ -2,9 +2,9 @@ name: Flutter app
 
 on:
   push:
-    paths: ['flutter_app/**', 'model/**', '.github/workflows/flutter.yml']
+    paths: ['flutter_app/**', 'model/**', 'i18n/**', 'play-store/**', '.github/workflows/flutter.yml']
   pull_request:
-    paths: ['flutter_app/**', 'model/**']
+    paths: ['flutter_app/**', 'model/**', 'i18n/**', 'play-store/**', '.github/workflows/flutter.yml']
   workflow_dispatch:
 
 jobs:
@@ -29,20 +29,70 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      # Keep one signing key across builds, so a new APK installs over the old one.
-      # (The release build is signed with the debug key; Gradle creates it on the first run.)
+      # Every APK we hand out must carry the same key, or phones refuse the update.
+      # With the four SF_RELEASE_* repository secrets (play-store/RELEASE.md) the APK and
+      # the bundle are signed with the app's release key. Without them, with the debug
+      # key, which Gradle makes on the first run and the cache keeps between runs.
       - uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-v1
+      - name: Release key from repository secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.SF_RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release-keystore.jks"
+            echo "SF_RELEASE_STORE_FILE=$RUNNER_TEMP/release-keystore.jks" >> "$GITHUB_ENV"
+            echo "Signing with the release key."
+          else
+            echo "No SF_RELEASE_KEYSTORE_BASE64 secret: signing with the debug key."
+          fi
       - name: Android APK
+        env:
+          SF_RELEASE_STORE_PASSWORD: ${{ secrets.SF_RELEASE_STORE_PASSWORD }}
+          SF_RELEASE_KEY_ALIAS: ${{ secrets.SF_RELEASE_KEY_ALIAS }}
+          SF_RELEASE_KEY_PASSWORD: ${{ secrets.SF_RELEASE_KEY_PASSWORD }}
         run: flutter build apk --release
+      # The bundle Google Play would take, built and checked against Play's rules so the
+      # app stays ready for the store. Dart code is obfuscated; its symbols are kept in
+      # an artifact so crash reports can be read.
+      - name: Android app bundle (for Google Play, later)
+        env:
+          SF_RELEASE_STORE_PASSWORD: ${{ secrets.SF_RELEASE_STORE_PASSWORD }}
+          SF_RELEASE_KEY_ALIAS: ${{ secrets.SF_RELEASE_KEY_ALIAS }}
+          SF_RELEASE_KEY_PASSWORD: ${{ secrets.SF_RELEASE_KEY_PASSWORD }}
+        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+      - name: Remove the release key from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release-keystore.jks"
+      - name: Check the bundle against Google Play's rules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url=$(gh api repos/google/bundletool/releases/latest --jq '.assets[] | select(.name | endswith(".jar")) | .browser_download_url')
+          curl -sSfL "$url" -o "$RUNNER_TEMP/bundletool.jar"
+          ../play-store/check_bundle.sh build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/bundletool.jar" | tee "$RUNNER_TEMP/bundle-check.txt"
+          { echo '### Google Play bundle check'; echo '```'; cat "$RUNNER_TEMP/bundle-check.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Web
-        run: flutter build web --release
+        run: |
+          flutter build web --release
+          # The web leaf model comes from web/model/, links to the repo's model/ folder.
+          for f in model.json weights.json; do
+            test -s "build/web/model/$f" || { echo "::error::build/web/model/$f is missing"; exit 1; }
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: smart-farming-apk
           path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smart-farming-play-bundle
+          path: |
+            flutter_app/build/app/outputs/bundle/release/app-release.aab
+            flutter_app/build/app/outputs/mapping/release/mapping.txt
+            flutter_app/build/symbols
+            flutter_app/pubspec.lock
       - uses: actions/upload-artifact@v4
         with:
           name: smart-farming-web
@@ -58,6 +108,52 @@ jobs:
           prerelease: true
           target_commitish: ${{ github.sha }}
           body: |
-            Test build of the Flutter app from `${{ github.ref_name }}` (${{ github.sha }}).
+            Test build of the Flutter app from `${{ github.ref_name }}` (${{ github.sha }}), for the team.
+            Releases for everyone else are the numbered ones on the Releases page.
             On the phone: download app-release.apk, open it, allow "install unknown apps" for your browser.
           files: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+
+  # The app on an Android emulator: the leaf model on the device, the Play Store
+  # screenshots, and the release APK starting with the network off.
+  android-device:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+      - run: flutter pub get
+        working-directory: flutter_app
+      - uses: actions/download-artifact@v4
+        with:
+          name: smart-farming-apk
+          path: release-apk
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Tests on the emulator (Android 15)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash play-store/device_test.sh release-apk/app-release.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: play-store-screenshots
+          path: |
+            flutter_app/build/screenshots
+            flutter_app/build/device

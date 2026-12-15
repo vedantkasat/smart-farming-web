@@ -18,22 +18,56 @@ class LeafCheckScreen extends StatefulWidget {
 }
 
 class _LeafCheckScreenState extends State<LeafCheckScreen> {
-  String crop = 'Tomato';
+  String crop = 'cropTomato'; // a key from crops
+  // The crops and class count come from the model's labels, so a retrained
+  // model with more crops needs no code change.
+  List<String> crops = defaultLeafCrops;
+  int? classCount;
   Uint8List? photo;
   bool busy = false;
-  String modelStatus = 'Model loads on first use';
+  String modelStatus = 'mstatFirst'; // translation key
   ChipKind modelKind = ChipKind.plain;
-  String? acc;
+  String? acc, fieldAcc, modelName; // from the model's metrics file
   List<LeafResult>? result;
-  String? error;
+  // A failure as a translation key and its values, so it follows the language picker.
+  (String, Map<String, String>)? error;
   int? when;
 
   @override
   void initState() {
     super.initState();
-    LeafClassifier.instance.loadMetrics().then((m) {
-      if (m != null && mounted) setState(() => acc = '${((m['test_accuracy'] as num) * 100).toStringAsFixed(1)} %');
-    });
+    // The app reads both files at start-up, so they are usually here already:
+    // use them straight away, with no placeholder frame.
+    final c = LeafClassifier.instance;
+    if (c.labels != null) {
+      _useLabels(c.labels!);
+    } else {
+      c.loadLabels().then((l) {
+        if (mounted) setState(() => _useLabels(l));
+      }, onError: (_) {}); // the shipped list stays; analyze reports the load error
+    }
+    if (c.metrics != null) {
+      _useMetrics(c.metrics!);
+    } else {
+      c.loadMetrics().then((m) {
+        if (m != null && mounted) setState(() => _useMetrics(m));
+      });
+    }
+  }
+
+  void _useLabels(List<String> l) {
+    final cs = leafCropsOf(l);
+    classCount = l.length;
+    if (cs.isNotEmpty) crops = cs;
+    if (!crops.contains(crop)) crop = crops.first;
+  }
+
+  void _useMetrics(Map m) {
+    String? pct(Object? v) => v is num ? '${(v * 100).toStringAsFixed(1)} %' : null;
+    acc = pct(m['test_accuracy']);
+    fieldAcc = pct(m['field_test_accuracy']);
+    final base = '${m['base'] ?? ''}'.split(' ').first;
+    if (base.isNotEmpty) modelName = base;
   }
 
   Future<void> _pick(ImageSource src) async {
@@ -48,18 +82,18 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
       });
       _warmUp();
     } catch (e) {
-      setState(() => error = 'Could not open the ${src == ImageSource.camera ? 'camera' : 'gallery'}: $e');
+      setState(() => error = (src == ImageSource.camera ? 'pickErrCamera' : 'pickErrGallery', {'err': '$e'}));
     }
   }
 
   Future<void> _warmUp() async {
     if (LeafClassifier.instance.ready) return;
-    setState(() => modelStatus = 'Loading model');
+    setState(() => modelStatus = 'mstatLoading');
     try {
       await LeafClassifier.instance.load();
       if (mounted) {
         setState(() {
-          modelStatus = 'Model ready';
+          modelStatus = 'mstatReady';
           modelKind = ChipKind.ok;
         });
       }
@@ -74,34 +108,41 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
       final top = res.first, ok = LeafClassifier.accepted(top);
       when = DateTime.now().millisecondsSinceEpoch;
       f.recordScan(LeafScan(crop: top.crop, disease: top.name, label: top.label, confidence: top.p, accepted: ok, time: when!));
+      if (!mounted) return;
       setState(() {
         result = res;
         error = null;
-        modelStatus = 'Model ready';
+        modelStatus = 'mstatReady';
         modelKind = ChipKind.ok;
       });
+    } on PhotoUnreadable {
+      if (mounted) setState(() => error = ('photoErr', const {}));
+    } on CropNotInModel catch (e) {
+      if (mounted) setState(() => error = ('cropNoClasses', {'crop': e.crop}));
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        error = 'The model could not load ($e). Check your connection and try again.';
-        modelStatus = 'Model not loaded';
+        error = ('modelErr', {'err': '$e'});
+        modelStatus = 'mstatFail';
         modelKind = ChipKind.bad;
       });
     }
-    setState(() => busy = false);
+    if (mounted) setState(() => busy = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final f = FarmScope.of(context), L = f.lang;
+    final f = FarmScope.of(context), lang = f.lang;
     final input = Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DropdownButtonFormField<String>(
             isExpanded: true,
+            key: ValueKey(crops.join()), // rebuilds with the model's crops once they load
             initialValue: crop,
-            decoration: InputDecoration(labelText: tr(L, 'crop')),
-            items: [for (final c in leafCrops) DropdownMenuItem(value: c, child: Text(c))],
+            decoration: InputDecoration(labelText: tr(lang, 'crop')),
+            items: [for (final c in crops) DropdownMenuItem(value: c, child: Text(tr(lang, c)))],
             onChanged: (v) => setState(() {
               crop = v ?? crop;
               result = null;
@@ -122,13 +163,13 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
               ),
               child: photo == null
                   ? Text(
-                      'Take or choose a leaf photo',
+                      tr(lang, 'dropPromptApp'),
                       style: Furrow.body(15, color: Furrow.muted),
                       textAlign: TextAlign.center,
                     )
                   : ClipRRect(
                       borderRadius: BorderRadius.circular(Furrow.radiusCard),
-                      child: Image.memory(photo!, height: 260, fit: BoxFit.contain, semanticLabel: 'Leaf photo to check'),
+                      child: Image.memory(photo!, height: 260, fit: BoxFit.contain, semanticLabel: tr(lang, 'leafAlt')),
                     ),
             ),
           ),
@@ -141,19 +182,25 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
                 OutlinedButton.icon(
                   onPressed: () => _pick(ImageSource.camera),
                   icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                  label: Text(tr(L, 'camera')),
+                  label: Text(tr(lang, 'camera')),
                 ),
               OutlinedButton.icon(
                 onPressed: () => _pick(ImageSource.gallery),
                 icon: const Icon(Icons.photo_library_outlined, size: 18),
-                label: Text(tr(L, 'gallery')),
+                label: Text(tr(lang, 'gallery')),
               ),
-              FilledButton(onPressed: photo == null || busy ? null : _analyze, child: Text(busy ? 'Checking' : tr(L, 'analyze'))),
+              FilledButton(onPressed: photo == null || busy ? null : _analyze, child: Text(tr(lang, busy ? 'checking' : 'analyze'))),
             ],
           ),
           Note(
-            'MobileNetV2 trained on PlantVillage (23 classes: tomato, potato, maize, grape, bell pepper), runs on this device. '
-            'Test accuracy ${acc ?? '--'} on held-out PlantVillage images; field photos are not tested yet. Results below 0.70 confidence are rejected.',
+            tr(lang, 'leafNote', {
+              'model': modelName ?? 'MobileNet',
+              'n': classCount ?? 38,
+              'crops': cropList(lang, crops),
+              'where': tr(lang, 'whereDevice'),
+              'acc': acc ?? '--',
+              'field': fieldAcc ?? '--',
+            }),
           ),
         ],
       ),
@@ -162,13 +209,14 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ScreenHead(tr(L, 'leaf'), trailing: StatusChip(modelStatus, kind: modelKind)),
+        ScreenHead(tr(lang, 'leaf'), trailing: StatusChip(tr(lang, modelStatus), kind: modelKind)),
         Columns([(6, input), (6, _result(context))]),
       ],
     );
   }
 
   Widget _result(BuildContext context) {
+    final lang = FarmScope.of(context).lang;
     final grid = BoxDecoration(color: Furrow.paper2, image: null);
     Widget notebook(List<Widget> c) => CustomPaint(
       painter: const _NotebookGrid(),
@@ -181,27 +229,34 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
     );
     if (error != null) {
       return EntryCard(
-        head: const Text('Could not check'),
+        head: Text(tr(lang, 'couldNotCheck')),
         headTrailing: const Text('--'),
         children: [
-          notebook([Text(error!, style: Furrow.body(15))]),
+          notebook([
+            Text(
+              tr(lang, error!.$1, {...error!.$2, if (error!.$2['crop'] != null) 'crop': tr(lang, error!.$2['crop']!)}),
+              style: Furrow.body(15),
+            ),
+          ]),
         ],
       );
     }
     final res = result;
     if (res == null) {
       return EntryCard(
-        head: const Text('Result'),
+        head: Text(tr(lang, 'result')),
         headTrailing: const Text('--'),
         children: [
-          notebook([Text('Take or choose a photo and press Analyze.', style: Furrow.body(15, color: Furrow.muted))]),
+          notebook([
+            Text(tr(lang, 'resultEmptyApp', {'btn': tr(lang, 'analyze')}), style: Furrow.body(15, color: Furrow.muted)),
+          ]),
         ],
       );
     }
-    final top = res.first, ok = LeafClassifier.accepted(top), healthy = top.name == 'Healthy';
+    final top = res.first, ok = LeafClassifier.accepted(top), healthy = top.name == 'disHealthy';
     return EntryCard(
-      head: Text(ok ? top.name : 'Not sure'),
-      headTrailing: Text(fmtTime(when)),
+      head: Text(ok ? tr(lang, top.name) : tr(lang, 'notSure')),
+      headTrailing: Text(fmtTime(when, lang)),
       children: [
         notebook([
           if (ok) ...[
@@ -209,26 +264,20 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
               spacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                StatusChip(top.crop, kind: healthy ? ChipKind.ok : ChipKind.warn),
+                StatusChip(tr(lang, top.crop), kind: healthy ? ChipKind.ok : ChipKind.warn),
                 Text('${(top.p * 100).toStringAsFixed(1)} %', style: Furrow.mono(15)),
-                Text('confidence', style: Furrow.body(15)),
+                Text(tr(lang, 'confidence'), style: Furrow.body(15)),
               ],
             ),
             const SizedBox(height: 12),
             if (top.advice.isNotEmpty) ...[
-              Text(top.advice, style: Furrow.body(15)),
+              Text(tr(lang, top.advice), style: Furrow.body(15)),
               const SizedBox(height: 12),
-              Text(
-                'Before any spray, ask your KVK or the Kisan Call Centre ($kccNumber) which product and dose to use.',
-                style: Furrow.body(13.5, color: Furrow.muted),
-              ),
+              Text(tr(lang, 'sprayWarn', {'kcc': kccNumber}), style: Furrow.body(13.5, color: Furrow.muted)),
             ] else
-              Text(healthy ? 'No disease found on this leaf.' : 'No care notes for this class yet. Ask your KVK.', style: Furrow.body(15)),
+              Text(tr(lang, healthy ? 'noDisease' : 'noCare'), style: Furrow.body(15)),
           ] else
-            Text(
-              'Confidence is below 0.70, so no result is given. Retake the photo: one leaf, filling the frame, in daylight, on a plain background.',
-              style: Furrow.body(15),
-            ),
+            Text(tr(lang, 'lowConf'), style: Furrow.body(15)),
           const SizedBox(height: 16),
           for (final r in res.take(3))
             Padding(
@@ -236,7 +285,7 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(r.name, style: Furrow.body(13.5, color: Furrow.muted)),
+                  Text(tr(lang, r.name), style: Furrow.body(13.5, color: Furrow.muted)),
                   Row(
                     children: [
                       Expanded(
@@ -261,10 +310,7 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
             ),
           if (ok && !healthy) ...[
             const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: () => context.findAncestorStateOfType<ShellState>()?.go(4),
-              child: Text(tr(FarmScope.of(context).lang, 'ask')),
-            ),
+            OutlinedButton(onPressed: () => context.findAncestorStateOfType<ShellState>()?.go(4), child: Text(tr(lang, 'ask'))),
           ],
         ]),
       ],

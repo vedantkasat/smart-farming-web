@@ -1,6 +1,7 @@
 """Train the leaf disease model on your own computer and export it for both apps.
 
-Same recipe as the model in model/ (see training/README.md):
+Recipe of the earlier 23-class model (see training/README.md); the 38-class models now in
+model/ were trained separately:
   MobileNetV2 (ImageNet, frozen) + softmax head, 224x224, PlantVillage colour,
   up to 320 images per class, 70/15/15 split, seed 42.
 Optional: --finetune-epochs N unfreezes the top of MobileNetV2 for N more epochs.
@@ -10,6 +11,7 @@ Optional: --field DIR tests the trained model on your own leaf photos.
 
 Writes to --out (default: training/out/) and, with --install, into model/:
   labels.json, metrics.json        class list and measured results
+  metrics_web.json                 the same results for the web app (one model for both here)
   model.json + weights.json        web app (TF.js, float16 weights as base64)
   leaf.tflite                      Flutter Android app
   leaf_model.keras                 full Keras model, for later work
@@ -20,7 +22,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--data', required=True, help='PlantVillage "color" folder, one sub-folder per class')
 ap.add_argument('--out', default=os.path.join(os.path.dirname(__file__), 'out'))
 ap.add_argument('--per-class', type=int, default=320, help='max images per class (0 = all)')
-ap.add_argument('--all-classes', action='store_true', help='use every class folder, not only the 23 in model/labels.json')
+ap.add_argument('--all-classes', action='store_true', help='use every class folder, not only those in model/labels.json')
 ap.add_argument('--head-epochs', type=int, default=40)
 ap.add_argument('--finetune-epochs', type=int, default=0, help='unfreeze the top of MobileNetV2 for this many epochs (GPU recommended)')
 ap.add_argument('--finetune-from', default='block_13_expand', help='first MobileNetV2 layer to unfreeze')
@@ -168,6 +170,7 @@ if args.field:
         facc, fper, _ = evaluate(ff, np.array(fy), classes)
         probs = model.predict(dataset(ff), verbose=0)
         rejected = float((probs.max(1) < .70).mean())
+        metrics['field_test_accuracy'] = facc  # the apps show this one
         metrics['field_test'] = {'accuracy': facc, 'images': len(ff), 'per_class_recall': fper,
                                  'rejected_below_0_70': rejected}
         print(f'FIELD TEST {facc * 100:.1f}% on {len(ff)} of your photos, {rejected * 100:.0f}% rejected below 0.70')
@@ -178,6 +181,7 @@ if args.field:
 model.save(os.path.join(args.out, 'leaf_model.keras'))
 json.dump(classes, open(os.path.join(args.out, 'labels.json'), 'w'))
 json.dump(metrics, open(os.path.join(args.out, 'metrics.json'), 'w'), indent=1)
+json.dump(metrics, open(os.path.join(args.out, 'metrics_web.json'), 'w'), indent=1)
 
 # TF.js: reuse model/model.json's topology and write new float16 weights in its manifest order.
 mj = json.load(open(os.path.join(MODEL_DIR, 'model.json')))
@@ -208,7 +212,7 @@ open(os.path.join(args.out, 'leaf.tflite'), 'wb').write(conv.convert())
 
 print(f'Exported to {args.out} in {(time.time() - t0) / 60:.1f} min')
 if args.install:
-    for f in ['labels.json', 'metrics.json', 'model.json', 'weights.json', 'leaf.tflite']:
+    for f in ['labels.json', 'metrics.json', 'metrics_web.json', 'model.json', 'weights.json', 'leaf.tflite']:
         shutil.copy(os.path.join(args.out, f), os.path.join(MODEL_DIR, f))
     print('Copied into model/. Both apps now load the new model. Update the README and report numbers from metrics.json.')
 else:

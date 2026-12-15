@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Name under the launcher icon. Keep in step with appTitle in i18n/strings.json. -->
+    <string name="app_name">Smart Farming</string>
+</resources>

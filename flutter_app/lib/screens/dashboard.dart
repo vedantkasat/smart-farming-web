@@ -15,20 +15,25 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = FarmScope.of(context);
-    final c = f.cfg, th = f.t, st = c.stageInfo, L = f.lang;
-    final cropLine =
-        '${c.cropInfo.name}, ${st.name.toLowerCase()}${st.sensitive ? ' (sensitive)' : ''}, ${c.soilInfo.name.toLowerCase()} soil';
-    final (soilText, soilKind) = !f.fault.ok
-        ? ('Not trusted', ChipKind.bad)
+    final c = f.cfg, th = f.t, st = c.stageInfo, lang = f.lang;
+    final stage = lang == 'en' ? tr(lang, st.name).toLowerCase() : tr(lang, st.name);
+    final cropLine = tr(lang, 'cropLine', {
+      'crop': tr(lang, c.cropInfo.name),
+      'stage': st.sensitive ? '$stage ${tr(lang, 'sensitiveTag')}' : stage,
+      'soil': tr(lang, c.soilInfo.line),
+    });
+    final (soilKey, soilKind) = !f.fault.ok
+        ? ('soilNotTrusted', ChipKind.bad)
         : f.soil <= th.dry
-        ? ('At dry limit', ChipKind.warn)
+        ? ('soilAtDry', ChipKind.warn)
         : f.soil >= th.fc
-        ? ('At field capacity', ChipKind.ok)
-        : ('In range', ChipKind.ok);
+        ? ('soilAtFc', ChipKind.ok)
+        : ('soilInRange', ChipKind.ok);
+    final soilText = tr(lang, soilKey);
 
     final field = EntryCard(
-      head: Text(tr(L, 'soil')),
-      headTrailing: Text(fmtTime(f.ts)),
+      head: Text(tr(lang, 'soil')),
+      headTrailing: Text(fmtTime(f.ts, lang)),
       children: [
         Padding(
           padding: const EdgeInsets.all(20),
@@ -52,7 +57,7 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(height: 16),
               MoistureScale(soil: f.soil, th: th),
               const SizedBox(height: 10),
-              _Legend(th: th, lang: L),
+              _Legend(th: th, lang: lang),
             ],
           ),
         ),
@@ -60,8 +65,8 @@ class DashboardScreen extends StatelessWidget {
     );
 
     final pump = Panel(
-      title: tr(L, 'pump'),
-      trailing: StatusChip(f.mode == 'auto' ? 'Auto' : 'Manual', kind: f.mode == 'auto' ? ChipKind.plain : ChipKind.warn),
+      title: tr(lang, 'pump'),
+      trailing: StatusChip(tr(lang, f.mode == 'auto' ? 'modeAuto' : 'modeManual'), kind: f.mode == 'auto' ? ChipKind.plain : ChipKind.warn),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -69,17 +74,19 @@ class DashboardScreen extends StatelessWidget {
             spacing: 12,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(f.pump ? tr(L, 'running') : tr(L, 'off'), style: Furrow.display(28)),
-              StatusChip(f.pump ? '${f.runMinutes} min' : 'Idle', kind: f.pump ? ChipKind.on : ChipKind.plain, mono: f.pump),
+              Text(f.pump ? tr(lang, 'running') : tr(lang, 'off'), style: Furrow.display(28)),
+              StatusChip(
+                f.pump ? tr(lang, 'minutes', {'n': f.runMinutes}) : tr(lang, 'idle'),
+                kind: f.pump ? ChipKind.on : ChipKind.plain,
+                mono: f.pump,
+              ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             f.mode == 'auto'
-                ? (f.fault.ok
-                      ? 'Starts at ${fmtNum(th.dry)}%, stops at field capacity (${fmtNum(th.fc)}%).'
-                      : 'Auto is blocked while a sensor fault is active.')
-                : 'Manual: the pump follows your ON and OFF. Return to Auto when done.',
+                ? (f.fault.ok ? tr(lang, 'pinfoAuto', {'dry': fmtNum(th.dry), 'fc': fmtNum(th.fc)}) : tr(lang, 'pinfoBlocked'))
+                : tr(lang, 'pinfoManual'),
             style: Furrow.body(14, color: Furrow.muted),
           ),
           const SizedBox(height: 16),
@@ -88,59 +95,57 @@ class DashboardScreen extends StatelessWidget {
             runSpacing: 8,
             children: [
               ConfirmButton(
-                label: tr(L, 'pumpOn'),
-                confirmLabel: '${tr(L, 'confirm')}: ${tr(L, 'pumpOn')}',
+                label: tr(lang, 'pumpOn'),
+                confirmLabel: tr(lang, 'confirmBtn', {'action': tr(lang, 'pumpOn')}),
                 primary: true,
                 onConfirmed: f.pump || f.fault.code == 'nodata' ? null : () => f.pumpCommand('ON'),
               ),
               ConfirmButton(
-                label: tr(L, 'pumpOff'),
-                confirmLabel: '${tr(L, 'confirm')}: ${tr(L, 'pumpOff')}',
+                label: tr(lang, 'pumpOff'),
+                confirmLabel: tr(lang, 'confirmBtn', {'action': tr(lang, 'pumpOff')}),
                 onConfirmed: !f.pump && f.mode == 'manual' ? null : () => f.pumpCommand('OFF'),
               ),
               ConfirmButton(
-                label: tr(L, 'auto'),
-                confirmLabel: '${tr(L, 'confirm')}: ${tr(L, 'auto')}',
+                label: tr(lang, 'auto'),
+                confirmLabel: tr(lang, 'confirmBtn', {'action': tr(lang, 'auto')}),
                 onConfirmed: f.mode == 'auto' ? null : () => f.pumpCommand('AUTO'),
               ),
             ],
           ),
-          Note(
-            'A manual command takes priority over Auto. The pump stops itself after ${c.maxRunMin} min in either mode, '
-            'and a sensor fault switches it off and blocks Auto.',
-          ),
+          Note(tr(lang, 'pumpNote', {'n': c.maxRunMin})),
         ],
       ),
     );
 
     final readings = Panel(
-      title: tr(L, 'readings'),
+      title: tr(lang, 'readings'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RuledRow(top: true, label: Text(tr(L, 'temp')), value: _Val(fmtNum(f.temp), '°C')),
-          RuledRow(label: Text(tr(L, 'hum')), value: _Val(fmtNum(f.hum), '%')),
+          RuledRow(top: true, label: Text(tr(lang, 'temp')), value: _Val(fmtNum(f.temp), '°C')),
+          RuledRow(label: Text(tr(lang, 'hum')), value: _Val(fmtNum(f.hum), '%')),
           RuledRow(
-            label: Text(tr(L, 'sensor')),
-            value: StatusChip(f.fault.ok ? 'OK' : 'Fault', kind: f.fault.ok ? ChipKind.ok : ChipKind.bad),
+            label: Text(tr(lang, 'sensor')),
+            value: StatusChip(tr(lang, f.fault.ok ? 'healthOk' : 'healthFault'), kind: f.fault.ok ? ChipKind.ok : ChipKind.bad),
           ),
           const SizedBox(height: 8),
-          Text(f.fault.msg, style: Furrow.body(14, color: Furrow.muted)),
+          Text(f.fault.ok ? tr(lang, 'faultNone') : trMsg(lang, f.fault.msg), style: Furrow.body(14, color: Furrow.muted)),
         ],
       ),
     );
 
     final hist = f.hist;
     final chart = Panel(
-      title: tr(L, 'live'),
-      trailing: Text('Shaded where the pump ran', style: Furrow.body(13, color: Furrow.muted)),
+      title: tr(lang, 'live'),
+      trailing: Text(tr(lang, 'shaded'), style: Furrow.body(13, color: Furrow.muted)),
       child: LineChart(
         data: hist.sublist(max(0, hist.length - 6)),
         value: (p) => p.moisture,
         color: Furrow.water,
         ref: th.dry,
         shadePump: true,
-        label: 'Soil moisture over the last 30 minutes against the dry limit',
+        label: tr(lang, 'ariaLive'),
+        lang: lang,
       ),
     );
 
@@ -317,7 +322,7 @@ class SimulatorStrip extends StatelessWidget {
   const SimulatorStrip({super.key});
   @override
   Widget build(BuildContext context) {
-    final f = FarmScope.of(context);
+    final f = FarmScope.of(context), lang = f.lang;
     Widget b(String label, String k) => OutlinedButton(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, 36),
@@ -337,7 +342,7 @@ class SimulatorStrip extends StatelessWidget {
         runSpacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text('Simulator', style: Furrow.display(16).copyWith(letterSpacing: -0.16)),
+          Text(tr(lang, 'simTitle'), style: Furrow.display(16).copyWith(letterSpacing: -0.16)),
           const SizedBox(width: 4),
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -348,18 +353,18 @@ class SimulatorStrip extends StatelessWidget {
                 activeColor: Furrow.accent,
                 checkColor: Furrow.ink,
               ),
-              Text('Run a simulated ESP32 on this device', style: Furrow.body(13.5)),
+              Text(tr(lang, 'simRunApp'), style: Furrow.body(13.5)),
             ],
           ),
-          b('Stuck sensor', 'stuck'),
-          b('Out of range', 'range'),
-          b('ESP32 offline', 'off'),
-          b('Dry the soil', 'dry'),
-          b('Clear faults', 'clear'),
+          b(tr(lang, 'simStuck'), 'stuck'),
+          b(tr(lang, 'simRange'), 'range'),
+          b(tr(lang, 'connEspOff'), 'off'),
+          b(tr(lang, 'simDry'), 'dry'),
+          b(tr(lang, 'simClear'), 'clear'),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Speed ', style: Furrow.body(13.5, color: Furrow.muted)),
+              Text('${tr(lang, 'speed')} ', style: Furrow.body(13.5, color: Furrow.muted)),
               SegmentedButton<int>(
                 showSelectedIcon: false,
                 style: SegmentedButton.styleFrom(

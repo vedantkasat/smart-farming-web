@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Farming: privacy policy</title>
+<style>
+  body { margin: 0; background: #F5F1EA; color: #14110F; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 32px 0 8px; border-top: 1px solid #DBD7CE; padding-top: 20px; }
+  .muted { color: #58514C; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid #DBD7CE; }
+  a { color: #246E3A; }
+</style>
+</head>
+<body>
+<main>
+<h1>Smart Farming: privacy policy</h1>
+<p class="muted">For the Smart Farming Android app (package <code>com.aissmsioit.b18.smartfarming</code>) and its web version. Effective 12 December 2026.</p>
+
+<p>Smart Farming is a final-year engineering project by Group B-18 at AISSMS Institute of Information Technology, Pune ("we"). It shows soil moisture from a field controller, runs an irrigation pump, checks leaf photos for disease and answers farming questions. This page says what the app collects, why, who else handles it, and how to have it deleted.</p>
+
+<h2>In short</h2>
+<ul>
+  <li>Leaf photos are checked on your phone and are never uploaded.</li>
+  <li>The app has no ads, no analytics and no tracking, and we do not sell or rent any data.</li>
+  <li>Farm data (sensor readings, pump runs, alerts, field settings and leaf check results) is kept in Google's Firebase so the team's phones and the field controller can share it.</li>
+  <li>Questions you type in "Ask an expert" are sent to Google's Gemini service to write the answer. Do not type personal details there (see below).</li>
+</ul>
+
+<h2>What the app collects and why</h2>
+<table>
+  <tr><th>Data</th><th>When</th><th>Why</th></tr>
+  <tr><td>Language and field settings (crop, growth stage, soil type, field location as you type it, maximum pump run)</td><td>Always, saved on your phone</td><td>To keep your choices between visits. Team members' field settings are also saved in the farm database so the field controller can use them.</td></tr>
+  <tr><td>Email address and password</td><td>Only if you sign in with a team account</td><td>To sign team members in. Passwords are handled by Firebase Authentication; we never see them. Team accounts are created by the team; the app cannot create accounts.</td></tr>
+  <tr><td>A random account ID</td><td>When the app connects to Firebase</td><td>Firebase gives every app a random sign-in ID (anonymous if you are not signed in) so the database can check who may read and write.</td></tr>
+  <tr><td>Farm data: soil moisture, temperature, humidity, pump commands and runs, alerts, and leaf check results (crop, disease name, confidence, time; not the photo)</td><td>Team members with live data</td><td>To show the farm on every team phone and to run the pump. Members of the public see an offline demo that stays on the phone.</td></tr>
+  <tr><td>Questions you ask in "Ask an expert", the last few messages of the chat, and a summary of the farm (crop, stage, soil, the field location you typed, current readings and the last leaf check)</td><td>When you send a question</td><td>To get an answer from Gemini. See "Gemini" below.</td></tr>
+  <tr><td>A question and answer you report</td><td>When you tap "Report this answer"</td><td>So the team can review answers people flag as wrong or offensive.</td></tr>
+  <tr><td>Device and network data, such as IP address, device and app version, Firebase installation ID and an App Check token from Google Play Integrity</td><td>When the app talks to Firebase</td><td>Firebase needs these to deliver data and to check that requests come from the real app, which protects the farm from misuse.</td></tr>
+</table>
+<p>The camera and photo gallery are opened only when you tap the buttons in Leaf check. The photo is decoded and checked by a model inside the app and is not stored or sent anywhere. The app asks for no location, contacts, microphone or other phone permissions.</p>
+
+<h2>Gemini</h2>
+<p>"Ask an expert" uses Google's Gemini through Firebase AI Logic. Your question, the recent chat and the farm summary above are sent to Google to write the reply. While we use Gemini's no-cost tier, Google's terms for that tier let Google use what is sent to provide and improve its products, and people at Google may read it. For this reason, do not type your name, phone number, address or other personal details in the chat. If Gemini cannot be reached, the app answers from its own rules on your phone and sends nothing.</p>
+
+<h2>Who else handles the data</h2>
+<ul>
+  <li><strong>Google (Firebase)</strong> stores and serves the farm data, handles sign-in and checks app requests, as our service provider. The database is in Google's <code>asia-southeast1</code> region (Singapore). See <a href="https://firebase.google.com/support/privacy">Privacy and Security in Firebase</a>.</li>
+  <li><strong>Google (Gemini)</strong> writes the "Ask an expert" answers, as described above. See the <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>.</li>
+  <li>The WhatsApp share and the Kisan Call Centre call open those apps only when you tap them; what you then send is up to you.</li>
+</ul>
+<p>We do not share data with anyone else, and we do not sell it.</p>
+
+<h2>How long it is kept</h2>
+<p>Sensor history, pump runs and alerts are kept in fixed-size lists, so older entries are overwritten (about the last 400 readings, 20 pump runs and 50 alerts). Leaf check results and reported answers are kept until the team deletes them. A team account is deleted when its member asks. Settings saved on your phone are removed when you clear the app's data or uninstall it.</p>
+
+<h2>Security</h2>
+<p>All data travels over encrypted connections (HTTPS). Database rules let only team accounts read farm data; anyone else can add a report but cannot read anything.</p>
+
+<h2 id="delete">Your choices and deleting data</h2>
+<p>You can use the whole app without signing in; then nothing about the farm leaves your phone except the questions you choose to send to Gemini and answers you choose to report. To ask what we hold about you, or to have your team account, your reports or any other data deleted, email us at the address below.</p>
+
+<h2>Children</h2>
+<p>The app is meant for adults and is not directed at children under 13.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version is posted on this page with a new date.</p>
+
+<h2>Contact</h2>
+<p>Group B-18, AISSMS Institute of Information Technology, Pune, Maharashtra, India.<br>
+Email: <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a></p>
+</main>
+</body>
+</html>
