@@ -72,7 +72,8 @@ void main() {
 
   test('crop list comes from the shipped labels file, field crops first', () {
     final labels = (jsonDecode(File('../model/labels.json').readAsStringSync()) as List).cast<String>();
-    expect(leafCropsOf(labels), defaultLeafCrops);
+    expect(labels, allPlantVillage);
+    expect(leafCropsOf(labels), leafCropsOf(allPlantVillage));
     final all = leafCropsOf(allPlantVillage);
     expect(all.take(5), defaultLeafCrops);
     expect(all, hasLength(14));
@@ -83,10 +84,41 @@ void main() {
   test('the leaf note names the crops in the chosen language', () {
     expect(cropList('en', defaultLeafCrops), 'tomato, potato, maize, grape, bell pepper');
     expect(cropList('hi', defaultLeafCrops), 'टमाटर, आलू, मक्का, अंगूर, शिमला मिर्च');
+    final vals = {'model': 'MobileNetV2', 'n': 38, 'crops': 'x', 'where': 'y', 'acc': '99.1 %', 'field': '66.9 %'};
     expect(
-      tr('en', 'leafNote', {'n': 38, 'crops': 'x', 'where': 'y', 'acc': 'z'}),
-      startsWith('MobileNetV2 trained on PlantVillage (38 classes: x)'),
+      tr('en', 'leafNote', vals),
+      startsWith('MobileNetV2, trained on PlantVillage lab photos and PlantDoc field photos (38 classes: x)'),
     );
+    for (final l in ['en', 'hi', 'mr']) {
+      final s = tr(l, 'leafNote', vals);
+      expect(s, allOf(contains('MobileNetV2'), contains('99.1 %'), contains('66.9 %'), isNot(contains('{'))), reason: l);
+    }
+  });
+
+  test('every shipped label has its crop and disease name in English, Hindi and Marathi', () {
+    final labels = (jsonDecode(File('../model/labels.json').readAsStringSync()) as List).cast<String>();
+    for (final label in labels) {
+      final d = kDiseaseKeys[label];
+      expect(d, isNotNull, reason: label);
+      for (final key in [d!.$1, d.$2]) {
+        for (final l in ['en', 'hi', 'mr']) {
+          expect(kStrings[key]?[l], isNotEmpty, reason: '$label $key $l');
+        }
+      }
+    }
+  });
+
+  test('each model has its own results file covering every label', () {
+    final labels = (jsonDecode(File('../model/labels.json').readAsStringSync()) as List).cast<String>();
+    for (final (file, base) in [('metrics.json', 'MobileNetV3Large'), ('metrics_web.json', 'MobileNetV2')]) {
+      final m = jsonDecode(File('../model/$file').readAsStringSync()) as Map;
+      expect('${m['base']}'.split(' ').first, base, reason: file);
+      expect((m['per_class_recall'] as Map).keys.toSet(), labels.toSet(), reason: file);
+      expect(m['test_accuracy'], isA<num>(), reason: file);
+      expect(m['field_test_accuracy'], isA<num>(), reason: file);
+    }
+    final topology = jsonDecode(File('../model/model.json').readAsStringSync())['modelTopology'] as Map;
+    expect(jsonEncode(topology), contains('"units":${labels.length}'));
   });
 
   test('an unknown label still gets a crop and a name', () {

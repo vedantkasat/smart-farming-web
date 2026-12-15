@@ -16,7 +16,7 @@ import 'package:smart_farming/main.dart';
 // Firebase paths. Anything else in Latin letters on a Hindi or Marathi screen
 // is a string that was missed.
 const _keep = {
-  'B', 'ESP32', 'KVK', 'FC', 'WP', 'p', 'SMS', 'WhatsApp', 'Firebase', 'MobileNetV2', 'PlantVillage', //
+  'B', 'ESP32', 'KVK', 'FC', 'WP', 'p', 'SMS', 'WhatsApp', 'Firebase', 'MobileNetV2', 'MobileNetV3Large', 'PlantVillage', 'PlantDoc', //
   'sensors', 'history', 'alerts', 'config', 'x', 'C', 'Wi', 'Fi', 'OK',
 };
 

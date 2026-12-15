@@ -103,6 +103,7 @@ flutter:
   assets:
     - assets/model/labels.json
     - assets/model/metrics.json
+    - assets/model/metrics_web.json
     - assets/model/leaf.tflite
 
   # To add assets to your application, add an assets section, like this:

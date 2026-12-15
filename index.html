@@ -116,7 +116,7 @@
       <div class="field"><label for="dcrop" data-t="crop">Crop</label><select id="dcrop"></select></div>
       <label class="drop" id="drop"><input type="file" accept="image/*" id="file" style="position:absolute;opacity:0;width:1px;height:1px"><span id="dprev"><span data-t="dropPrompt">Choose a leaf photo, or drop one here</span></span></label>
       <div class="controls"><button class="btn btn--primary" id="analyze" disabled data-t="analyze">Analyze</button></div>
-      <p class="note" data-t-html="leafNote">MobileNetV2 trained on PlantVillage (23 classes: tomato, potato, maize, grape, bell pepper), runs in your browser. Test accuracy <span class="num" id="macc">--</span> on held-out PlantVillage images; field photos are not tested yet. Results below 0.70 confidence are rejected.</p>
+      <p class="note" data-t-html="leafNote">MobileNet, trained on PlantVillage lab photos and PlantDoc field photos (<span class="num">38</span> classes: tomato, potato, maize, grape, bell pepper, apple, blueberry, cherry, orange, peach, raspberry, soybean, squash, strawberry), runs in your browser. Accuracy <span class="num">--</span> on held-out lab photos and <span class="num">--</span> on held-out field photos. Results below 0.70 confidence are rejected.</p>
     </section>
     <article class="entry span-6" id="dres"></article>
   </div>
