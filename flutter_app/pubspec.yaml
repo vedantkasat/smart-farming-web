@@ -94,6 +94,7 @@ flutter:
   assets:
     - assets/model/labels.json
     - assets/model/metrics.json
+    - assets/model/metrics_web.json
     - assets/model/leaf.tflite
     - assets/model/model.json
     - assets/model/weights.json

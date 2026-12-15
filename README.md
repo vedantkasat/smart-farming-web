@@ -50,11 +50,12 @@ Until the ESP32 is ready, one open copy of the app acts as the field unit: it ru
 
 ## Leaf disease model
 
-- MobileNetV2 (ImageNet weights, frozen) with a softmax head, 224 × 224 input.
-- PlantVillage colour images, up to 320 per class, 23 classes (tomato 10, potato 3, maize 4, grape 4, bell pepper 2), 7,192 images, split 70/15/15.
-- **Test accuracy 91.5%** on 1,080 held-out images. The browser model (float16 weights) gives the same result as the Python model on a 200-image check.
+- 38 classes: all of PlantVillage (tomato, potato, maize, grape, bell pepper, apple, blueberry, cherry, orange, peach, raspberry, soybean, squash, strawberry).
+- Android: MobileNetV3Large (`model/leaf.tflite`). Web: MobileNetV2 (`model/model.json` + `weights.json`), because TensorFlow.js can't run MobileNetV3 on its CPU backend. Both are ImageNet models with every layer fine-tuned, 224 × 224 input, float16 weights.
+- Trained on all 54,305 PlantVillage colour images plus 2,328 PlantDoc field photos, split 70/15/15.
+- **Lab photos:** 99.49% (Android) and 99.08% (web) on 8,162 held-out PlantVillage photos.
+- **Field photos:** 67.4% (Android) and 66.9% (web) on 236 held-out PlantDoc photos. Below 0.70 confidence the app gives no result; on field photos that leaves about half the photos answered, and about 82% of those answers are right.
 - The app only compares classes of the crop the user picks.
-- Not yet tested on field photos. The guide requires that test in Stage II.
-- `training/` has the scripts. `model/metrics.json` has per-class recall.
+- `model/metrics.json` (Android) and `model/metrics_web.json` (web) have per-class recall. Speed on a real phone and photos from our own field are not tested yet.
 
 The care advice is general and gives no products or doses. Users are pointed to their KVK or the Kisan Call Centre before any spray.
