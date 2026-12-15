@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'chat/farm_snapshot.dart';
 import 'data/farm.dart';
 import 'i18n.dart';
+import 'leaf/classifier.dart';
 import 'screens/alerts.dart';
 import 'screens/ask.dart';
 import 'screens/dashboard.dart';
@@ -63,6 +64,16 @@ class ShellState extends State<Shell> {
     tab = i;
     _opened.add(i);
   });
+
+  @override
+  void initState() {
+    super.initState();
+    // The leaf check's class list and model results are two small JSON files.
+    // Reading them now means the leaf tab shows the real figures the moment it
+    // opens, not a placeholder first. The model itself still loads on demand.
+    LeafClassifier.instance.loadLabels().ignore();
+    LeafClassifier.instance.loadMetrics().ignore();
+  }
 
   @override
   Widget build(BuildContext context) {

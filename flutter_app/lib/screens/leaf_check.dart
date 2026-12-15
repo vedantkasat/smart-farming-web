@@ -36,25 +36,38 @@ class _LeafCheckScreenState extends State<LeafCheckScreen> {
   @override
   void initState() {
     super.initState();
-    LeafClassifier.instance.loadLabels().then((l) {
-      if (!mounted) return;
-      final cs = leafCropsOf(l);
-      setState(() {
-        classCount = l.length;
-        if (cs.isNotEmpty) crops = cs;
-        if (!crops.contains(crop)) crop = crops.first;
+    // The app reads both files at start-up, so they are usually here already:
+    // use them straight away, with no placeholder frame.
+    final c = LeafClassifier.instance;
+    if (c.labels != null) {
+      _useLabels(c.labels!);
+    } else {
+      c.loadLabels().then((l) {
+        if (mounted) setState(() => _useLabels(l));
+      }, onError: (_) {}); // the shipped list stays; analyze reports the load error
+    }
+    if (c.metrics != null) {
+      _useMetrics(c.metrics!);
+    } else {
+      c.loadMetrics().then((m) {
+        if (m != null && mounted) setState(() => _useMetrics(m));
       });
-    }, onError: (_) {}); // the shipped list stays; analyze reports the load error
-    LeafClassifier.instance.loadMetrics().then((m) {
-      if (m == null || !mounted) return;
-      String? pct(Object? v) => v is num ? '${(v * 100).toStringAsFixed(1)} %' : null;
-      setState(() {
-        acc = pct(m['test_accuracy']);
-        fieldAcc = pct(m['field_test_accuracy']);
-        final base = '${m['base'] ?? ''}'.split(' ').first;
-        if (base.isNotEmpty) modelName = base;
-      });
-    });
+    }
+  }
+
+  void _useLabels(List<String> l) {
+    final cs = leafCropsOf(l);
+    classCount = l.length;
+    if (cs.isNotEmpty) crops = cs;
+    if (!crops.contains(crop)) crop = crops.first;
+  }
+
+  void _useMetrics(Map m) {
+    String? pct(Object? v) => v is num ? '${(v * 100).toStringAsFixed(1)} %' : null;
+    acc = pct(m['test_accuracy']);
+    fieldAcc = pct(m['field_test_accuracy']);
+    final base = '${m['base'] ?? ''}'.split(' ').first;
+    if (base.isNotEmpty) modelName = base;
   }
 
   Future<void> _pick(ImageSource src) async {
