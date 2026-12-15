@@ -1,0 +1,6 @@
+# Real Wi-Fi passwords and API keys: never commit.
+src/secrets.h
+.pio/
+test/host/build/
+test/host/build-asan/
+rf/__pycache__/

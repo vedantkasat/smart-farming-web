@@ -1,0 +1,44 @@
+{
+  "note": "Simulated plots only (see train_rf.py). Not a field result.",
+  "rows_train": 665522,
+  "rows_test": 166034,
+  "plots_train": 480,
+  "plots_test": 120,
+  "share_irrigate_test": 24.82,
+  "random_forest": {
+    "accuracy": 93.12,
+    "precision": 86.41,
+    "recall": 85.76,
+    "f1": 86.08
+  },
+  "plain_rule_on_measured_moisture": {
+    "accuracy": 89.39,
+    "precision": 95.34,
+    "recall": 60.21,
+    "f1": 73.8
+  },
+  "rf_says_wait_when_measured_1pt_below_dry": 0,
+  "rows_measured_1pt_below_dry": 4267,
+  "trees": 15,
+  "max_depth": 6,
+  "nodes": 1767,
+  "flash_bytes_approx": 28272,
+  "feature_importance": {
+    "moisture": 0.1669,
+    "slope_per_h": 0.0482,
+    "temperature": 0.0044,
+    "humidity": 0.0017,
+    "fc": 0.0023,
+    "wp": 0.0039,
+    "p": 0.0148,
+    "dry_limit": 0.0276,
+    "gap": 0.7301
+  },
+  "params": {
+    "n_plots": 600,
+    "days": 3,
+    "lookahead_min": 30,
+    "slope_window_min": 30,
+    "seed": 42
+  }
+}
