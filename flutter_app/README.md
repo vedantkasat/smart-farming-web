@@ -26,11 +26,11 @@ flutter test                   # rules, simulator, expert and app-shell tests
 ```
 
 Build an APK to share with the team: `flutter build apk --release` → `build/app/outputs/flutter-apk/app-release.apk`.
+On-phone tests and the store screenshots (a phone or emulator connected): `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart`.
 Live web version: https://vedantkasat.github.io/smart-farming-web/app/ (deployed by `.github/workflows/pages.yml` on every push to `main`).
-GitHub Actions (`.github/workflows/flutter.yml`) also builds the APK and the web app on every push that touches the app or the model; download them from the run's **Artifacts**.
-The release build is signed with a debug key that CI keeps in its cache, so each new APK from `main` installs over the last one.
-If that cache ever expires (7 days without a build), Android will say "App not installed": uninstall the old app once and install the new one.
-For the Play Store, make a real upload key and keep it in a GitHub secret.
+GitHub Actions (`.github/workflows/flutter.yml`) also builds the APK, the Google Play bundle and the web app on every push that touches the app or the model, checks the bundle against Play's rules, and runs the app on an Android emulator; download the results from the run's **Artifacts**.
+Release builds are signed with the app's release key from `android/key.properties` or the `SF_RELEASE_*` secrets, so every APK installs over the last one. Until those secrets exist, CI signs with a debug key kept in its cache; if that cache expires (7 days without a build), Android says "App not installed": uninstall the old app once.
+Numbered releases for everyone (one APK per phone type) come from pushing a `v<version>` tag: see `../play-store/RELEASE.md`. Release builds are shrunk and obfuscated (R8, `--obfuscate` for the bundle and the numbered releases).
 
 ## Firebase
 
@@ -70,9 +70,10 @@ it steps aside when `device/source` is `"esp32"` or another copy holds a fresh h
 ## The leaf model
 
 `assets/model` is a link to the repo's `model/` folder, so the web app and the Flutter app always use the same files:
-`leaf.tflite` for Android, `model.json` + `weights.json` for the web, `labels.json`, and the results: `metrics.json` (Android) and `metrics_web.json` (web).
+`leaf.tflite` for Android, `labels.json`, and the results: `metrics.json` (Android) and `metrics_web.json` (web). The web build serves `model.json` + `weights.json` from `web/model/` (also links to `model/`), so the Android app does not carry them.
+On Android the photo is decoded and classified in a background isolate (`lib/leaf/engine_tflite.dart`), so the screen never freezes.
 To retrain on your own computer, see `../training/README.md`; `--install` updates `model/` and both apps pick it up.
 
 On Windows, git may check out the link as a small text file. Fix it once with
 `git config core.symlinks true` and a fresh clone (run the terminal as administrator or turn on Developer Mode),
-or replace `flutter_app/assets/model` with a copy of `model/`.
+or replace `flutter_app/assets/model` with a copy of `model/` and `flutter_app/web/model/*.json` with copies of `model/model.json` and `model/weights.json`.

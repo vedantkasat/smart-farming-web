@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../firebase_options.dart';
 import '../i18n.dart';
 import '../leaf/diseases.dart';
+import 'app_check.dart';
 import 'models.dart';
 import 'rules.dart';
 
@@ -305,7 +306,7 @@ class Farm extends ChangeNotifier {
   void _alert(String type, String title, String message) {
     final a = FarmAlert(type: type, title: title, message: message, time: now());
     alerts.insert(0, a);
-    if (alerts.length > 50) alerts.removeLast();
+    if (alerts.length > alertLimit) alerts.removeLast();
     _out('a', a.toMap(), 50, 'alerts');
   }
 
@@ -505,6 +506,28 @@ class Farm extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sends an "Ask an expert" answer that the user flagged to aiReports/ in
+  /// the database, for the team to review (Google Play requires apps with AI
+  /// answers to let users report them without leaving the app). Works for
+  /// anyone the app has signed in, members or not; the rules let them add a
+  /// report but not read any. Returns false when Firebase cannot be reached.
+  Future<bool> reportAnswer({required String question, required String answer, required String model}) async {
+    final db = _db;
+    if (db == null) return false;
+    String clip(String v, int n) => v.length <= n ? v : v.substring(0, n);
+    try {
+      await db
+          .child('aiReports')
+          .push()
+          .set({'question': clip(question, 2000), 'answer': clip(answer, 4000), 'lang': lang, 'model': model, 'time': now()})
+          .timeout(_wait);
+      return true;
+    } catch (e) {
+      debugPrint('Report not sent: $e');
+      return false;
+    }
+  }
+
   // ====================== Firebase ======================
   void _out(String k, Map<String, Object?> obj, int ring, String path) {
     if (!live || !owner) return;
@@ -526,7 +549,9 @@ class Farm extends ChangeNotifier {
   Future<FirebaseAuth> _auth() async {
     final opts = FirebaseConfig.current;
     if (opts == null) throw StateError('Firebase is not set up for this platform yet');
-    final app = Firebase.apps.isNotEmpty ? Firebase.app() : await Firebase.initializeApp(options: opts).timeout(_wait);
+    final fresh = Firebase.apps.isEmpty;
+    final app = fresh ? await Firebase.initializeApp(options: opts).timeout(_wait) : Firebase.app();
+    if (fresh) await activateAppCheck(app);
     final auth = FirebaseAuth.instanceFor(app: app);
     if (_emulatorHost.isNotEmpty && !_emulatorsSet) {
       _emulatorsSet = true;
@@ -601,11 +626,23 @@ class Farm extends ChangeNotifier {
     return [];
   }
 
-  void _on(String path, void Function(Object? v) f) {
+  void _on(String path, void Function(Object? v) f, {Query Function(DatabaseReference r)? query}) {
+    final ref = _db!.child(path);
     // A listener the rules refuse (say, the account was taken off the members
     // list) ends with an error; log it rather than crash.
-    _subs.add(_db!.child(path).onValue.listen((e) => f(e.snapshot.value), onError: (Object e) => debugPrint('Firebase listener on $path stopped: $e')));
+    _subs.add(
+      (query?.call(ref) ?? ref).onValue.listen(
+        (e) => f(e.snapshot.value),
+        onError: (Object e) => debugPrint('Firebase listener on $path stopped: $e'),
+      ),
+    );
   }
+
+  /// Alerts the app keeps and downloads: the newest 50 by time (needs
+  /// ".indexOn": ["time"] under alerts in the database rules). Disease alerts
+  /// are pushed and never overwritten, so without a limit every phone would
+  /// download the whole history on every change.
+  static const alertLimit = 50;
 
   void _listen() {
     _on('.info/serverTimeOffset', (v) => _offset = (v as num?)?.toInt() ?? 0);
@@ -657,29 +694,26 @@ class Farm extends ChangeNotifier {
       }
       alerts = out..sort((a, b) => b.time.compareTo(a.time));
       notifyListeners();
-    });
+    }, query: (r) => r.orderByChild('time').limitToLast(alertLimit));
     // The latest leaf check from any phone or browser, so the chat everywhere
     // knows it. Push keys sort by time, so this reads one record however long
     // the list grows.
-    _subs.add(
-      _db!.child('disease').orderByKey().limitToLast(1).onValue.listen((e) {
-        final v = e.snapshot.value;
-        final m = v is Map ? v.values.whereType<Map>().lastOrNull : null;
-        if (m == null || m['class'] == null) return;
-        final time = (m['time'] as num?)?.toInt() ?? 0;
-        if (lastScan != null && lastScan!.time >= time) return;
-        final d = describe('${m['class']}');
-        lastScan = LeafScan(
-          crop: d.$1,
-          disease: d.$2,
-          label: '${m['class']}',
-          confidence: (m['confidence'] as num?)?.toDouble() ?? 0,
-          accepted: m['accepted'] == true,
-          time: time,
-        );
-        notifyListeners();
-      }),
-    );
+    _on('disease', (v) {
+      final m = v is Map ? v.values.whereType<Map>().lastOrNull : null;
+      if (m == null || m['class'] == null) return;
+      final time = (m['time'] as num?)?.toInt() ?? 0;
+      if (lastScan != null && lastScan!.time >= time) return;
+      final d = describe('${m['class']}');
+      lastScan = LeafScan(
+        crop: d.$1,
+        disease: d.$2,
+        label: '${m['class']}',
+        confidence: (m['confidence'] as num?)?.toDouble() ?? 0,
+        accepted: m['accepted'] == true,
+        time: time,
+      );
+      notifyListeners();
+    }, query: (r) => r.orderByKey().limitToLast(1));
     _on('config', (v) {
       if (v is! Map) return;
       cfg.apply(v);

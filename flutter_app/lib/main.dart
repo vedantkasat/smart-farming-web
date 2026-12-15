@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'chat/farm_snapshot.dart';
 import 'data/farm.dart';
 import 'i18n.dart';
+import 'leaf/classifier.dart';
 import 'screens/alerts.dart';
 import 'screens/ask.dart';
 import 'screens/dashboard.dart';
@@ -54,7 +55,25 @@ class ShellState extends State<Shell> {
     Icons.tune,
   ];
 
-  void go(int i) => setState(() => tab = i);
+  /// Tabs opened so far. A tab is built the first time it is opened and then
+  /// kept (so its scroll position and inputs survive), which keeps start-up to
+  /// the dashboard alone.
+  final _opened = <int>{0};
+
+  void go(int i) => setState(() {
+    tab = i;
+    _opened.add(i);
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    // The leaf check's class list and model results are two small JSON files.
+    // Reading them now means the leaf tab shows the real figures the moment it
+    // opens, not a placeholder first. The model itself still loads on demand.
+    LeafClassifier.instance.loadLabels().ignore();
+    LeafClassifier.instance.loadMetrics().ignore();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,13 +88,16 @@ class ShellState extends State<Shell> {
     final body = IndexedStack(
       index: tab,
       children: [
-        for (final s in screens)
-          SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(wide ? 32 : 16, 24, wide ? 32 : 16, 64),
-            child: Center(
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1240), child: s),
-            ),
-          ),
+        for (var i = 0; i < screens.length; i++)
+          if (_opened.contains(i))
+            SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(wide ? 32 : 16, 24, wide ? 32 : 16, 64),
+              child: Center(
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1240), child: screens[i]),
+              ),
+            )
+          else
+            const SizedBox.shrink(),
       ],
     );
 

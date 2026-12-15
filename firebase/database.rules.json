@@ -27,6 +27,18 @@
     },
     "device": {
       ".write": "auth != null && root.child('members').child(auth.uid).val() === true"
+    },
+    "aiReports": {
+      "$report": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.hasChildren(['question', 'answer', 'lang', 'model', 'time'])",
+        "question": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+        "answer": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 4000" },
+        "lang": { ".validate": "newData.isString() && newData.val().matches(/^(en|hi|mr)$/)" },
+        "model": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "time": { ".validate": "newData.isNumber() && newData.val() <= now + 600000" },
+        "$other": { ".validate": false }
+      }
     }
   }
 }

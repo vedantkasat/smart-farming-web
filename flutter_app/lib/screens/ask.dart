@@ -10,6 +10,11 @@ import '../widgets/common.dart';
 
 class AskScreen extends StatefulWidget {
   const AskScreen({super.key});
+
+  /// Stands in for Gemini in tests; null in the app.
+  @visibleForTesting
+  static ExpertModel? model;
+
   @override
   State<AskScreen> createState() => _AskScreenState();
 }
@@ -22,6 +27,9 @@ class _AskScreenState extends State<AskScreen> {
   final _msgs = <(bool user, String text)>[];
   // _busy while an answer is on its way; _ai when the last answer came from Gemini.
   bool _busy = false, _ai = false;
+  // Positions in _msgs of answers that came from Gemini (they get a Report
+  // button), and of those already reported.
+  final _aiAnswers = <int>{}, _reported = <int>{};
   // What the last answer was about, so "why?" or "and now?" follow on from it.
   String? _topic;
 
@@ -40,15 +48,26 @@ class _AskScreenState extends State<AskScreen> {
       _busy = true;
     });
     _toEnd();
-    final r = await askExpert(f, v, prev: _topic, history: history);
+    final r = await askExpert(f, v, prev: _topic, history: history, model: AskScreen.model);
     if (!mounted) return;
     setState(() {
+      if (r.fromAi) _aiAnswers.add(_msgs.length);
       _msgs.add((false, r.text));
       _busy = false;
       _ai = r.fromAi;
       _topic = r.topic;
     });
     _toEnd();
+  }
+
+  Future<void> _report(int i) async {
+    final f = FarmScope.of(context), lang = f.lang;
+    final question = i > 0 && _msgs[i - 1].$1 ? _msgs[i - 1].$2 : '';
+    setState(() => _reported.add(i));
+    final ok = await f.reportAnswer(question: question, answer: _msgs[i].$2, model: geminiModel);
+    if (!mounted) return;
+    if (!ok) setState(() => _reported.remove(i));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(lang, ok ? 'reportSent' : 'reportFailed'))));
   }
 
   void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -97,6 +116,16 @@ class _AskScreenState extends State<AskScreen> {
                       separatorBuilder: (_, _) => const SizedBox(height: 8),
                       itemBuilder: (_, i) {
                         final (user, text) = msgs[i];
+                        final at = i - 1; // position in _msgs (msgs starts with the opening line)
+                        final bubble = Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: user ? Furrow.ink : Furrow.paper,
+                            border: user ? null : Border.all(color: Furrow.rule),
+                            borderRadius: BorderRadius.circular(Furrow.radiusCard),
+                          ),
+                          child: Text(text, style: Furrow.body(15, color: user ? Furrow.paper2 : Furrow.ink)),
+                        );
                         return Align(
                           alignment: user ? Alignment.centerRight : Alignment.centerLeft,
                           child: FractionallySizedBox(
@@ -104,15 +133,25 @@ class _AskScreenState extends State<AskScreen> {
                             alignment: user ? Alignment.centerRight : Alignment.centerLeft,
                             child: Align(
                               alignment: user ? Alignment.centerRight : Alignment.centerLeft,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: user ? Furrow.ink : Furrow.paper,
-                                  border: user ? null : Border.all(color: Furrow.rule),
-                                  borderRadius: BorderRadius.circular(Furrow.radiusCard),
-                                ),
-                                child: Text(text, style: Furrow.body(15, color: user ? Furrow.paper2 : Furrow.ink)),
-                              ),
+                              child: !_aiAnswers.contains(at)
+                                  ? bubble
+                                  : Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        bubble,
+                                        TextButton.icon(
+                                          onPressed: _reported.contains(at) ? null : () => _report(at),
+                                          icon: Icon(_reported.contains(at) ? Icons.flag : Icons.outlined_flag, size: 18),
+                                          label: Text(tr(lang, _reported.contains(at) ? 'reported' : 'reportAnswer')),
+                                          style: TextButton.styleFrom(
+                                            foregroundColor: Furrow.muted,
+                                            visualDensity: VisualDensity.compact,
+                                            textStyle: Furrow.body(13),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                             ),
                           ),
                         );
