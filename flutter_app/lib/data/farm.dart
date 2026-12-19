@@ -81,6 +81,10 @@ class Farm extends ChangeNotifier {
   String? account;
   bool get signedIn => account != null;
 
+  /// The signed-in account's Firebase ID (uid), which goes under `members`
+  /// to give it live data. Null when nobody is signed in.
+  String? accountId;
+
   /// Whether this platform can reach Firebase at all, so the app offers the
   /// team sign-in. Tests override it.
   bool get canSignIn => FirebaseConfig.current != null;
@@ -157,19 +161,41 @@ class Farm extends ChangeNotifier {
   // listed under members/. Like the web app, a team account stays signed in
   // between visits, and everyone else runs the offline demo.
 
-  /// Signs in with a team account and reconnects. Returns null when the
+  /// Signs in with email and password and reconnects. Returns null when the
   /// account signed in, or the translation key of the reason it did not.
   /// Signing in does not by itself mean live data: an account that is not on
   /// the members list is turned away, which [cloudErrorText] then explains.
-  Future<String?> signIn(String email, String password) async {
-    final FirebaseAuth auth;
+  Future<String?> signIn(String email, String password) =>
+      _signInWith((auth) => auth.signInWithEmailAndPassword(email: email.trim(), password: password).timeout(_wait));
+
+  /// Makes a new email account and signs in with it. It gets live data only
+  /// once its account ID is added under `members` in Firebase.
+  Future<String?> createAccount(String email, String password) {
+    if (password.length < 6) return Future.value('loginWeak');
+    return _signInWith((auth) => auth.createUserWithEmailAndPassword(email: email.trim(), password: password).timeout(_wait));
+  }
+
+  /// Signs in with a Google account: a pop-up on the web, a Google sign-in
+  /// page on Android (needs the app's SHA fingerprints in Firebase). Returns
+  /// [cancelled] when the person closes it.
+  Future<String?> signInWithGoogle() => _signInWith(
+    (auth) => kIsWeb ? auth.signInWithPopup(GoogleAuthProvider()) : auth.signInWithProvider(GoogleAuthProvider()),
+    google: true,
+  );
+
+  /// What the sign-in calls return when the person closed the Google page,
+  /// which needs no message.
+  static const cancelled = 'cancelled';
+
+  Future<String?> _signInWith(Future<UserCredential> Function(FirebaseAuth auth) f, {bool google = false}) async {
     try {
-      auth = await _auth();
-      await auth.signInWithEmailAndPassword(email: email.trim(), password: password).timeout(_wait);
+      await f(await _auth());
     } on FirebaseAuthException catch (e) {
-      return signInErrorKey(e.code);
+      final key = signInErrorKey(e.code, google: google);
+      if (key == 'loginFailed') debugPrint('Sign-in failed: ${e.code} ${e.message}');
+      return key;
     } catch (e) {
-      debugPrint('Team sign-in failed: $e');
+      debugPrint('Sign-in failed: $e');
       return 'loginFailed';
     }
     await _reconnect();
@@ -182,19 +208,50 @@ class Farm extends ChangeNotifier {
     try {
       await (await _auth()).signOut();
       account = null;
+      accountId = null;
     } catch (e) {
       debugPrint('Sign-out failed: $e');
     }
     await _reconnect();
   }
 
-  /// The message for a failed sign-in, the same three as the web app.
-  static String signInErrorKey(String code) {
+  /// Deletes the signed-in account for good (Google Play asks that anyone who
+  /// can make an account can also delete it). Farm data stays. Returns null
+  /// when it is gone, or the translation key of the reason it is not.
+  Future<String?> deleteAccount() async {
+    try {
+      final u = (await _auth()).currentUser;
+      if (u == null || u.isAnonymous) return null;
+      await u.delete().timeout(_wait);
+      account = null;
+      accountId = null;
+    } on FirebaseAuthException catch (e) {
+      return e.code.endsWith('requires-recent-login') ? 'deleteRecent' : 'loginFailed';
+    } catch (e) {
+      debugPrint('Deleting the account failed: $e');
+      return 'loginFailed';
+    }
+    await _reconnect();
+    return null;
+  }
+
+  /// The message for a failed sign-in, the same as the web app's.
+  static String signInErrorKey(String code, {bool google = false}) {
     // Codes come without the "auth/" prefix on Android and with it on some web builds.
     final c = code.startsWith('auth/') ? code.substring(5) : code;
-    if (const {'invalid-credential', 'wrong-password', 'user-not-found', 'invalid-email'}.contains(c)) return 'loginBadCreds';
-    if (c == 'operation-not-allowed') return 'loginNotOn';
-    return 'loginFailed';
+    if (const {'invalid-credential', 'wrong-password', 'user-not-found', 'invalid-email', 'invalid-login-credentials'}.contains(c)) {
+      return 'loginBadCreds';
+    }
+    if (const {'popup-closed-by-user', 'cancelled-popup-request', 'web-context-canceled', 'canceled'}.contains(c)) return cancelled;
+    return switch (c) {
+      'operation-not-allowed' => google ? 'loginGoogleNotOn' : 'loginNotOn',
+      'email-already-in-use' => 'loginInUse',
+      'weak-password' => 'loginWeak',
+      'account-exists-with-different-credential' => 'loginOtherWay',
+      'unauthorized-domain' => 'loginDomain',
+      'popup-blocked' => 'loginPopup',
+      _ => 'loginFailed',
+    };
   }
 
   /// Drops the current connection and connects again as whoever is signed in
@@ -584,6 +641,7 @@ class Farm extends ChangeNotifier {
       }
       final u = auth.currentUser;
       account = u == null || u.isAnonymous ? null : (u.email ?? u.uid);
+      accountId = account == null ? null : u!.uid;
       stage = 'reading the database';
       stageKey = 'stageRead';
       _db ??= FirebaseDatabase.instanceFor(app: auth.app, databaseURL: FirebaseConfig.databaseURL).ref();

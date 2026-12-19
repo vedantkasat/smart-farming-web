@@ -133,7 +133,7 @@ $('allist').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;
 /* ---------- Firebase: the meeting point for the ESP32 and every open app ---------- */
 const FB={apiKey:"AIzaSyAxRyRRtE_yOjZwiE1h_g_R7CIfpfrz1gg",authDomain:"smart-farming-app-49954.firebaseapp.com",databaseURL:"https://smart-farming-app-49954-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"smart-farming-app-49954",storageBucket:"smart-farming-app-49954.firebasestorage.app",messagingSenderId:"359391759402",appId:"1:359391759402:web:f350519c40068711f50753"};
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
-const Cloud={ok:false,owner:false,me:Math.random().toString(36).slice(2,10),dev:{},offset:0,seq:{h:0,a:0,r:0,d:0},q:{},
+const Cloud={ok:false,owner:false,denied:false,me:Math.random().toString(36).slice(2,10),dev:{},offset:0,seq:{h:0,a:0,r:0,d:0},q:{},
   now(){return Date.now()+this.offset},
   ref(p){return this.db.ref(p)},
   out(k,obj,ring,path){if(!this.ok||!this.owner)return;obj.seq=this.seq[k]++;obj.key=String(obj.seq%ring);this.q[`${path}/${obj.key}`]=obj},
@@ -148,7 +148,11 @@ const Cloud={ok:false,owner:false,me:Math.random().toString(36).slice(2,10),dev:
       this.db=firebase.database();
       await timeout(this.ref('device').once('value').then(s=>{this.dev=s.val()||{};if(this.dev.seq)this.seq=Object.assign(this.seq,this.dev.seq)}),8000);
       this.ok=true;this.listen();return true}
-    catch(e){console.warn('Firebase not reachable, running the offline demo.',e);return false}},
+    catch(e){
+      // A signed-in account that the rules turn away is not on the members list: say so and show its ID.
+      const u=firebase.apps.length&&firebase.auth().currentUser,c=String(e&&(e.code||e.message)||'').toLowerCase();
+      this.denied=!!(u&&!u.isAnonymous&&/permission.denied/.test(c));
+      console.warn('Firebase not reachable, running the offline demo.',e);return false}},
   listen(){const S=DataSource;
     this.ref('.info/serverTimeOffset').on('value',s=>this.offset=s.val()||0);
     this.ref('device').on('value',s=>{this.dev=s.val()||{};if(!this.owner){if(this.dev.seq)this.seq=Object.assign(this.seq,this.dev.seq);if(this.dev.fault)S.fault=this.dev.fault;if(this.dev.simT)S.simT=this.dev.simT}render()});
@@ -381,20 +385,45 @@ async function send(text){const v=String(text??$('q').value).trim();if(!v||askin
 $('send').onclick=()=>send();$('q').onkeydown=e=>{if(e.key==='Enter')send()};
 $('qchips').onclick=e=>{const b=e.target.closest('button[data-t]');if(b)send(t(b.dataset.t))};
 
-/* ---------- team sign-in: the rules only let in accounts listed under members/ ---------- */
+/* ---------- team sign-in: the rules only let in accounts listed under members/ ----------
+   Email and password, Google, or a new email account. Any account can sign in, but only accounts
+   listed under members/ in Firebase get live data; the dialog shows anyone else their account ID. */
 const Login={
-  label(){const b=$('signin');if(b.hidden)return;const u=window.firebase&&firebase.apps.length&&firebase.auth().currentUser;b.textContent=t(u&&!u.isAnonymous?'signOut':'signIn')},
+  user(){return window.firebase&&firebase.apps.length?firebase.auth().currentUser:null},
+  signedIn(){const u=this.user();return !!(u&&!u.isAnonymous)},
+  label(){const b=$('signin');if(b.hidden)return;b.textContent=t(this.signedIn()?'signOut':'signIn')},
   setup(){if(!window.firebase||!firebase.apps.length)return;const b=$('signin');
-    b.hidden=false;this.label();
-    b.onclick=async()=>{const u=firebase.auth().currentUser;
-      if(u&&!u.isAnonymous){await firebase.auth().signOut();location.reload();return}
-      $('lerr').textContent='';$('logindlg').showModal();$('lemail').focus()}}};
-$('lcancel').onclick=()=>$('logindlg').close();
-$('loginform').onsubmit=async e=>{e.preventDefault();const go=$('lgo');go.disabled=true;$('lerr').textContent='';
-  try{await firebase.auth().signInWithEmailAndPassword($('lemail').value.trim(),$('lpass').value);location.reload()}
-  catch(err){const c=err&&err.code||'';
-    $('lerr').textContent=t(['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(c)?'loginBadCreds':c==='auth/operation-not-allowed'?'loginNotOn':'loginFailed')}
-  finally{go.disabled=false}};
+    b.hidden=false;this.label();b.onclick=()=>this.open();
+    // Right after a sign-in the page reloads; show whether this account got live data.
+    if(sessionStorage.getItem('sf-signed-in')){sessionStorage.removeItem('sf-signed-in');if(this.signedIn())this.open()}},
+  open(){const acct=this.signedIn();$('lsign').hidden=acct;$('lacct').hidden=!acct;$('lerr').textContent='';
+    if(acct){const u=this.user(),who=u.email||u.uid;$('lwho').textContent=t('signedInAs',{email:who});
+      $('lwhy').textContent=Cloud.ok?t('acctLive'):Cloud.denied?t('errNotMember',{email:who}):'';
+      $('luid').textContent=u.uid;$('lidbox').hidden=!Cloud.denied;$('lcopy').hidden=!Cloud.denied;$('lcopy').textContent=t('copyId')}
+    $('logindlg').showModal();if(!acct)$('lgoogle').focus()},
+  err(c){c=String(c||'').replace(/^auth\//,'');
+    return ['invalid-credential','wrong-password','user-not-found','invalid-email','invalid-login-credentials'].includes(c)?'loginBadCreds'
+      :c==='email-already-in-use'?'loginInUse':c==='weak-password'?'loginWeak'
+      :c==='account-exists-with-different-credential'?'loginOtherWay':c==='unauthorized-domain'?'loginDomain'
+      :c==='popup-blocked'?'loginPopup':c==='operation-not-allowed'?'loginNotOn':'loginFailed'},
+  async run(btn,f,google){const all=[$('lgo'),$('lnew'),$('lgoogle')];all.forEach(x=>x.disabled=true);$('lerr').textContent='';
+    try{await f();sessionStorage.setItem('sf-signed-in','1');location.reload()}
+    catch(e){const c=String(e&&e.code||'').replace(/^auth\//,'');
+      if(c==='popup-closed-by-user'||c==='cancelled-popup-request')return;
+      $('lerr').textContent=t(google&&c==='operation-not-allowed'?'loginGoogleNotOn':this.err(c))}
+    finally{all.forEach(x=>x.disabled=false)}}};
+$('lcancel').onclick=$('lclose').onclick=()=>$('logindlg').close();
+$('lout').onclick=async()=>{await firebase.auth().signOut();location.reload()};
+// Anyone who made an account here can delete it (Google Play asks for this). Their farm data stays.
+$('ldel').onclick=async()=>{const u=Login.user();if(!u||u.isAnonymous||!confirm(t('deleteConfirm',{email:u.email||u.uid})))return;
+  try{await u.delete();alert(t('accountDeleted'));location.reload()}
+  catch(e){$('lwhy').textContent=t(/requires-recent-login$/.test(String(e&&e.code||''))?'deleteRecent':'loginFailed')}};
+$('lcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('luid').textContent);$('lcopy').textContent=t('copied')}catch(e){getSelection().selectAllChildren($('luid'))}};
+$('loginform').onsubmit=e=>{e.preventDefault();Login.run($('lgo'),()=>firebase.auth().signInWithEmailAndPassword($('lemail').value.trim(),$('lpass').value))};
+$('lnew').onclick=()=>{const f=$('loginform');if(!f.reportValidity())return;
+  if($('lpass').value.length<6){$('lerr').textContent=t('loginWeak');return}
+  Login.run($('lnew'),()=>firebase.auth().createUserWithEmailAndPassword($('lemail').value.trim(),$('lpass').value))};
+$('lgoogle').onclick=()=>Login.run($('lgoogle'),()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()),true);
 
 /* ---------- boot ---------- */
 let booted=false;

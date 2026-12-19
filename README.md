@@ -26,7 +26,7 @@ Every screen works in English, Hindi and Marathi, including alerts, the pump log
 
 ## Firebase (report Table 7.1)
 
-Project `smart-farming-app-49954`, Realtime Database in `asia-southeast1`, rules in `firebase/database.rules.json`. Only team accounts on the `members` list get live data; both apps have a **Team sign-in** (Email/Password), and everyone else sees the offline demo.
+Project `smart-farming-app-49954`, Realtime Database in `asia-southeast1`, rules in `firebase/database.rules.json`. Only team accounts on the `members` list get live data; both apps have a **Team sign-in** (Google, email and password, or a new account), and everyone else sees the offline demo. A new account shows its account ID so the team can add it to `members`.
 
 | Path | Written by | Fields |
 |---|---|---|

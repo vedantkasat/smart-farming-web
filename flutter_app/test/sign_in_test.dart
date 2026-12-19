@@ -12,21 +12,59 @@ import 'package:smart_farming/widgets/sign_in.dart';
 
 /// A farm whose Firebase answers are made up: team@b18.in with "right" is a
 /// member, other@b18.in with "right" signs in but is not on the members list,
-/// anything else is a wrong password.
+/// anything else is a wrong password. A new account and a Google account are
+/// never members; [google] is what the Google page answers.
 class FakeFarm extends Farm {
   final calls = <String>[];
+  String? google = 'new@gmail.com';
 
   @override
   bool get canSignIn => true;
+
+  void _as(String email) {
+    account = email;
+    accountId = 'uid-${email.split('@').first}';
+    live = email == 'team@b18.in';
+    cloudDenied = !live;
+    cloudError = live ? null : 'not a member';
+    notifyListeners();
+  }
 
   @override
   Future<String?> signIn(String email, String password) async {
     calls.add('in ${email.trim()}');
     if (password != 'right') return Farm.signInErrorKey('invalid-credential');
-    account = email.trim();
-    live = email.trim() == 'team@b18.in';
-    cloudDenied = !live;
-    cloudError = live ? null : 'not a member';
+    _as(email.trim());
+    return null;
+  }
+
+  @override
+  Future<String?> createAccount(String email, String password) async {
+    calls.add('new ${email.trim()}');
+    if (password.length < 6) return 'loginWeak';
+    if (email.trim() == 'team@b18.in') return Farm.signInErrorKey('email-already-in-use');
+    _as(email.trim());
+    return null;
+  }
+
+  @override
+  Future<String?> signInWithGoogle() async {
+    calls.add('google');
+    if (google == null) return Farm.signInErrorKey('web-context-canceled', google: true);
+    _as(google!);
+    return null;
+  }
+
+  String? deleteAnswer;
+
+  @override
+  Future<String?> deleteAccount() async {
+    calls.add('delete');
+    if (deleteAnswer != null) return deleteAnswer;
+    account = null;
+    accountId = null;
+    live = false;
+    cloudDenied = true;
     notifyListeners();
     return null;
   }
@@ -35,6 +73,7 @@ class FakeFarm extends Farm {
   Future<void> signOut() async {
     calls.add('out');
     account = null;
+    accountId = null;
     live = false;
     cloudDenied = true;
     cloudError = 'nobody signed in';
@@ -87,6 +126,15 @@ void main() {
     }
     expect(Farm.signInErrorKey('operation-not-allowed'), 'loginNotOn');
     expect(Farm.signInErrorKey('auth/operation-not-allowed'), 'loginNotOn');
+    expect(Farm.signInErrorKey('operation-not-allowed', google: true), 'loginGoogleNotOn');
+    expect(Farm.signInErrorKey('email-already-in-use'), 'loginInUse');
+    expect(Farm.signInErrorKey('weak-password'), 'loginWeak');
+    expect(Farm.signInErrorKey('account-exists-with-different-credential'), 'loginOtherWay');
+    expect(Farm.signInErrorKey('auth/unauthorized-domain'), 'loginDomain');
+    expect(Farm.signInErrorKey('popup-blocked'), 'loginPopup');
+    for (final c in ['web-context-canceled', 'popup-closed-by-user', 'auth/cancelled-popup-request']) {
+      expect(Farm.signInErrorKey(c, google: true), Farm.cancelled, reason: c);
+    }
     for (final c in ['network-request-failed', 'too-many-requests', 'unknown']) {
       expect(Farm.signInErrorKey(c), 'loginFailed', reason: c);
     }
@@ -162,6 +210,100 @@ void main() {
     await tester.pumpAndSettle();
     expect(f.live, isFalse);
     expect(find.textContaining('not on the team list'), findsOneWidget);
+    expect(find.byType(AccountDialog), findsOneWidget, reason: 'opens by itself to show the account ID');
+    expect(find.text('uid-other'), findsOneWidget);
+    expect(find.text(tr('en', 'accountIdNote')), findsOneWidget);
+  });
+
+  testWidgets('the account ID can be copied for the members list', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await _pump(tester);
+    await tester.tap(find.text('Team sign-in'));
+    await tester.pumpAndSettle();
+    await _fill(tester, 'other@b18.in', 'right');
+    await tester.tap(find.byKey(const ValueKey('signin-go')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('account-copy')));
+    await tester.pumpAndSettle();
+    expect(copied, 'uid-other');
+    expect(find.text('Copied'), findsOneWidget);
+  });
+
+  testWidgets('Sign in with Google signs in; closing the Google page shows no error', (tester) async {
+    final f = await _pump(tester);
+    await tester.tap(find.text('Team sign-in'));
+    await tester.pumpAndSettle();
+    f.google = null;
+    await tester.tap(find.byKey(const ValueKey('signin-google')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SignInDialog), findsOneWidget, reason: 'closing the Google page keeps the box open');
+    expect(find.text(tr('en', 'loginFailed')), findsNothing);
+    f.google = 'new@gmail.com';
+    await tester.tap(find.byKey(const ValueKey('signin-google')));
+    await tester.pumpAndSettle();
+    expect(f.calls, ['google', 'google']);
+    expect(f.account, 'new@gmail.com');
+    expect(f.live, isFalse, reason: 'a Google account is not a member until its ID is added');
+    expect(find.text('uid-new'), findsOneWidget);
+  });
+
+  testWidgets('Create account makes a new account, which waits to be added to members', (tester) async {
+    final f = await _pump(tester);
+    await tester.tap(find.text('Team sign-in'));
+    await tester.pumpAndSettle();
+    final create = find.byKey(const ValueKey('signin-create'));
+    expect(tester.widget<TextButton>(create).onPressed, isNull, reason: 'waits for both fields');
+    await _fill(tester, 'team@b18.in', 'secret1');
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    expect(find.text(tr('en', 'loginInUse')), findsOneWidget);
+    await _fill(tester, 'farmer@gmail.com', '123');
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    expect(find.text(tr('en', 'loginWeak')), findsOneWidget);
+    await _fill(tester, 'farmer@gmail.com', 'secret1');
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    expect(f.calls.last, 'new farmer@gmail.com');
+    expect(f.account, 'farmer@gmail.com');
+    expect(find.text('uid-farmer'), findsOneWidget);
+  });
+
+  testWidgets('an account can be deleted after a second yes', (tester) async {
+    final f = await _pump(tester);
+    await tester.tap(find.text('Team sign-in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('signin-google')));
+    await tester.pumpAndSettle();
+    f.deleteAnswer = 'deleteRecent';
+    await tester.tap(find.byKey(const ValueKey('account-delete')));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete new@gmail.com for good? Farm data stays.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('account-delete-yes')));
+    await tester.pumpAndSettle();
+    expect(find.text(tr('en', 'deleteRecent')), findsOneWidget, reason: 'Firebase wants a fresh sign-in first');
+    f.deleteAnswer = null;
+    await tester.tap(find.byKey(const ValueKey('account-delete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(f.calls.where((c) => c == 'delete').length, 1, reason: 'Cancel deletes nothing');
+    await tester.tap(find.byKey(const ValueKey('account-delete')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('account-delete-yes')));
+    await tester.pumpAndSettle();
+    expect(f.signedIn, isFalse);
+    expect(find.byType(AccountDialog), findsNothing);
+    expect(find.text('Account deleted.'), findsOneWidget);
+  });
+
+  test('a short password is turned away before Firebase is asked', () async {
+    expect(await Farm().createAccount('a@b.in', '12345'), 'loginWeak');
   });
 
   testWidgets('a mid-size screen gets an icon button in the top bar', (tester) async {
@@ -206,7 +348,7 @@ void main() {
           r.text.toPlainText(),
       ];
       final english = [
-        for (final s in texts) ...RegExp(r'[A-Za-z]+').allMatches(s).map((m) => m[0]!).where((w) => w != 'B'),
+        for (final s in texts) ...RegExp(r'[A-Za-z]+').allMatches(s).map((m) => m[0]!).where((w) => w != 'B' && w != 'Google'),
       ];
       expect(english, isEmpty, reason: texts.join(' | '));
       await _fill(tester, 'team@b18.in', 'wrong');

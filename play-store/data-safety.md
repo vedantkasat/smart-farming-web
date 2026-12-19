@@ -18,7 +18,7 @@ What the answers rest on:
 |---|---|
 | Does your app collect or share any of the required user data types? | Yes |
 | Is all of the user data collected by your app encrypted in transit? | Yes (Firebase and Gemini use HTTPS only) |
-| Which of the following methods of account creation does your app support? | My app does not allow users to create an account. Team accounts are made by the team in the Firebase console; the app only signs them in. |
+| Which of the following methods of account creation does your app support? | Username and password, and OAuth (Sign in with Google). Accounts are deleted in the app (Team sign-in > Delete account) or on request: link `https://vedantkasat.github.io/smart-farming-web/privacy.html#delete` |
 | Do you provide a way for users to request that their data is deleted? | Yes. Link: `https://vedantkasat.github.io/smart-farming-web/privacy.html#delete` |
 
 ### Data types
@@ -29,6 +29,7 @@ Answer "No" for every type not listed here (financial info, health, photos and v
 |---|---|---|---|---|---|
 | Location > Approximate location | Yes | Yes | No | Optional | App functionality |
 | Personal info > Email address | Yes | No | No | Optional | App functionality, Account management |
+| Personal info > Name | Yes | No | No | Optional | App functionality, Account management |
 | Personal info > User IDs | Yes | No | No | Required | App functionality, Fraud prevention, security, and compliance |
 | Messages > Other in-app messages | Yes | Yes | No | Optional | App functionality |
 | App activity > Other user-generated content | Yes | No | No | Optional | App functionality |
@@ -37,7 +38,8 @@ Answer "No" for every type not listed here (financial info, health, photos and v
 Why each row:
 
 - **Approximate location:** the field location the user types in Field setup (a village or town). It is saved in the farm database for team members and sent to Gemini inside the "Ask an expert" farm summary. The app never reads the phone's location.
-- **Email address:** team sign-in only (Firebase Authentication). Optional because the app works without signing in.
+- **Email address:** sign-in and account creation only (Firebase Authentication, email or Google). Optional because the app works without signing in.
+- **Name:** only the name Google passes to Firebase Authentication with Sign in with Google; the app does not show or store it.
 - **User IDs:** the random Firebase account ID (anonymous when not signed in) sent with every database and Gemini request.
 - **Other in-app messages:** questions and recent chat sent to Gemini, and answers the user reports (stored under `aiReports/`).
 - **Other user-generated content:** farm data team members create: field settings, pump commands, alerts and leaf check results (crop, disease, confidence; not the photo).

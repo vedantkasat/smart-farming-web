@@ -20,7 +20,7 @@ The Stage-I report is the source of truth. When code and report disagree, follow
 
 ## Firebase
 
-Project `smart-farming-app-49954`, Realtime Database in `asia-southeast1`. Both apps have a **Team sign-in** (Email/Password) that stays signed in between visits; anyone not signed in gets an anonymous session, which the rules turn away, so they see the offline demo. In the Flutter app the sign-in is in `lib/data/farm.dart` (`signIn`, `signOut`, `_initCloud`) and `lib/widgets/sign_in.dart`. The web API key is public by design and restricted to 6 Firebase APIs. `vedantkasat.github.io` is an authorised domain.
+Project `smart-farming-app-49954`, Realtime Database in `asia-southeast1`. Both apps have a **Team sign-in**: Sign in with Google, email and password, or Create account (a new email account), and the account can be deleted from the same box (Google Play requires that). It stays signed in between visits; anyone not signed in gets an anonymous session, which the rules turn away, so they see the offline demo. Any account can sign in, but only accounts under `members` get live data; anyone else sees "not on the team list" and their account ID (uid) with a Copy button, to send to the team. In the Flutter app the sign-in is in `lib/data/farm.dart` (`signIn`, `createAccount`, `signInWithGoogle`, `deleteAccount`, `signOut`, `_initCloud`) and `lib/widgets/sign_in.dart`; on the web in `js/app.js` (`Login`). Google sign-in uses Firebase itself (a pop-up on the web, `signInWithProvider` on Android), no extra package. The web API key is public by design and restricted to 6 Firebase APIs. `vedantkasat.github.io` is an authorised domain.
 
 Data contract (report Table 7.1). Change it here first, then in the app and the firmware:
 
@@ -62,7 +62,7 @@ Until the hardware exists, one open copy of the app acts as a **simulated ESP32*
 
 1. Flutter app built in `flutter_app/` (Android + web). Android app is registered in Firebase (App ID in `lib/firebase_options.dart`). CI publishes the APK as the `apk-latest` pre-release. Both apps are live (web root and `/app/`); keep them in step until the team retires `index.html`.
 2. ESP32 firmware (when hardware is finalised): follow the data contract, set `device.source = "esp32"`, use NTP time, enforce max run in manual mode too.
-3. Team email sign-in is in both apps. In the Firebase console: turn on Email/Password, add the team and ESP32 accounts, list their UIDs under `members`, publish the rules, then turn anonymous sign-in off.
+3. Team sign-in (Google, email, create account) is in both apps. In the Firebase console: turn on Email/Password and Google, add the Android app's SHA-1 and SHA-256 (from every key that signs an APK) for Google sign-in, keep `vedantkasat.github.io` under Authorized domains, add the team and ESP32 accounts, list their UIDs under `members`, and publish the rules. Keep anonymous sign-in on: both apps start with an anonymous session, and reports under `aiReports/` need it.
 4. Field-test the disease model on the team's own leaf photos (the guide requires it). Fine-tune MobileNetV2 for longer on a Colab GPU to approach the published ~98%.
 5. Disease detection must cover more crops than tomato; the web model already has tomato, potato, maize, grape and bell pepper.
 

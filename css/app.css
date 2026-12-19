@@ -163,7 +163,10 @@ a { color: var(--color-ink); }
 .login { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); padding: var(--space-lg); width: min(26rem, calc(100vw - 2 * var(--space-md))); }
 .login::backdrop { background: color-mix(in oklab, var(--color-ink) 35%, transparent); }
 .login h3 { margin-bottom: var(--space-xs); }
-.login .actions { display: flex; gap: var(--space-xs); justify-content: flex-end; margin-top: var(--space-sm); }
+.login .actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); justify-content: flex-end; margin-top: var(--space-sm); }
+.login-wide { width: 100%; }
+.login-or { text-align: center; margin: var(--space-xs) 0 var(--space-sm); }
+.login code { overflow-wrap: anywhere; user-select: all; }
 .top-right select { min-height: 36px; border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper-2); padding: 0 var(--space-xs); font-size: var(--text-sm); }
 
 /* chat */

@@ -40,10 +40,13 @@ The Android app (`com.aissmsioit.b18.smartfarming`) is registered in Firebase an
 If Firebase can't be reached, the app falls back to the **offline demo** and the chip in the top bar says so.
 
 **Team sign-in.** The database rules let in only accounts listed under `members/` (see `../firebase/database.rules.json`).
-Like the web app, the app has a Team sign-in with Email/Password: a button in the top bar on screens 480 px and wider,
+Like the web app, the app has a Team sign-in with Google, email and password, or a new account (Create account): a button in the top bar on screens 480 px and wider,
 and on phones in the connection chip (tap **Offline demo**, then **Team sign-in**; when live, tap the chip to see the account or sign out).
 The account stays signed in between launches. Not signed in, or signed in with an account that is not on the list,
-the app runs the offline demo and the chip's dialog says which of the two it is.
+the app runs the offline demo and the chip's dialog says which of the two it is. An account that is not on the list
+sees its account ID with a Copy button, to send to the team, and any account can be deleted from the account box.
+Google sign-in on Android opens Google's sign-in page through Firebase (`signInWithProvider`), so it works only after the
+Google provider is on and the SHA-1 and SHA-256 of the key that signed the APK are added to the Android app in Firebase.
 
 To try it against local Firebase emulators (Auth on 9099, Database on 9000) instead of the real project:
 `flutter run -d chrome --dart-define=FIREBASE_EMULATOR=127.0.0.1`.
