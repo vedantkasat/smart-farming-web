@@ -1,57 +1,123 @@
 {
- "test_accuracy": 0.9948542024013722,
+ "test_accuracy": 0.9950992403822593,
  "n_images": 54305,
  "split": [
   37997,
   8146,
   8162
  ],
+ "dataset": "PlantVillage (color), all images, 38 classes, plus field photos for training: PlantDoc (1,962 photos and 6,907 leaf crops), AppleLeaf9 (9,266 apple orchard photos), Tomato-Village (1,130 Rajasthan tomato photos)",
+ "split_ratio": "70/15/15",
+ "base": "MobileNetV3Large ImageNet, fully fine-tuned; softmax head",
+ "weights": "float16",
+ "field_test_accuracy": 0.7415254237288136,
+ "field_test_images": 236,
+ "tomato_test_accuracy": 0.9952346041055719,
+ "tomato_test_images": 2728,
+ "note": "test_accuracy is on PlantVillage lab photos; field_test_accuracy is on PlantDoc field photos, model choosing from all 38 classes. in_app_field is the way both apps use the model: the user picks the crop, that crop's classes are renormalised, and a result is shown only at >= 0.70.",
+ "version": "v3 (19 Dec 2026)",
+ "in_app_field": {
+  "field_plantdoc": {
+   "n": 236,
+   "all_38_classes": 0.7458,
+   "in_app_crop_chosen": 0.839,
+   "in_app_answered_at_0.70": 0.822,
+   "in_app_right_when_answered": 0.9072
+  },
+  "field_closeup_leaf": {
+   "n": 513,
+   "all_38_classes": 0.729,
+   "in_app_crop_chosen": 0.809,
+   "in_app_answered_at_0.70": 0.8226,
+   "in_app_right_when_answered": 0.8886
+  },
+  "field_apple": {
+   "n": 1159,
+   "all_38_classes": 0.9733,
+   "in_app_crop_chosen": 0.9733,
+   "in_app_answered_at_0.70": 0.9672,
+   "in_app_right_when_answered": 0.9866
+  },
+  "field_tomato_india": {
+   "n": 164,
+   "all_38_classes": 1.0,
+   "in_app_crop_chosen": 1.0,
+   "in_app_answered_at_0.70": 1.0,
+   "in_app_right_when_answered": 1.0
+  }
+ },
+ "field_tests": {
+  "field_plantdoc": {
+   "n": 236,
+   "acc": 0.7415,
+   "acc_flip_tta": 0.7415,
+   "right_crop": 0.8771,
+   "answered_at_0.70": 0.6186,
+   "acc_when_answered": 0.8699
+  },
+  "field_closeup_leaf": {
+   "n": 513,
+   "acc": 0.729,
+   "acc_flip_tta": 0.731,
+   "right_crop": 0.9045,
+   "answered_at_0.70": 0.653,
+   "acc_when_answered": 0.8627
+  },
+  "field_apple": {
+   "n": 1159,
+   "acc": 0.9733,
+   "acc_flip_tta": 0.9758,
+   "right_crop": 1.0,
+   "answered_at_0.70": 0.9543,
+   "acc_when_answered": 0.9892
+  },
+  "field_tomato_india": {
+   "n": 164,
+   "acc": 1.0,
+   "acc_flip_tta": 1.0,
+   "right_crop": 1.0,
+   "answered_at_0.70": 0.9939,
+   "acc_when_answered": 1.0
+  }
+ },
  "per_class_recall": {
   "Apple___Apple_scab": 1.0,
   "Apple___Black_rot": 1.0,
   "Apple___Cedar_apple_rust": 1.0,
-  "Apple___healthy": 0.9959514170040485,
+  "Apple___healthy": 0.9919028340080972,
   "Blueberry___healthy": 1.0,
   "Cherry_(including_sour)___Powdery_mildew": 1.0,
   "Cherry_(including_sour)___healthy": 0.9922480620155039,
-  "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": 0.935064935064935,
+  "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": 0.8701298701298701,
   "Corn_(maize)___Common_rust_": 1.0,
-  "Corn_(maize)___Northern_Leaf_Blight": 0.9527027027027027,
+  "Corn_(maize)___Northern_Leaf_Blight": 0.9459459459459459,
   "Corn_(maize)___healthy": 1.0,
   "Grape___Black_rot": 1.0,
   "Grape___Esca_(Black_Measles)": 1.0,
   "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": 1.0,
   "Grape___healthy": 1.0,
-  "Orange___Haunglongbing_(Citrus_greening)": 0.9987908101571947,
+  "Orange___Haunglongbing_(Citrus_greening)": 1.0,
   "Peach___Bacterial_spot": 1.0,
   "Peach___healthy": 1.0,
-  "Pepper,_bell___Bacterial_spot": 0.9866666666666667,
-  "Pepper,_bell___healthy": 0.9954954954954955,
+  "Pepper,_bell___Bacterial_spot": 1.0,
+  "Pepper,_bell___healthy": 1.0,
   "Potato___Early_blight": 1.0,
-  "Potato___Late_blight": 0.9933333333333333,
+  "Potato___Late_blight": 0.9733333333333334,
   "Potato___healthy": 1.0,
   "Raspberry___healthy": 1.0,
   "Soybean___healthy": 1.0,
   "Squash___Powdery_mildew": 1.0,
-  "Strawberry___Leaf_scorch": 0.9940119760479041,
+  "Strawberry___Leaf_scorch": 0.9880239520958084,
   "Strawberry___healthy": 1.0,
-  "Tomato___Bacterial_spot": 0.990625,
-  "Tomato___Early_blight": 0.98,
-  "Tomato___Late_blight": 0.9965156794425087,
+  "Tomato___Bacterial_spot": 0.9875,
+  "Tomato___Early_blight": 0.9866666666666667,
+  "Tomato___Late_blight": 0.9930313588850174,
   "Tomato___Leaf_Mold": 1.0,
-  "Tomato___Septoria_leaf_spot": 0.9962406015037594,
+  "Tomato___Septoria_leaf_spot": 1.0,
   "Tomato___Spider_mites Two-spotted_spider_mite": 1.0,
-  "Tomato___Target_Spot": 0.981042654028436,
-  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 0.9875621890547264,
+  "Tomato___Target_Spot": 0.990521327014218,
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 0.996268656716418,
   "Tomato___Tomato_mosaic_virus": 1.0,
   "Tomato___healthy": 1.0
- },
- "dataset": "PlantVillage (color), all images, 38 classes, plus 2328 PlantDoc field photos for training",
- "split_ratio": "70/15/15",
- "base": "MobileNetV3Large ImageNet, fully fine-tuned; softmax head",
- "weights": "float16",
- "field_test_accuracy": 0.673728813559322,
- "field_test_images": 236,
- "note": "test_accuracy is on PlantVillage lab photos; field_test_accuracy is on PlantDoc field photos",
- "tomato_test_accuracy": 0.9919354838709677
+ }
 }
