@@ -55,9 +55,10 @@ Until the ESP32 is ready, one open copy of the app acts as the field unit: it ru
 
 - 38 classes: all of PlantVillage (tomato, potato, maize, grape, bell pepper, apple, blueberry, cherry, orange, peach, raspberry, soybean, squash, strawberry).
 - Android: MobileNetV3Large (`model/leaf.tflite`). Web: MobileNetV2 (`model/model.json` + `weights.json`), because TensorFlow.js can't run MobileNetV3 on its CPU backend. Both are ImageNet models with every layer fine-tuned, 224 × 224 input, float16 weights.
-- Trained on all 54,305 PlantVillage colour images plus 2,328 PlantDoc field photos, split 70/15/15.
-- **Lab photos:** 99.49% (Android) and 99.08% (web) on 8,162 held-out PlantVillage photos.
-- **Field photos:** 67.4% (Android) and 66.9% (web) on 236 held-out PlantDoc photos. Below 0.70 confidence the app gives no result; on field photos that leaves about half the photos answered, and about 82% of those answers are right.
+- Trained on all 54,305 PlantVillage colour images (split 70/15/15) plus 19,265 field photos: PlantDoc photos and leaf crops, AppleLeaf9 apple orchard photos and Tomato-Village tomato photos from Rajasthan. Half of every training batch is field photos.
+- **Lab photos:** 99.51% (Android) and 98.84% (web) on 8,162 held-out PlantVillage photos.
+- **Field photos, all 38 classes:** 74.2% (Android) and 70.8% (web) on 236 held-out PlantDoc photos.
+- **Field photos, the way the app uses the model** (crop picked, no result below 0.70 confidence): on PlantDoc the Android model answers 82% of photos and is right on 90.7% of those; the web model answers 77% and is right on 89.6%. Of the answers on apple orchard photos, 98.7% and 98.1% are right; on Rajasthan tomato photos (early blight, late blight, healthy), 100% and 96.8%.
 - The app only compares classes of the crop the user picks.
 - `model/metrics.json` (Android) and `model/metrics_web.json` (web) have per-class recall. Speed on a real phone and photos from our own field are not tested yet.
 
