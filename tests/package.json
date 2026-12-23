@@ -1,0 +1,11 @@
+{
+  "name": "smart-farming-web-tests",
+  "private": true,
+  "description": "Checks the web app (index.html) in jsdom: see web_test.mjs. Run: npm ci --prefix tests && node tests/web_test.mjs",
+  "type": "module",
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "3.0.4",
+    "firebase": "10.14.1",
+    "jsdom": "24.1.3"
+  }
+}

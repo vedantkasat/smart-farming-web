@@ -16,14 +16,92 @@
       }
     },
     "config": {
-      ".write": "auth != null && root.child('members').child(auth.uid).val() === true"
+      ".write": "auth != null && root.child('members').child(auth.uid).val() === true",
+      ".validate": "newData.hasChildren(['crop', 'stage', 'soil', 'fc', 'wp', 'p', 'dryLimit', 'maxRunMin'])",
+      "crop": {
+        ".validate": "newData.isString() && newData.val().matches(/^(tomato|onion|maize)$/)"
+      },
+      "stage": {
+        ".validate": "newData.isString() && newData.val().matches(/^[a-z]{1,20}$/)"
+      },
+      "soil": {
+        ".validate": "newData.isString() && newData.val().matches(/^(sandy|loam|clay)$/)"
+      },
+      "fc": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+      },
+      "wp": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+      },
+      "p": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+      },
+      "dryLimit": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+      },
+      "maxRunMin": {
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 120"
+      },
+      "loc": {
+        ".validate": "newData.isString() && newData.val().length <= 80"
+      },
+      "updatedAt": {
+        ".validate": "newData.isNumber()"
+      },
+      "$other": {
+        ".validate": false
+      }
     },
     "alerts": {
       ".write": "auth != null && root.child('members').child(auth.uid).val() === true",
-      ".indexOn": ["time"]
+      ".indexOn": [
+        "time"
+      ],
+      "$alert": {
+        ".validate": "newData.hasChildren(['type', 'title', 'message', 'time'])",
+        "type": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "time": {
+          ".validate": "newData.isNumber()"
+        },
+        "ack": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
     },
     "disease": {
-      ".write": "auth != null && root.child('members').child(auth.uid).val() === true"
+      ".write": "auth != null && root.child('members').child(auth.uid).val() === true",
+      "$scan": {
+        ".validate": "newData.hasChildren(['class', 'confidence', 'accepted', 'time'])",
+        "class": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "crop": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "confidence": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+        },
+        "accepted": {
+          ".validate": "newData.isBoolean()"
+        },
+        "time": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     },
     "device": {
       ".write": "auth != null && root.child('members').child(auth.uid).val() === true"
@@ -32,12 +110,24 @@
       "$report": {
         ".write": "auth != null && !data.exists()",
         ".validate": "newData.hasChildren(['question', 'answer', 'lang', 'model', 'time'])",
-        "question": { ".validate": "newData.isString() && newData.val().length <= 2000" },
-        "answer": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 4000" },
-        "lang": { ".validate": "newData.isString() && newData.val().matches(/^(en|hi|mr)$/)" },
-        "model": { ".validate": "newData.isString() && newData.val().length <= 100" },
-        "time": { ".validate": "newData.isNumber() && newData.val() <= now + 600000" },
-        "$other": { ".validate": false }
+        "question": {
+          ".validate": "newData.isString() && newData.val().length <= 2000"
+        },
+        "answer": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 4000"
+        },
+        "lang": {
+          ".validate": "newData.isString() && newData.val().matches(/^(en|hi|mr)$/)"
+        },
+        "model": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "time": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 600000"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }

@@ -17,7 +17,7 @@
     <nav class="tabs" id="tabs" role="tablist" aria-label="Screens" data-t-aria="screens"></nav>
     <div class="top-right">
       <span class="chip chip--plain" id="conn">Connecting</span>
-      <button class="btn btn--sm" id="signin" hidden>Team sign-in</button>
+      <button class="btn btn--sm acct" id="signin" hidden>Team sign-in</button>
       <select id="lang" aria-label="Language" data-t-aria="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
     </div>
   </div>
@@ -155,8 +155,8 @@
       <div class="field"><label for="crop" data-t="crop">Crop</label><select id="crop"></select></div>
       <div class="field"><label for="stage" data-t="stageLabel">Growth stage, set by the farmer</label><select id="stage"></select></div>
       <div class="field"><label for="soilt" data-t="soilType">Soil type</label><select id="soilt"></select></div>
-      <div class="field"><label for="loc" data-t="location">Field location</label><input id="loc" placeholder="Pune, Maharashtra" data-t-ph="locHint"></div>
-      <div class="field"><label for="maxrunin" data-t="maxRunLabel">Longest pump run in minutes</label><input type="number" id="maxrunin" min="1" max="120" value="30"></div>
+      <div class="field"><label for="loc" data-t="location">Field location</label><input id="loc" maxlength="80" autocomplete="off" placeholder="Pune, Maharashtra" data-t-ph="locHint"></div>
+      <div class="field"><label for="maxrunin" data-t="maxRunLabel">Longest pump run in minutes</label><input type="number" id="maxrunin" min="1" max="120" step="1" inputmode="numeric" value="30"></div>
     </section>
     <section class="sheet span-7"><h3 style="margin-bottom:var(--space-md)" data-t="thresholdTitle">Irrigation threshold</h3>
       <table id="calc"></table>
@@ -165,16 +165,103 @@
     </section>
   </div>
 </section>
+
+<!-- PROFILE: opened from the account button in the top bar, not a tab -->
+<section id="v-profile" hidden aria-labelledby="h-prof">
+  <div class="screen-head"><h2 id="h-prof" data-t="profile">Profile</h2></div>
+  <section class="panel" id="pout" hidden>
+    <p data-t="profileNotSignedIn">Sign in with a team account to see your profile.</p>
+    <div class="controls"><button class="btn btn--primary" id="psignin" type="button" data-t="signIn">Team sign-in</button></div>
+  </section>
+  <div class="grid" id="pin">
+    <div class="span-7 stack">
+      <article class="entry" aria-labelledby="pname-h">
+        <div class="entry-head"><h3 data-t="profile">Profile</h3></div>
+        <div class="reading">
+          <div class="ident">
+            <span class="badge" id="pbadge" aria-hidden="true"></span>
+            <div class="ident-text"><p class="ident-name" id="pname-h"></p><p class="num muted ident-email" id="pemail"></p></div>
+          </div>
+          <ul class="ruled" style="margin-top:var(--space-lg)">
+            <li><span data-t="access">Access</span><span class="chip" id="paccess"></span></li>
+          </ul>
+          <p class="small muted" id="paccessd" style="margin-top:var(--space-xs)"></p>
+          <p class="small muted" id="pidnote" data-t="accountIdNote" hidden></p>
+          <ul class="ruled ruled--plain" style="margin-top:var(--space-sm)">
+            <li><span data-t="accountId">Account ID</span><span class="pid"><code id="puid"></code><button class="btn btn--sm" id="pcopy" type="button" data-t="copyId">Copy ID</button></span></li>
+            <li><span data-t="signedInWith">Signed in with</span><span id="pprov"></span></li>
+            <li id="pverrow"><span data-t="email">Email</span><span class="chip" id="pver"></span></li>
+            <li><span data-t="accountCreated">Account created</span><span class="num" id="pcreated"></span></li>
+            <li><span data-t="lastSignIn">Last signed in</span><span class="num" id="plast"></span></li>
+          </ul>
+        </div>
+      </article>
+      <section class="panel" aria-labelledby="h-pname">
+        <h3 id="h-pname" data-t="yourName">Your name</h3>
+        <form id="pnameform" novalidate>
+          <div class="field"><label for="pname" data-t="yourName">Your name</label><input id="pname" maxlength="40" autocomplete="name" aria-describedby="pnamenote pnameerr"></div>
+          <p class="small muted" id="pnamenote" data-t="nameNote">Shown in this app wherever you sign in with this account.</p>
+          <p class="small err" id="pnameerr" role="alert"></p>
+          <div class="controls"><button class="btn btn--primary" id="pnamesave" type="submit" data-t="saveName">Save name</button></div>
+        </form>
+      </section>
+    </div>
+    <div class="span-5 stack">
+      <section class="panel" aria-labelledby="h-plang">
+        <h3 id="h-plang" data-t="language">Language</h3>
+        <div class="seg" id="plang" role="radiogroup" aria-labelledby="h-plang">
+          <button type="button" role="radio" data-l="en">English</button><button type="button" role="radio" data-l="hi" lang="hi">हिन्दी</button><button type="button" role="radio" data-l="mr" lang="mr">मराठी</button>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-ppw">
+        <h3 id="h-ppw" data-t="password">Password</h3>
+        <p id="ppwnote"></p>
+        <div class="controls" id="ppwbtns"><button class="btn" id="preset" type="button" data-t="sendReset">Email me a reset link</button><button class="btn" id="pverify" type="button" data-t="sendVerify">Send verification email</button></div>
+        <p class="small" id="ppwmsg" role="status" style="margin-top:var(--space-sm)"></p>
+      </section>
+      <section class="panel" aria-labelledby="h-psess">
+        <h3 id="h-psess" data-t="sessionTitle">Sign out or delete</h3>
+        <p data-t="signOutNote">Signing out takes this device back to the offline demo.</p>
+        <div class="controls"><button class="btn btn--primary" id="psignout" type="button" data-t="signOut">Sign out</button></div>
+        <p class="note" data-t="deleteNote">Deleting removes this sign-in for good. Farm data and readings stay.</p>
+        <div class="controls"><button class="btn btn--danger" id="pdel" type="button" data-t="deleteAccount">Delete account</button></div>
+        <p class="small err" id="pdelerr" role="alert"></p>
+      </section>
+      <section class="panel" aria-labelledby="h-pabout">
+        <h3 id="h-pabout" data-t="aboutTitle">About this app</h3>
+        <ul class="ruled">
+          <li><span data-t="version">Version</span><span class="num" id="pversion"></span></li>
+          <li><a href="privacy.html" target="_blank" rel="noopener" data-t="privacyPolicy">Privacy policy</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
 </main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <dialog class="login" id="logindlg" aria-labelledby="h-login">
   <form id="loginform">
     <h3 id="h-login" data-t="signIn">Team sign-in</h3>
-    <p class="small muted" style="margin-bottom:var(--space-sm)" data-t="loginNote">For team accounts. Without signing in, the app runs the offline demo.</p>
-    <div class="field"><label for="lemail" data-t="email">Email</label><input id="lemail" type="email" autocomplete="username" required></div>
-    <div class="field"><label for="lpass" data-t="password">Password</label><input id="lpass" type="password" autocomplete="current-password" required></div>
-    <p class="small" id="lerr" role="alert"></p>
-    <div class="actions"><button class="btn btn--sm" type="button" id="lcancel" data-t="cancel">Cancel</button><button class="btn btn--sm btn--primary" type="submit" id="lgo" data-t="signInBtn">Sign in</button></div>
+    <div id="lsign">
+      <p class="small muted" style="margin-bottom:var(--space-sm)" data-t="loginNote">Live farm data is for team members. A new account gets it once it is added to the team list. Without signing in, the app runs the offline demo.</p>
+      <button class="btn btn--sm login-wide" type="button" id="lgoogle" data-t="signInGoogle">Sign in with Google</button>
+      <p class="small muted login-or" data-t="orEmail">or use email and password</p>
+      <div class="field"><label for="lemail" data-t="email">Email</label><input id="lemail" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="lpass" data-t="password">Password</label><input id="lpass" type="password" autocomplete="current-password" required></div>
+      <div class="login-forgot"><button class="linkbtn small" type="button" id="lforgot" data-t="forgotPassword">Forgot password?</button></div>
+      <p class="small" id="lerr" role="alert"></p>
+      <p class="small ok" id="linfo" role="status"></p>
+      <div class="actions"><button class="btn btn--sm" type="button" id="lcancel" data-t="cancel">Cancel</button><button class="btn btn--sm" type="button" id="lnew" data-t="createAccount">Create account</button><button class="btn btn--sm btn--primary" type="submit" id="lgo" data-t="signInBtn">Sign in</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="login" id="confirmdlg" aria-describedby="cmsg">
+  <form method="dialog">
+    <p id="cmsg"></p>
+    <div class="actions"><button class="btn btn--sm" value="no" data-t="cancel">Cancel</button><button class="btn btn--sm btn--danger" value="yes" id="cyes" data-t="deleteAccount">Delete account</button></div>
   </form>
 </dialog>
 
