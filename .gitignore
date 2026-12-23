@@ -2,3 +2,4 @@ training/out/
 .venv/
 __pycache__/
 tests/node_modules/
+*-debug.log

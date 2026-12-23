@@ -16,7 +16,10 @@ It follows the Stage-I report: the soil and crop values in Tables 6.2 and 6.3, t
 | Leaf check | Photo, then MobileNetV2 in the browser, then disease, confidence and general care advice. Results below 0.70 confidence are rejected. |
 | Alerts | Dry soil, pump changes, sensor faults and disease results, each with an acknowledge button. |
 | Ask an expert | Answers from the farm data at the moment of the question: whether to water and when the soil will need it, why the pump ran, sensor faults, alerts, the last leaf check. Understands English, Hindi and Marathi, also typed in English letters, and follows up on "why?". Quick-question buttons. Works offline; with Gemini switched on, Gemini rewords the answer and adds general crop care. Never gives spray products or doses. Kisan Call Centre (1800-180-1551) and a WhatsApp share of the last leaf check. |
-| Field setup | Crop, growth stage, soil type, field location and maximum pump run, written to `config` for the ESP32. |
+| Field setup | Crop, growth stage, soil type, field location (up to 80 characters) and maximum pump run (1 to 120 minutes), written to `config` for the ESP32. |
+| Profile | Opened from the badge with your initials in the top bar once signed in: your name (editable), email, access (team member or not), account ID with a Copy button, sign-in method, account dates, language, password reset and verification emails, sign out, delete account, version and privacy policy. |
+
+When the internet connection drops for more than a few seconds the connection chip says **Reconnecting**; changes made meanwhile are sent once it is back. A change that Firebase refuses or cannot send is shown as a message instead of being lost silently.
 
 Every screen works in English, Hindi and Marathi, including alerts, the pump log, leaf results and the chat, which also understands questions typed in Hindi or Marathi. The choice is remembered. All words are in `i18n/strings.json`; run `python3 i18n/build.py` after editing it.
 
@@ -59,3 +62,17 @@ Until the ESP32 is ready, one open copy of the app acts as the field unit: it ru
 - `model/metrics.json` (Android) and `model/metrics_web.json` (web) have per-class recall. Speed on a real phone and photos from our own field are not tested yet.
 
 The care advice is general and gives no products or doses. Users are pointed to their KVK or the Kisan Call Centre before any spray.
+
+## Checks
+
+Every pull request runs these (`.github/workflows/`); they must all pass before a merge.
+
+| Check | Command |
+|---|---|
+| Strings in both apps match `i18n/strings.json` | `python3 i18n/build.py --check` |
+| Web chat answers | `node i18n/test_chat.js` |
+| Web app in jsdom: profile, sign-in, languages, failed writes, Reconnecting, field setup limits, keyboard tabs | `npm ci --prefix tests && node tests/web_test.mjs` |
+| Database rules against the emulator (Java 11+) | `npx firebase-tools@13 emulators:exec --only database --project demo-smart-farming "node tests/rules_test.mjs"` |
+| Flutter app: analyze, tests, APK, Play bundle, web build, Android emulator | `cd flutter_app && flutter analyze && flutter test` |
+| ESP32 firmware: host tests and sync against the rules | `firmware/test/emulator/run.sh` |
+

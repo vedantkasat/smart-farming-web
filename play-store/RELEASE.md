@@ -51,7 +51,8 @@ Replace `CONTACT_EMAIL` (twice) in `privacy.html` with the email address for pri
 
 ### 3. Firebase console (all free on the Spark plan)
 
-- **Publish the database rules again** (Realtime Database > Rules): paste `firebase/database.rules.json`. This version adds `aiReports/`, where the app saves Gemini answers people report.
+- **Publish the database rules again** (Realtime Database > Rules): paste `firebase/database.rules.json`, or run `npx firebase-tools deploy --only database --project smart-farming-app-49954` from the repository root (it reads `firebase.json`). This version checks what is written to `config`, `alerts` and `disease` (known crops and soils, numbers in range, pump run 1 to 120 minutes, text length limits), on top of `aiReports/` from the last version. CI tests every write the apps and the ESP32 make against it (`tests/rules_test.mjs`).
+- **Password reset emails** (Authentication > Templates, optional): the profile page and the sign-in box send Firebase's reset and verification emails. They work as they are; here you can set the sender name and the wording.
 - **Sign-in methods** (Authentication > Sign-in method): turn on **Email/Password** and **Google** (choose a support email). Keep **Anonymous** on: both apps start with an anonymous session, and reports need it.
 - **Google sign-in on Android** (Project settings > Your apps > the Android app > Add fingerprint): add the SHA-1 and the SHA-256 of every key that signs an APK people install: the test key that signs `apk-latest` (print it with `keytool -printcert -jarfile app-release.apk`, or `apksigner verify --print-certs`), the release key once you make one, and Play's app signing key if you publish on Play (part 2). Without the right fingerprint, Google sign-in on that APK fails, while email sign-in still works.
 - **Authorized domains** (Authentication > Settings): `vedantkasat.github.io` must stay on the list, or Google sign-in on the website fails.

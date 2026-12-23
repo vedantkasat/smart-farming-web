@@ -34,7 +34,7 @@
 <table>
   <tr><th>Data</th><th>When</th><th>Why</th></tr>
   <tr><td>Language and field settings (crop, growth stage, soil type, field location as you type it, maximum pump run)</td><td>Always, saved on your phone</td><td>To keep your choices between visits. Team members' field settings are also saved in the farm database so the field controller can use them.</td></tr>
-  <tr><td>Email address, and your name and profile photo from Google if you use Sign in with Google</td><td>Only if you sign in or create an account</td><td>To sign people in. Passwords and Google sign-in are handled by Firebase Authentication; we never see your password. Only accounts the team adds to its list get farm data.</td></tr>
+  <tr><td>Email address, a name you type on your profile page (optional), and your name and profile photo from Google if you use Sign in with Google</td><td>Only if you sign in or create an account</td><td>To sign people in. Passwords and Google sign-in are handled by Firebase Authentication; we never see your password. Only accounts the team adds to its list get farm data.</td></tr>
   <tr><td>A random account ID</td><td>When the app connects to Firebase</td><td>Firebase gives every app a random sign-in ID (anonymous if you are not signed in) so the database can check who may read and write.</td></tr>
   <tr><td>Farm data: soil moisture, temperature, humidity, pump commands and runs, alerts, and leaf check results (crop, disease name, confidence, time; not the photo)</td><td>Team members with live data</td><td>To show the farm on every team phone and to run the pump. Members of the public see an offline demo that stays on the phone.</td></tr>
   <tr><td>Questions you ask in "Ask an expert", the last few messages of the chat, and a summary of the farm (crop, stage, soil, the field location you typed, current readings and the last leaf check)</td><td>When you send a question</td><td>To get an answer from Gemini. See "Gemini" below.</td></tr>
@@ -55,13 +55,13 @@
 <p>We do not share data with anyone else, and we do not sell it.</p>
 
 <h2>How long it is kept</h2>
-<p>Sensor history, pump runs and alerts are kept in fixed-size lists, so older entries are overwritten (about the last 400 readings, 20 pump runs and 50 alerts). Leaf check results and reported answers are kept until the team deletes them. You can delete your account yourself in the app (Team sign-in, then Delete account), or ask us to. Settings saved on your phone are removed when you clear the app's data or uninstall it.</p>
+<p>Sensor history, pump runs and alerts are kept in fixed-size lists, so older entries are overwritten (about the last 400 readings, 20 pump runs and 50 alerts). Leaf check results and reported answers are kept until the team deletes them. You can delete your account yourself in the app (your profile, then Delete account), or ask us to. Settings saved on your phone are removed when you clear the app's data or uninstall it.</p>
 
 <h2>Security</h2>
 <p>All data travels over encrypted connections (HTTPS). Database rules let only team accounts read farm data; anyone else can add a report but cannot read anything.</p>
 
 <h2 id="delete">Your choices and deleting data</h2>
-<p>You can use the whole app without signing in; then nothing about the farm leaves your phone except the questions you choose to send to Gemini and answers you choose to report. To delete your account, open Team sign-in in the app or on the website and choose Delete account. To ask what we hold about you, or to have your reports or any other data deleted, email us at the address below.</p>
+<p>You can use the whole app without signing in; then nothing about the farm leaves your phone except the questions you choose to send to Gemini and answers you choose to report. To delete your account, open your profile in the app or on the website (the round badge with your initials in the top bar) and choose Delete account. To ask what we hold about you, or to have your reports or any other data deleted, email us at the address below.</p>
 
 <h2>Children</h2>
 <p>The app is meant for adults and is not directed at children under 13.</p>
