@@ -85,6 +85,30 @@ class Farm extends ChangeNotifier {
   /// to give it live data. Null when nobody is signed in.
   String? accountId;
 
+  /// The signed-in account's profile, read from Firebase Auth: its display
+  /// name (null when it has none), how it signs in ('google.com' or
+  /// 'password'), whether its email is verified, and when it was made and
+  /// last signed in. Shown on the profile page.
+  String? displayName, provider;
+  bool emailVerified = false;
+  DateTime? createdAt, lastSignInAt;
+
+  /// False while the database connection has dropped (`.info/connected`),
+  /// so the app can say that the readings on screen may be old. Writes made
+  /// meanwhile are kept by Firebase and sent once it is back.
+  bool online = true;
+  Timer? _offlineTimer;
+
+  /// Messages for the person, as translation keys, when a write to Firebase
+  /// fails (the screen shows them as a snack bar).
+  final _notices = StreamController<String>.broadcast();
+  Stream<String> get notices => _notices.stream;
+
+  /// Shows the person a message (a translation key) as a snack bar.
+  void notice(String key) {
+    if (!_notices.isClosed) _notices.add(key);
+  }
+
   /// Whether this platform can reach Firebase at all, so the app offers the
   /// team sign-in. Tests override it.
   bool get canSignIn => FirebaseConfig.current != null;
@@ -207,8 +231,7 @@ class Farm extends ChangeNotifier {
   Future<void> signOut() async {
     try {
       await (await _auth()).signOut();
-      account = null;
-      accountId = null;
+      _readUser(null);
     } catch (e) {
       debugPrint('Sign-out failed: $e');
     }
@@ -223,8 +246,7 @@ class Farm extends ChangeNotifier {
       final u = (await _auth()).currentUser;
       if (u == null || u.isAnonymous) return null;
       await u.delete().timeout(_wait);
-      account = null;
-      accountId = null;
+      _readUser(null);
     } on FirebaseAuthException catch (e) {
       return e.code.endsWith('requires-recent-login') ? 'deleteRecent' : 'loginFailed';
     } catch (e) {
@@ -233,6 +255,92 @@ class Farm extends ChangeNotifier {
     }
     await _reconnect();
     return null;
+  }
+
+  /// A display name as it will be saved: trimmed, inner spaces collapsed, 2
+  /// to 40 characters with no control characters or angle brackets. Null when
+  /// [raw] is not a usable name. The web app uses the same rule.
+  static String? cleanName(String raw) {
+    final n = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final len = n.runes.length;
+    if (len < 2 || len > 40 || RegExp(r'[<>\u0000-\u001f\u007f]').hasMatch(n)) return null;
+    return n;
+  }
+
+  /// Saves the signed-in account's display name in Firebase Auth. Returns
+  /// null when saved, or the translation key of the reason it was not.
+  Future<String?> setDisplayName(String raw) async {
+    final name = cleanName(raw);
+    if (name == null) return 'nameInvalid';
+    try {
+      final u = (await _auth()).currentUser;
+      if (u == null || u.isAnonymous) return 'profileNotSignedIn';
+      await u.updateDisplayName(name).timeout(_wait);
+      displayName = name;
+      notifyListeners();
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return _authErrorKey(e.code);
+    } catch (e) {
+      debugPrint('Saving the name failed: $e');
+      return 'loginFailed';
+    }
+  }
+
+  /// Emails a password reset link to [email] (the signed-in account's email
+  /// when null). Returns null when Firebase took the request, or the
+  /// translation key of the reason. An unknown email also returns null, so
+  /// the app does not tell anyone which emails have accounts.
+  Future<String?> sendPasswordReset([String? email]) async {
+    final e = (email ?? (provider == 'password' ? account : null) ?? '').trim();
+    if (e.isEmpty || !e.contains('@')) return 'resetNeedEmail';
+    try {
+      await (await _auth()).sendPasswordResetEmail(email: e).timeout(_wait);
+      return null;
+    } on FirebaseAuthException catch (x) {
+      if (x.code.endsWith('user-not-found')) return null;
+      if (x.code.endsWith('invalid-email') || x.code.endsWith('missing-email')) return 'resetNeedEmail';
+      return _authErrorKey(x.code);
+    } catch (x) {
+      debugPrint('Reset email not sent: $x');
+      return 'loginFailed';
+    }
+  }
+
+  /// Emails the signed-in account a link that verifies its address.
+  Future<String?> sendVerification() async {
+    try {
+      final u = (await _auth()).currentUser;
+      if (u == null || u.isAnonymous) return 'profileNotSignedIn';
+      await u.sendEmailVerification().timeout(_wait);
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return _authErrorKey(e.code);
+    } catch (e) {
+      debugPrint('Verification email not sent: $e');
+      return 'loginFailed';
+    }
+  }
+
+  /// The message for a failed profile action (name, reset or verification
+  /// email): too many tries, or a general one that asks to check the connection.
+  static String _authErrorKey(String code) => signInErrorKey(code) == 'loginTooMany' ? 'loginTooMany' : 'loginFailed';
+
+  void _readUser(User? u) {
+    final real = u != null && !u.isAnonymous;
+    account = real ? (u.email ?? u.uid) : null;
+    accountId = real ? u.uid : null;
+    displayName = real && (u.displayName ?? '').trim().isNotEmpty ? u.displayName!.trim() : null;
+    provider = real
+        ? (u.providerData.any((p) => p.providerId == 'google.com')
+              ? 'google.com'
+              : u.providerData.any((p) => p.providerId == 'password')
+              ? 'password'
+              : null)
+        : null;
+    emailVerified = real && u.emailVerified;
+    createdAt = real ? u.metadata.creationTime : null;
+    lastSignInAt = real ? u.metadata.lastSignInTime : null;
   }
 
   /// The message for a failed sign-in, the same as the web app's.
@@ -250,6 +358,7 @@ class Farm extends ChangeNotifier {
       'account-exists-with-different-credential' => 'loginOtherWay',
       'unauthorized-domain' => 'loginDomain',
       'popup-blocked' => 'loginPopup',
+      'too-many-requests' => 'loginTooMany',
       _ => 'loginFailed',
     };
   }
@@ -288,6 +397,8 @@ class Farm extends ChangeNotifier {
   @override
   void dispose() {
     _timer?.cancel();
+    _offlineTimer?.cancel();
+    _notices.close();
     for (final s in _subs) {
       s.cancel();
     }
@@ -483,7 +594,7 @@ class Farm extends ChangeNotifier {
   /// Pump command (pump/command). The screen asks for confirmation first.
   void pumpCommand(String c) {
     if (live && !owner) {
-      _db!.child('pump/command').set({'command': c, 'requestedAt': now()});
+      _guard(_db!.child('pump/command').set({'command': c, 'requestedAt': now()}));
     } else {
       _command(c);
     }
@@ -492,7 +603,7 @@ class Farm extends ChangeNotifier {
 
   void simulateFault(String k) {
     if (live && !owner) {
-      _db!.child('device/simFaults').set({'k': k, 'ts': now()});
+      _guard(_db!.child('device/simFaults').set({'k': k, 'ts': now()}));
     } else {
       _applyFault(k);
     }
@@ -512,13 +623,13 @@ class Farm extends ChangeNotifier {
     change(cfg);
     cfg.normalise();
     _savePrefs();
-    if (live) _db!.child('config').set(cfg.toDoc(now()));
+    if (live) _guard(_db!.child('config').set(cfg.toDoc(now())));
     notifyListeners();
   }
 
   void ack(FarmAlert a) {
     a.ack = true;
-    if (live && a.key != null) _db!.child('alerts/${a.key}/ack').set(true);
+    if (live && a.key != null) _guard(_db!.child('alerts/${a.key}/ack').set(true));
     notifyListeners();
   }
 
@@ -528,13 +639,13 @@ class Farm extends ChangeNotifier {
       a.ack = true;
       if (a.key != null) up['alerts/${a.key}/ack'] = true;
     }
-    if (live && up.isNotEmpty) _db!.update(up);
+    if (live && up.isNotEmpty) _guard(_db!.update(up));
     notifyListeners();
   }
 
   void clearAlerts() {
     alerts = [];
-    if (live) _db!.child('alerts').remove();
+    if (live) _guard(_db!.child('alerts').remove());
     notifyListeners();
   }
 
@@ -546,16 +657,18 @@ class Farm extends ChangeNotifier {
     final sick = s.accepted && s.disease != 'disHealthy';
     final msg = '$crop: $name, ${(s.confidence * 100).toStringAsFixed(0)}% confidence';
     if (live) {
-      _db!.child('disease').push().set({
-        'class': s.label,
-        'crop': crop,
-        'name': name,
-        'confidence': double.parse(s.confidence.toStringAsFixed(3)),
-        'accepted': s.accepted,
-        'time': now(),
-      });
+      _guard(
+        _db!.child('disease').push().set({
+          'class': s.label,
+          'crop': crop,
+          'name': name,
+          'confidence': double.parse(s.confidence.toStringAsFixed(3)),
+          'accepted': s.accepted,
+          'time': now(),
+        }),
+      );
       if (sick) {
-        _db!.child('alerts').push().set(FarmAlert(type: 'disease', title: 'Disease detected', message: msg, time: now()).toMap());
+        _guard(_db!.child('alerts').push().set(FarmAlert(type: 'disease', title: 'Disease detected', message: msg, time: now()).toMap()));
       }
     } else if (sick) {
       alerts.insert(0, FarmAlert(type: 'disease', title: 'Disease detected', message: msg, time: now()));
@@ -595,6 +708,38 @@ class Farm extends ChangeNotifier {
   }
 
   static const _wait = Duration(seconds: 15);
+
+  /// Runs a write the person asked for and, if Firebase refuses it or it
+  /// fails, tells them so instead of failing silently. A write made while the
+  /// connection is down just waits; Firebase sends it once it is back.
+  void _guard(Future<void> write) {
+    write.then<void>(
+      (_) {},
+      onError: (Object e) {
+        debugPrint('Firebase write failed: $e');
+        notice(_isDenied(e) ? 'writeDenied' : 'writeFailed');
+      },
+    );
+  }
+
+  /// Follows `.info/connected`. A drop shorter than 4 s (and the moment of
+  /// connecting, when it reads false) is not shown.
+  void _connected(Object? v) {
+    if (v == true) {
+      _offlineTimer?.cancel();
+      _offlineTimer = null;
+      if (!online) {
+        online = true;
+        notifyListeners();
+      }
+    } else {
+      _offlineTimer ??= Timer(const Duration(seconds: 4), () {
+        _offlineTimer = null;
+        online = false;
+        notifyListeners();
+      });
+    }
+  }
 
   /// Local Firebase emulators for testing, from
   /// `--dart-define=FIREBASE_EMULATOR=host`. Empty in every normal build, so
@@ -639,9 +784,7 @@ class Farm extends ChangeNotifier {
         stageKey = 'stageAnon';
         await auth.signInAnonymously().timeout(_wait);
       }
-      final u = auth.currentUser;
-      account = u == null || u.isAnonymous ? null : (u.email ?? u.uid);
-      accountId = account == null ? null : u!.uid;
+      _readUser(auth.currentUser);
       stage = 'reading the database';
       stageKey = 'stageRead';
       _db ??= FirebaseDatabase.instanceFor(app: auth.app, databaseURL: FirebaseConfig.databaseURL).ref();
@@ -703,7 +846,9 @@ class Farm extends ChangeNotifier {
   static const alertLimit = 50;
 
   void _listen() {
+    online = true;
     _on('.info/serverTimeOffset', (v) => _offset = (v as num?)?.toInt() ?? 0);
+    _on('.info/connected', _connected);
     _on('device', (v) {
       dev = (v as Map?) ?? {};
       if (!owner) {

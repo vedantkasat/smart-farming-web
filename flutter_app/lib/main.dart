@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'chat/farm_snapshot.dart';
@@ -9,6 +11,7 @@ import 'screens/ask.dart';
 import 'screens/dashboard.dart';
 import 'screens/history.dart';
 import 'screens/leaf_check.dart';
+import 'screens/profile.dart';
 import 'screens/setup.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
@@ -65,6 +68,32 @@ class ShellState extends State<Shell> {
     _opened.add(i);
   });
 
+  // A write the person asked for that Firebase refused or could not send
+  // (Farm.notices) shows as a snack bar, in the chosen language.
+  Farm? _farm;
+  StreamSubscription<String>? _notices;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final f = FarmScope.of(context);
+    if (identical(f, _farm)) return;
+    _farm = f;
+    _notices?.cancel();
+    _notices = f.notices.listen((key) {
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(tr(f.lang, key))));
+    });
+  }
+
+  @override
+  void dispose() {
+    _notices?.cancel();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -107,31 +136,14 @@ class ShellState extends State<Shell> {
         title: Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
-          children: [
-            Flexible(child: Text(tr(farm.lang, 'appTitle'), overflow: TextOverflow.ellipsis, softWrap: false)),
-          ],
+          children: [Flexible(child: Text(tr(farm.lang, 'appTitle'), overflow: TextOverflow.ellipsis, softWrap: false))],
         ),
         actions: [
           const ConnChip(),
           AccountButton(wide: wide),
-          const SizedBox(width: 8),
-          PopupMenuButton<String>(
-            tooltip: tr(farm.lang, 'language'),
-            initialValue: farm.lang,
-            onSelected: farm.setLang,
-            itemBuilder: (_) => [for (final e in languages.entries) PopupMenuItem(value: e.key, child: Text(e.value))],
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                children: [
-                  const Icon(Icons.translate, size: 18),
-                  const SizedBox(width: 4),
-                  Text(languages[farm.lang]!, style: Furrow.body(13)),
-                ],
-              ),
-            ),
-          ),
-          SizedBox(width: wide ? 24 : 8),
+          const SizedBox(width: 4),
+          LanguageMenu(compact: MediaQuery.sizeOf(context).width < LanguageMenu.fullWidth),
+          SizedBox(width: wide ? 24 : 4),
         ],
       ),
       body: wide
@@ -178,6 +190,21 @@ class ConnChip extends StatelessWidget {
     };
     final chip = StatusChip(tr(lang, f.connecting ? 'connConnecting' : key), kind: kind);
     if (!f.booted || f.connecting) return chip;
+    if (f.live && !f.online) {
+      // The connection dropped: say so, since the readings may be old.
+      return InkWell(
+        borderRadius: BorderRadius.circular(Furrow.radiusPill),
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: Text(tr(lang, 'connReconnecting')),
+            content: Text(tr(lang, 'reconnectBody')),
+            actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr(lang, 'close')))],
+          ),
+        ),
+        child: StatusChip(tr(lang, 'connReconnecting'), kind: ChipKind.warn, key: const ValueKey('conn-reconnecting')),
+      );
+    }
     if (f.live) {
       // Live: tap for the team account (on phones the top bar has no room for its own button).
       if (!f.canSignIn) return chip;
@@ -216,28 +243,81 @@ class ConnChip extends StatelessWidget {
   }
 }
 
-/// Team sign-in in the top bar, like the web app's button: a labelled button
-/// on wide screens, an icon on mid-size ones. Phones narrower than 480 px have
-/// no room for it next to the title, so there the connection chip opens the
-/// same sign-in. Hidden where Firebase is not set up.
+/// The account in the top bar. Signed out: "Team sign-in", a labelled
+/// button on wide screens and an icon on narrower ones, which opens the
+/// sign-in box. Signed in: the person's initials (and name on wide screens),
+/// which open the profile page. Hidden where Firebase is not set up.
 class AccountButton extends StatelessWidget {
   const AccountButton({super.key, required this.wide});
   final bool wide;
-  static const minWidth = 480.0;
 
   @override
   Widget build(BuildContext context) {
     final f = FarmScope.of(context), lang = f.lang;
-    if (!f.canSignIn || !f.booted || MediaQuery.sizeOf(context).width < minWidth) return const SizedBox.shrink();
-    final label = tr(lang, f.signedIn ? 'signOut' : 'signIn');
-    final icon = Icon(f.signedIn ? Icons.account_circle_outlined : Icons.login, size: 20);
+    if (!f.canSignIn || !f.booted) return const SizedBox.shrink();
+    if (f.signedIn) {
+      final badge = Monogram(text: initialsOf(f.displayName, f.account), size: wide ? 26 : 30);
+      void open() => openProfile(context);
+      if (wide) {
+        return Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: Tooltip(
+            message: tr(lang, 'profile'),
+            child: TextButton.icon(
+              key: const ValueKey('profile-button'),
+              onPressed: open,
+              icon: badge,
+              label: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 160),
+                child: Text(shownName(f), overflow: TextOverflow.ellipsis, softWrap: false),
+              ),
+            ),
+          ),
+        );
+      }
+      return IconButton(key: const ValueKey('profile-button'), onPressed: open, icon: badge, tooltip: tr(lang, 'profile'));
+    }
+    final label = tr(lang, 'signIn');
     void open() => showAccount(context, f);
     if (wide) {
       return Padding(
         padding: const EdgeInsets.only(left: 8),
-        child: TextButton.icon(onPressed: f.connecting ? null : open, icon: icon, label: Text(label)),
+        child: TextButton.icon(onPressed: f.connecting ? null : open, icon: const Icon(Icons.login, size: 20), label: Text(label)),
       );
     }
-    return IconButton(onPressed: f.connecting ? null : open, icon: icon, tooltip: label);
+    return IconButton(onPressed: f.connecting ? null : open, icon: const Icon(Icons.login, size: 22), tooltip: label);
+  }
+}
+
+/// Language choice in the top bar: the language's name next to the icon,
+/// or the icon alone on phones, where the bar has little room.
+class LanguageMenu extends StatelessWidget {
+  const LanguageMenu({super.key, required this.compact});
+  final bool compact;
+  static const fullWidth = 600.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final farm = FarmScope.of(context);
+    return PopupMenuButton<String>(
+      key: const ValueKey('language-menu'),
+      tooltip: tr(farm.lang, 'language'),
+      initialValue: farm.lang,
+      onSelected: farm.setLang,
+      itemBuilder: (_) => [for (final e in languages.entries) PopupMenuItem(value: e.key, child: Text(e.value))],
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.translate, size: 20),
+              if (!compact) ...[const SizedBox(width: 4), Text(languages[farm.lang]!, style: Furrow.body(13))],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
