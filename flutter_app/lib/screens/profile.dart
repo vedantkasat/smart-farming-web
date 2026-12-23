@@ -220,25 +220,30 @@ class _IdentityCardState extends State<_IdentityCard> {
                 child: Text(f.live ? tr(lang, 'memberBody') : f.cloudErrorText(lang), style: Furrow.body(13.5, color: Furrow.muted)),
               ),
               if (f.cloudDenied) Text(tr(lang, 'accountIdNote'), style: Furrow.body(13.5, color: Furrow.muted)),
-              RuledRow(
-                label: Text(tr(lang, 'accountId')),
-                value: Flexible(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: SelectableText(id, key: const ValueKey('account-id'), style: Furrow.mono(12.5), maxLines: 1),
-                      ),
-                      TextButton(
-                        key: const ValueKey('account-copy'),
-                        onPressed: () async {
-                          await Clipboard.setData(ClipboardData(text: id));
-                          if (mounted) setState(() => _copied = true);
-                        },
-                        child: Text(tr(lang, _copied ? 'copied' : 'copyId')),
-                      ),
-                    ],
-                  ),
+              // The ID is long and must be readable whole, so it gets a line of its own.
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: Furrow.rule)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(tr(lang, 'accountId'), style: Furrow.body(15))),
+                        TextButton(
+                          key: const ValueKey('account-copy'),
+                          onPressed: () async {
+                            await Clipboard.setData(ClipboardData(text: id));
+                            if (mounted) setState(() => _copied = true);
+                          },
+                          child: Text(tr(lang, _copied ? 'copied' : 'copyId')),
+                        ),
+                      ],
+                    ),
+                    SelectableText(id, key: const ValueKey('account-id'), style: Furrow.mono(13)),
+                  ],
                 ),
               ),
               RuledRow(

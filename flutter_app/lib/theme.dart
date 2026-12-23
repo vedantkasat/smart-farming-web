@@ -127,6 +127,16 @@ class Furrow {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusPill)),
         ),
       ),
+      // Text buttons in ink, not the accent: tangerine text on paper is below the
+      // WCAG 4.5:1 contrast for text. The accent stays for filled buttons.
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: ink,
+          minimumSize: const Size(0, 44),
+          textStyle: body(15, weight: FontWeight.w500),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusPill)),
+        ),
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: ink,
         contentTextStyle: body(14, color: paper2),

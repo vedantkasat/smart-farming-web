@@ -5,6 +5,8 @@ const CROPS={
   onion:{n:'cropOnion',p:.30,stages:[['establishment','stageEstablishment',0],['vegetative','stageVegetative',0],['bulb','stageBulb',1],['maturity','stageMaturity',0]]},
   maize:{n:'cropMaize',p:.55,stages:[['seedling','stageSeedling',0],['vegetative','stageVegetative',0],['tasseling','stageTasseling',1],['silking','stageSilking',1],['maturity','stageMaturity',0]]}};
 const KCC='1800-180-1551';
+// The app's version, the same as flutter_app/pubspec.yaml (tests/web_test.mjs checks it).
+const APP_VERSION='1.0.0';
 
 /* ---------- languages: English, Hindi, Marathi ---------- */
 
@@ -14,6 +16,9 @@ const stageName=(lower)=>{const st=stageOf(),n=t(st[1]);return LANG==='en'&&lowe
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// A short message at the bottom of the screen (screen readers hear it too).
+let toastT=null;
+function toast(msg){const e=$('toast');e.textContent=msg;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},5000)}
 const cfg={crop:'tomato',stage:'vegetative',soil:'loam',loc:'',maxRunMin:30};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('sf-cfg2')||'{}'))}catch(e){}
 function stageOf(){const st=CROPS[cfg.crop].stages;return st.find(x=>x[0]===cfg.stage)||st[0]}
@@ -80,10 +85,20 @@ DataSource.fault={ok:true,msg:'All readings normal'}; // English, like every rec
 /* ---------- tabs, kept in the URL hash ---------- */
 const TABS=[['dash','dashboard','dash'],['hist','history','hist'],['dis','leaf-check','leaf'],['alerts','alerts','alerts'],['ask','ask-expert','ask'],['set','field-setup','setup']];
 let cur='dash';
-function buildTabs(){$('tabs').innerHTML=TABS.map(x=>`<button class="tab" role="tab" data-v="${x[0]}" aria-selected="${x[0]===cur}" aria-controls="v-${x[0]}">${t(x[2])}</button>`).join('')}
-function show(v){cur=v;document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);buildTabs();render();}
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=TABS.find(t=>t[0]===b.dataset.v)[1];if(location.hash==='#'+h)show(b.dataset.v);else location.hash=h};
-function fromHash(){const h=location.hash.slice(1);const t=TABS.find(x=>x[1]===h);show(t?t[0]:'dash')}
+// Pages the hash can open: the tabs, and the profile, which the account button opens.
+const PAGES=[...TABS,['profile','profile','profile']];
+// Only the selected tab is in the Tab order; the arrow keys move between tabs (WAI-ARIA tabs pattern).
+function buildTabs(){$('tabs').innerHTML=TABS.map(x=>`<button class="tab" role="tab" data-v="${x[0]}" aria-selected="${x[0]===cur}" tabindex="${x[0]===cur||(cur==='profile'&&x[0]==='dash')?0:-1}" aria-controls="v-${x[0]}">${t(x[2])}</button>`).join('')}
+function show(v){cur=v;document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  const kb=$('tabs').contains(document.activeElement);buildTabs(); // keep the keyboard focus on the tab row
+  if(kb){const b=$('tabs').querySelector('[aria-selected="true"]');if(b)b.focus()}
+  if(v==='profile')renderProfile();render();}
+function goTab(v){const h=PAGES.find(t=>t[0]===v)[1];if(location.hash==='#'+h)show(v);else location.hash=h}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)goTab(b.dataset.v)};
+$('tabs').onkeydown=e=>{const i=TABS.findIndex(x=>x[0]===cur),n=TABS.length;
+  const j=e.key==='ArrowRight'?(i+1)%n:e.key==='ArrowLeft'?(i-1+n)%n:e.key==='Home'?0:e.key==='End'?n-1:null;
+  if(j===null)return;e.preventDefault();goTab(TABS[j][0])};
+function fromHash(){const h=location.hash.slice(1);const t=PAGES.find(x=>x[1]===h);show(t?t[0]:'dash')}
 window.addEventListener('hashchange',fromHash);
 // Strings that hold markup: the {name} parts are filled with these pieces of HTML.
 const HTML_VARS={pumpNote:()=>({n:'<span class="num" id="maxrun">--</span>'}),histNote:()=>({path:'<code>sensors/history</code>'}),
@@ -98,7 +113,7 @@ function applyLang(){
   document.querySelectorAll('[data-t-ph]').forEach(e=>e.placeholder=t(e.dataset.tPh));
   document.querySelectorAll('[data-t-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.tAria)));
   if($('leafimg'))$('leafimg').alt=t('leafAlt');
-  fillOptions();buildTabs();Login.label();renderLeaf();updateWa();render()}
+  fillOptions();buildTabs();Login.label();renderLeaf();updateWa();renderProfile();render()}
 $('lang').onchange=()=>{LANG=$('lang').value;try{localStorage.setItem('sf-lang',LANG)}catch(e){}applyLang()};
 
 /* ---------- field setup: writes config ---------- */
@@ -107,8 +122,11 @@ function fillOptions(){fill($('crop'),Object.entries(CROPS).map(([k,v])=>[k,t(v.
 function fillStages(){fill($('stage'),CROPS[cfg.crop].stages.map(([k,n,sv])=>[k,t(n)+(sv?' '+t('sensitiveTag'):'')]));if(!CROPS[cfg.crop].stages.some(x=>x[0]===cfg.stage))cfg.stage=CROPS[cfg.crop].stages[0][0];$('stage').value=cfg.stage}
 function fillCfgInputs(){if(!CROPS[cfg.crop])cfg.crop='tomato';if(!SOILS[cfg.soil])cfg.soil='loam';$('crop').value=cfg.crop;fillStages();$('soilt').value=cfg.soil;$('loc').value=cfg.loc||'';$('maxrunin').value=cfg.maxRunMin}
 function configDoc(){const T=thresholds();return{crop:cfg.crop,stage:cfg.stage,soil:cfg.soil,fc:T.fc,wp:T.wp,p:T.p,dryLimit:T.dry,maxRunMin:cfg.maxRunMin,loc:cfg.loc||'',updatedAt:Cloud.now()}}
-function saveCfg(){cfg.crop=$('crop').value;fillStages();cfg.stage=$('stage').value;cfg.soil=$('soilt').value;cfg.loc=$('loc').value;cfg.maxRunMin=Math.max(1,+$('maxrunin').value||30);
-  try{localStorage.setItem('sf-cfg2',JSON.stringify(cfg))}catch(e){};if(Cloud.ok)Cloud.ref('config').set(configDoc());render()}
+// The longest pump run is a whole number of minutes, 1 to 120 (the Flutter app's rule); the location at most 80 characters.
+const clampRun=v=>{const n=Math.round(+v);return Number.isFinite(n)&&n>=1?Math.min(120,n):30};
+function saveCfg(){cfg.crop=$('crop').value;fillStages();cfg.stage=$('stage').value;cfg.soil=$('soilt').value;cfg.loc=$('loc').value.trim().slice(0,80);cfg.maxRunMin=clampRun($('maxrunin').value);
+  $('maxrunin').value=cfg.maxRunMin;$('loc').value=cfg.loc;
+  try{localStorage.setItem('sf-cfg2',JSON.stringify(cfg))}catch(e){};if(Cloud.ok)Cloud.write(Cloud.ref('config').set(configDoc()));render()}
 ['crop','stage','soilt','loc','maxrunin'].forEach(i=>$(i).onchange=saveCfg);
 
 /* ---------- commands: pump/command (report table 7.1) ---------- */
@@ -119,23 +137,29 @@ function applyFault(k){const s=DataSource.state;
   else if(k==='dry')s.trueSoil=thresholds().dry-.3;
   else if(k==='clear'){s.faults={stuck:false,range:false,off:false};s.stuckVal=null;s.missed=0;s.flat={v:null,since:0};DataSource.fault={ok:true,msg:'All readings normal'}}}
 const Act={
-  cmd(c){if(Cloud.ok&&!Cloud.owner)Cloud.ref('pump/command').set({command:c,requestedAt:Cloud.now()});else DataSource.command(c);render()},
-  fault(k){if(Cloud.ok&&!Cloud.owner)Cloud.ref('device/simFaults').set({k,ts:Cloud.now()});else applyFault(k)}};
+  cmd(c){if(Cloud.ok&&!Cloud.owner)Cloud.write(Cloud.ref('pump/command').set({command:c,requestedAt:Cloud.now()}));else DataSource.command(c);render()},
+  fault(k){if(Cloud.ok&&!Cloud.owner)Cloud.write(Cloud.ref('device/simFaults').set({k,ts:Cloud.now()}));else applyFault(k)}};
 // two-step confirmation on pump buttons
 function disarm(b){delete b.dataset.armed;clearTimeout(b._t);b.textContent=t(b.dataset.t)}
 function confirmBtn(id,key,cmd){const b=$(id);b.dataset.t=key;b.onclick=()=>{if(b.dataset.armed){disarm(b);Act.cmd(cmd)}else{b.dataset.armed=1;b.textContent=t('confirmBtn',{action:t(key)});b._t=setTimeout(()=>disarm(b),4000)}}}
 confirmBtn('pon','pumpOn','ON');confirmBtn('poff','pumpOff','OFF');confirmBtn('pauto','auto','AUTO');
 ['stuck','range','off','dry','clear'].forEach(k=>$('f-'+k).onclick=()=>Act.fault(k));
-$('clearal').onclick=()=>{DataSource.alerts=[];if(Cloud.ok)Cloud.ref('alerts').remove();render()};
-$('ackall').onclick=()=>{DataSource.alerts.forEach(a=>a.ack=true);if(Cloud.ok){const up={};DataSource.alerts.forEach(a=>{if(a.key)up[`alerts/${a.key}/ack`]=true});Cloud.ref('/').update(up)}render()};
-$('allist').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const a=DataSource.alerts[+b.dataset.i];if(!a)return;a.ack=true;if(Cloud.ok&&a.key)Cloud.ref(`alerts/${a.key}/ack`).set(true);render()};
+$('clearal').onclick=()=>{DataSource.alerts=[];if(Cloud.ok)Cloud.write(Cloud.ref('alerts').remove());render()};
+$('ackall').onclick=()=>{DataSource.alerts.forEach(a=>a.ack=true);if(Cloud.ok){const up={};DataSource.alerts.forEach(a=>{if(a.key)up[`alerts/${a.key}/ack`]=true});Cloud.write(Cloud.ref('/').update(up))}render()};
+$('allist').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const a=DataSource.alerts[+b.dataset.i];if(!a)return;a.ack=true;if(Cloud.ok&&a.key)Cloud.write(Cloud.ref(`alerts/${a.key}/ack`).set(true));render()};
 
 /* ---------- Firebase: the meeting point for the ESP32 and every open app ---------- */
 const FB={apiKey:"AIzaSyAxRyRRtE_yOjZwiE1h_g_R7CIfpfrz1gg",authDomain:"smart-farming-app-49954.firebaseapp.com",databaseURL:"https://smart-farming-app-49954-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"smart-farming-app-49954",storageBucket:"smart-farming-app-49954.firebasestorage.app",messagingSenderId:"359391759402",appId:"1:359391759402:web:f350519c40068711f50753"};
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
-const Cloud={ok:false,owner:false,denied:false,me:Math.random().toString(36).slice(2,10),dev:{},offset:0,seq:{h:0,a:0,r:0,d:0},q:{},
+const Cloud={ok:false,owner:false,denied:false,online:true,offT:null,me:Math.random().toString(36).slice(2,10),dev:{},offset:0,seq:{h:0,a:0,r:0,d:0},q:{},
   now(){return Date.now()+this.offset},
   ref(p){return this.db.ref(p)},
+  // A write the person asked for: if Firebase refuses it or it fails, say so instead of failing
+  // silently. While the connection is down a write just waits; Firebase sends it once it is back.
+  write(p){if(p&&p.catch)p.catch(e=>{console.warn('Firebase write failed',e);toast(t(/permission.denied/i.test(String(e&&(e.code||e.message)))?'writeDenied':'writeFailed'))});return p},
+  // .info/connected: a drop longer than 4 s shows "Reconnecting", since the readings may be old.
+  connected(v){if(v){clearTimeout(this.offT);this.offT=null;if(!this.online){this.online=true;render()}}
+    else if(!this.offT)this.offT=setTimeout(()=>{this.offT=null;this.online=false;toast(t('reconnectBody'));render()},4000)},
   out(k,obj,ring,path){if(!this.ok||!this.owner)return;obj.seq=this.seq[k]++;obj.key=String(obj.seq%ring);this.q[`${path}/${obj.key}`]=obj},
   async init(){
     if(!window.firebase)return false;
@@ -155,6 +179,7 @@ const Cloud={ok:false,owner:false,denied:false,me:Math.random().toString(36).sli
       console.warn('Firebase not reachable, running the offline demo.',e);return false}},
   listen(){const S=DataSource;
     this.ref('.info/serverTimeOffset').on('value',s=>this.offset=s.val()||0);
+    this.ref('.info/connected').on('value',s=>this.connected(s.val()===true));
     this.ref('device').on('value',s=>{this.dev=s.val()||{};if(!this.owner){if(this.dev.seq)this.seq=Object.assign(this.seq,this.dev.seq);if(this.dev.fault)S.fault=this.dev.fault;if(this.dev.simT)S.simT=this.dev.simT}render()});
     this.ref('sensors/latest').on('value',s=>{const v=s.val();if(this.owner||!v)return;Object.assign(S.state,{soil:v.moisture,temp:v.temperature,hum:v.humidity,ts:v.timestamp});render()});
     this.ref('pump/status').on('value',s=>{const v=s.val();if(this.owner||!v)return;Object.assign(S.state,{pump:v.state==='ON',mode:v.mode==='MANUAL'?'manual':'auto',runMin:v.runMin||0});render()});
@@ -239,7 +264,8 @@ function render(){
   else if(s.soil>=T.fc)chip(ss,'soilAtFc','chip');
   else chip(ss,'soilInRange','chip');
   chip($('health'),f.ok?'healthOk':'healthFault',f.ok?'chip':'chip chip--bad');$('healthd').removeAttribute('data-t');$('healthd').textContent=faultText(f);
-  const ck=connKey();chip($('conn'),ck,ck==='connOffline'||ck==='connConnecting'?'chip chip--plain':ck==='connEspOff'?'chip chip--bad':ck==='connFault'?'chip chip--warn':'chip');
+  const ck=Cloud.ok&&!Cloud.online?'connReconnecting':connKey();chip($('conn'),ck,ck==='connOffline'||ck==='connConnecting'?'chip chip--plain':ck==='connEspOff'?'chip chip--bad':ck==='connFault'||ck==='connReconnecting'?'chip chip--warn':'chip');
+  $('conn').title=ck==='connReconnecting'?t('reconnectBody'):'';
   $('ptxt').textContent=t(s.pump?'running':'off');$('ptxt').removeAttribute('data-t');
   const run=s.pump?(s.runStart?Math.round((DataSource.simT-s.runStart.simStart)/60):(s.runMin||0)):0;
   $('pdot').removeAttribute('data-t');$('pdot').textContent=s.pump?t('minutes',{n:run}):t('idle');$('pdot').className=s.pump?'chip chip--on num':'chip chip--plain';
@@ -332,8 +358,8 @@ $('analyze').onclick=async()=>{
     leafView={res,time:Date.now()};renderLeaf();updateWa();
     // Firebase records stay in English (report Table 7.1)
     const en=k=>tl('en',k),sick=ok&&d[1]!=='disHealthy',msg=`${en(d[0])}: ${en(d[1])}, ${(top.p*100).toFixed(0)}% confidence`;
-    if(Cloud.ok){Cloud.ref('disease').push({class:top.label,crop:en(d[0]),name:en(d[1]),confidence:lastScan.confidence,accepted:ok,time:Cloud.now()});
-      if(sick)Cloud.ref('alerts').push({type:'disease',title:'Disease detected',message:msg,time:Cloud.now(),ack:false})}
+    if(Cloud.ok){Cloud.write(Cloud.ref('disease').push({class:top.label,crop:en(d[0]),name:en(d[1]),confidence:lastScan.confidence,accepted:ok,time:Cloud.now()}));
+      if(sick)Cloud.write(Cloud.ref('alerts').push({type:'disease',title:'Disease detected',message:msg,time:Cloud.now(),ack:false}))}
     else if(sick){DataSource.alerts.unshift({type:'disease',title:'Disease detected',message:msg,time:Date.now(),ack:false})}
   }catch(err){console.warn(err);leafView={err:err.message,crop:err.crop};renderLeaf();if(!err.crop)setMstat('mstatFail','chip chip--bad')}
   b.disabled=false;b.textContent=t('analyze')};
@@ -387,43 +413,97 @@ $('qchips').onclick=e=>{const b=e.target.closest('button[data-t]');if(b)send(t(b
 
 /* ---------- team sign-in: the rules only let in accounts listed under members/ ----------
    Email and password, Google, or a new email account. Any account can sign in, but only accounts
-   listed under members/ in Firebase get live data; the dialog shows anyone else their account ID. */
+   listed under members/ in Firebase get live data; the profile shows anyone else their account ID. */
 const Login={
   user(){return window.firebase&&firebase.apps.length?firebase.auth().currentUser:null},
   signedIn(){const u=this.user();return !!(u&&!u.isAnonymous)},
-  label(){const b=$('signin');if(b.hidden)return;b.textContent=t(this.signedIn()?'signOut':'signIn')},
+  // The top-bar button: "Team sign-in" when signed out, the person's initials and name when signed in.
+  label(){const b=$('signin');if(b.hidden)return;
+    if(this.signedIn()){const u=this.user();b.innerHTML=`<span class="badge badge--sm" aria-hidden="true">${esc(initialsOf(u.displayName,u.email))}</span><span class="acct-name">${esc(shownName(u))}</span>`;
+      b.setAttribute('aria-label',t('profile'));b.title=t('profile')}
+    else{b.textContent=t('signIn');b.removeAttribute('aria-label');b.title=''}},
   setup(){if(!window.firebase||!firebase.apps.length)return;const b=$('signin');
-    b.hidden=false;this.label();b.onclick=()=>this.open();
-    // Right after a sign-in the page reloads; show whether this account got live data.
-    if(sessionStorage.getItem('sf-signed-in')){sessionStorage.removeItem('sf-signed-in');if(this.signedIn())this.open()}},
-  open(){const acct=this.signedIn();$('lsign').hidden=acct;$('lacct').hidden=!acct;$('lerr').textContent='';
-    if(acct){const u=this.user(),who=u.email||u.uid;$('lwho').textContent=t('signedInAs',{email:who});
-      $('lwhy').textContent=Cloud.ok?t('acctLive'):Cloud.denied?t('errNotMember',{email:who}):'';
-      $('luid').textContent=u.uid;$('lidbox').hidden=!Cloud.denied;$('lcopy').hidden=!Cloud.denied;$('lcopy').textContent=t('copyId')}
-    $('logindlg').showModal();if(!acct)$('lgoogle').focus()},
+    b.hidden=false;this.label();b.onclick=()=>this.signedIn()?goTab('profile'):this.open();
+    // Right after a sign-in the page reloads; open the profile, which says whether this account got live data.
+    if(sessionStorage.getItem('sf-signed-in')){sessionStorage.removeItem('sf-signed-in');if(this.signedIn())goTab('profile')}
+    renderProfile()},
+  open(){$('lerr').textContent='';$('linfo').textContent='';$('logindlg').showModal();$('lgoogle').focus()},
   err(c){c=String(c||'').replace(/^auth\//,'');
     return ['invalid-credential','wrong-password','user-not-found','invalid-email','invalid-login-credentials'].includes(c)?'loginBadCreds'
       :c==='email-already-in-use'?'loginInUse':c==='weak-password'?'loginWeak'
       :c==='account-exists-with-different-credential'?'loginOtherWay':c==='unauthorized-domain'?'loginDomain'
-      :c==='popup-blocked'?'loginPopup':c==='operation-not-allowed'?'loginNotOn':'loginFailed'},
-  async run(btn,f,google){const all=[$('lgo'),$('lnew'),$('lgoogle')];all.forEach(x=>x.disabled=true);$('lerr').textContent='';
+      :c==='popup-blocked'?'loginPopup':c==='operation-not-allowed'?'loginNotOn':c==='too-many-requests'?'loginTooMany':'loginFailed'},
+  async run(btn,f,google){const all=[$('lgo'),$('lnew'),$('lgoogle'),$('lforgot')];all.forEach(x=>x.disabled=true);$('lerr').textContent='';$('linfo').textContent='';
     try{await f();sessionStorage.setItem('sf-signed-in','1');location.reload()}
     catch(e){const c=String(e&&e.code||'').replace(/^auth\//,'');
       if(c==='popup-closed-by-user'||c==='cancelled-popup-request')return;
       $('lerr').textContent=t(google&&c==='operation-not-allowed'?'loginGoogleNotOn':this.err(c))}
     finally{all.forEach(x=>x.disabled=false)}}};
-$('lcancel').onclick=$('lclose').onclick=()=>$('logindlg').close();
-$('lout').onclick=async()=>{await firebase.auth().signOut();location.reload()};
-// Anyone who made an account here can delete it (Google Play asks for this). Their farm data stays.
-$('ldel').onclick=async()=>{const u=Login.user();if(!u||u.isAnonymous||!confirm(t('deleteConfirm',{email:u.email||u.uid})))return;
-  try{await u.delete();alert(t('accountDeleted'));location.reload()}
-  catch(e){$('lwhy').textContent=t(/requires-recent-login$/.test(String(e&&e.code||''))?'deleteRecent':'loginFailed')}};
-$('lcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('luid').textContent);$('lcopy').textContent=t('copied')}catch(e){getSelection().selectAllChildren($('luid'))}};
+$('lcancel').onclick=()=>$('logindlg').close();
 $('loginform').onsubmit=e=>{e.preventDefault();Login.run($('lgo'),()=>firebase.auth().signInWithEmailAndPassword($('lemail').value.trim(),$('lpass').value))};
 $('lnew').onclick=()=>{const f=$('loginform');if(!f.reportValidity())return;
   if($('lpass').value.length<6){$('lerr').textContent=t('loginWeak');return}
   Login.run($('lnew'),()=>firebase.auth().createUserWithEmailAndPassword($('lemail').value.trim(),$('lpass').value))};
 $('lgoogle').onclick=()=>Login.run($('lgoogle'),()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()),true);
+// "Forgot password?": emails a reset link to the address typed above. An unknown address gets the
+// same answer, so the app never tells anyone which emails have accounts.
+$('lforgot').onclick=async()=>{const email=$('lemail').value.trim(),b=$('lforgot');$('lerr').textContent='';$('linfo').textContent='';
+  if(!email||!email.includes('@')){$('lerr').textContent=t('resetNeedEmail');$('lemail').focus();return}
+  b.disabled=true;const err=await sendReset(email);b.disabled=false;
+  if(err)$('lerr').textContent=t(err);else $('linfo').textContent=t('resetSent',{email})};
+
+/* ---------- profile: who is signed in, their access, name, language, password, sign out, delete ---------- */
+// The same rules as the Flutter app (Farm.cleanName, initialsOf, fmtDate).
+function cleanName(raw){const n=String(raw||'').trim().replace(/\s+/g,' '),len=[...n].length;
+  return len<2||len>40||/[<>\u0000-\u001f\u007f]/.test(n)?null:n}
+const firstChar=w=>{try{return [...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(w)][0].segment}catch(e){return [...w][0]}};
+function initialsOf(name,email){const words=String(name||'').trim().split(/\s+/).filter(Boolean);
+  if(words.length)return words.slice(0,2).map(w=>firstChar(w).toUpperCase()).join('');
+  const e=String(email||'').trim();return e?firstChar(e).toUpperCase():'?'}
+const shownName=u=>(u.displayName||'').trim()||String(u.email||u.uid).split('@')[0];
+function fmtDate(d){if(!d||isNaN(d))return '--';const p=v=>String(v).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`}
+const providerOf=u=>(u.providerData||[]).some(p=>p&&p.providerId==='google.com')?'google.com':(u.providerData||[]).some(p=>p&&p.providerId==='password')?'password':null;
+const authKey=e=>/too-many-requests/.test(String(e&&e.code||''))?'loginTooMany':'loginFailed';
+async function sendReset(email){try{await timeout(firebase.auth().sendPasswordResetEmail(email),15000);return null}
+  catch(e){const c=String(e&&e.code||'');if(/user-not-found/.test(c))return null;if(/invalid-email|missing-email/.test(c))return 'resetNeedEmail';console.warn(e);return authKey(e)}}
+function renderProfile(){if(!$('v-profile'))return;const u=Login.user(),inn=!!(u&&!u.isAnonymous);
+  $('pout').hidden=inn;$('pin').hidden=!inn;$('pversion').textContent=APP_VERSION;
+  [...document.querySelectorAll('#plang [role=radio]')].forEach(b=>{const on=b.dataset.l===LANG;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+  if(!inn)return;
+  $('pbadge').textContent=initialsOf(u.displayName,u.email);$('pname-h').textContent=shownName(u);$('pemail').textContent=u.email||'';
+  const acc=!booted?['accessChecking','chip chip--plain']:Cloud.ok?['accessMember','chip']:Cloud.denied?['accessNotMember','chip chip--warn']:['accessUnknown','chip chip--plain'];
+  $('paccess').textContent=t(acc[0]);$('paccess').className=acc[1];
+  $('paccessd').textContent=Cloud.ok?t('memberBody'):Cloud.denied?t('errNotMember',{email:u.email||u.uid}):'';
+  $('pidnote').hidden=!Cloud.denied;$('puid').textContent=u.uid;
+  const prov=providerOf(u);$('pprov').textContent=prov==='google.com'?t('provGoogle'):prov==='password'?t('provEmail'):'--';
+  $('pverrow').hidden=prov!=='password';$('pver').textContent=t(u.emailVerified?'emailVerified':'emailNotVerified');$('pver').className=u.emailVerified?'chip':'chip chip--plain';
+  const m=u.metadata||{};$('pcreated').textContent=fmtDate(m.creationTime&&new Date(m.creationTime));$('plast').textContent=fmtDate(m.lastSignInTime&&new Date(m.lastSignInTime));
+  if(document.activeElement!==$('pname'))$('pname').value=(u.displayName||'').trim();
+  $('ppwnote').textContent=prov==='password'?t('resetNote',{email:u.email}):prov==='google.com'?t('googlePasswordNote'):'';
+  $('ppwbtns').hidden=prov!=='password';$('pverify').hidden=u.emailVerified}
+$('psignin').onclick=()=>Login.open();
+$('pcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('puid').textContent);$('pcopy').textContent=t('copied')}catch(e){getSelection().selectAllChildren($('puid'))}};
+$('plang').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;$('lang').value=b.dataset.l;$('lang').onchange();const n=$('plang').querySelector(`[data-l="${b.dataset.l}"]`);if(n)n.focus()};
+$('plang').onkeydown=e=>{const ls=LANGS,i=ls.indexOf(LANG),j=e.key==='ArrowRight'||e.key==='ArrowDown'?(i+1)%ls.length:e.key==='ArrowLeft'||e.key==='ArrowUp'?(i-1+ls.length)%ls.length:null;
+  if(j===null)return;e.preventDefault();$('plang').querySelector(`[data-l="${ls[j]}"]`).click()};
+$('pnameform').onsubmit=async e=>{e.preventDefault();const u=Login.user(),n=cleanName($('pname').value),b=$('pnamesave');$('pnameerr').textContent='';
+  if(!n){$('pnameerr').textContent=t('nameInvalid');$('pname').focus();return}
+  if(!u||u.isAnonymous)return;b.disabled=true;
+  try{await timeout(u.updateProfile({displayName:n}),15000);$('pname').value=n;toast(t('nameSaved'));Login.label();renderProfile()}
+  catch(err){console.warn(err);$('pnameerr').textContent=t(authKey(err))}
+  b.disabled=false};
+async function pwAction(f,okKey){const u=Login.user(),m=$('ppwmsg');m.className='small';m.textContent='';[$('preset'),$('pverify')].forEach(x=>x.disabled=true);
+  const err=await f();[$('preset'),$('pverify')].forEach(x=>x.disabled=false);m.className=err?'small err':'small ok';m.textContent=t(err||okKey,{email:u&&u.email||''})}
+$('preset').onclick=()=>pwAction(()=>sendReset(Login.user().email),'resetSent');
+$('pverify').onclick=()=>pwAction(async()=>{try{await timeout(Login.user().sendEmailVerification(),15000);return null}catch(e){console.warn(e);return authKey(e)}},'verifySent');
+$('psignout').onclick=async()=>{$('psignout').disabled=true;try{await firebase.auth().signOut()}catch(e){console.warn(e)}location.hash='dashboard';location.reload()};
+// Anyone who made an account here can delete it (Google Play asks for this). Their farm data stays.
+function confirmDelete(email){return new Promise(r=>{const d=$('confirmdlg');$('cmsg').textContent=t('deleteConfirm',{email});
+  d.returnValue='';d.onclose=()=>r(d.returnValue==='yes');d.showModal();d.querySelector('[value=no]').focus()})}
+$('pdel').onclick=async()=>{const u=Login.user();$('pdelerr').textContent='';if(!u||u.isAnonymous||!await confirmDelete(u.email||u.uid))return;
+  $('pdel').disabled=true;
+  try{await timeout(u.delete(),15000);sessionStorage.setItem('sf-deleted','1');location.hash='dashboard';location.reload()}
+  catch(e){$('pdelerr').textContent=t(/requires-recent-login$/.test(String(e&&e.code||''))?'deleteRecent':'loginFailed');$('pdel').disabled=false}};
 
 /* ---------- boot ---------- */
 let booted=false;
@@ -434,6 +514,7 @@ if(document.fonts)document.fonts.ready.then(()=>{render()});
 fetch('model/metrics_web.json').then(r=>r.json()).then(setAcc).catch(()=>{});
 (async()=>{
   const live=await Cloud.init();booted=true;Login.setup();
+  if(sessionStorage.getItem('sf-deleted')){sessionStorage.removeItem('sf-deleted');toast(t('accountDeleted'))}
   if(live){Cloud.step(+$('speed').value);setInterval(()=>Cloud.step(+$('speed').value),2000)}
   else{for(let i=0;i<8;i++){DataSource.state.trueSoil=(DataSource.state.trueSoil??22);DataSource.tick(8)}setInterval(()=>DataSource.tick(+$('speed').value),2000)}
   render()})();
